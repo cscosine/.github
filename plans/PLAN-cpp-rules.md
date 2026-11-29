@@ -1,7 +1,8 @@
 # Plan: C++ rules of the organisation
 
-**Status:** to discuss (written 2026-11-27). Then csCMake, the standard's text, the template, and each project's
-adoption.
+**Status:** the levels and their compiler part decided (2026-11-29, with the user: §2, §3.1, §4, Q1–Q3, Q6); the
+review rules (§3.2, Q4, Q5) still to discuss. Next: C2 (csCMake 1.2.0), then the standard's text, the template, and
+each project's adoption.
 
 ## 0. Why
 
@@ -45,55 +46,87 @@ exists and by review everywhere else. It has levels, and each project declares t
 - **P5. Existing code is brought to its level in a dedicated step**, as LB2 / L0 did for csLie's warnings. Until
   then a review reports only the lines a change touches.
 
-## 2. The levels (proposed)
+## 2. The levels
 
-| Level | For | Compiler (csCMake) | Review |
-|---|---|---|---|
-| `base` | everything, experimental apps and quick tools included; the default | the essential warnings (B-rules, §3.1); the always-a-bug ones as errors | none required |
-| `standard` | maintained applications and tools | `cscmake_warnings`, as errors in CI | the S-rules (§3.2) |
-| `strict` | released libraries | `cscmake_strict_warnings`; sanitizers and standard library hardening in the test configuration | the S- and L-rules (§3.2) |
+csCMake compile profiles. `none` has no checks: it declares that the code is not to be changed. From `basic` up,
+**every level turns on the same full set of warnings; a level decides which of them are errors.** The warnings left at a level are what it takes to move to the next one.
 
-To discuss:
-- **Q1.** Should `base` be the default of `cs_initialize_project` (every project gets it on its next csCMake
-  release), or an opt-in? Making it the default follows "the ecosystem moves to a new API directly" and is the only
-  way experimental projects get it. The cost: the warnings it reveals appear in every project at once (C0 measures
-  them).
-- **Q2.** In `base`, which warnings are errors? Proposal: only those that are always a bug:
-  - a missing return (`-Werror=return-type`)
-  - an uninitialised read (`-Werror=uninitialized`)
-  - initialisation order (`-Werror=reorder`)
+| Level | Profile | For | Errors (§3.1) | Warnings | Review |
+|---|---|---|---|---|---|
+| none | `cscmake_checks_none` | code that is not to be changed (a third-party library built with csCMake) | | | none |
+| basic | `cscmake_checks_basic` | everything, experimental apps and quick tools included; the default | E1 | E2, E3 | none required |
+| standard | `cscmake_checks_standard` | applications, the tests of a library | E1, E2 | E3 | the S-rules (§3.2) |
+| strict | `cscmake_checks_strict` | libraries with a stable API | every warning (E1–E3) | | the S- and L-rules (§3.2) |
 
-  Unused variables stay warnings, so an experiment can comment code out without breaking the build.
-- **Q3.** Should warnings be errors in `standard` locally too, or only in CI? Proposal: everywhere, with a local
-  csCMake switch (`CSCMAKE_WARNINGS_AS_ERRORS=OFF`, a cache variable) that lists every warning at once instead of
-  stopping at the first error. In LB2 / L0 that meant editing the project's profiles temporarily.
+Decided (2026-11-29):
+- **Q1. `basic` is the default** of `cs_initialize_project` (`DEFAULT_COMPILE_PROFILES cscmake_checks_basic`): every
+  project gets it with csCMake 1.2.0. No measurement first (C0 dropped): the projects
+  were written without these checks and are reworked as needed, csCore and csLie first. A project names one level and
+  nothing else: every level has the MSVC basics (`/MP`, `/Zc:__cplusplus`), `cscmake_default` is removed.
+- **Q2. The errors of `basic` (E1)**: always a bug, or a time sink, and never in the way of quick coding: commenting
+  code out must not break the build, so unused and uninitialised variables are only warnings there (uninitialised:
+  an error from `standard`; unused: from `strict`).
+- **Q3. No csCMake switch for warnings as errors.** To list every warning at once, the build keeps going after a
+  failing file (`cmake --build ... -- -k 0` with Ninja); csorchestrator can offer it as an option of its CMake build
+  step (later a checkbox of its GUI).
+- **Never errors, at any level**: the warnings that depend on the optimiser (`-Warray-bounds`, `-Wstringop-overflow`,
+  `-Wmaybe-uninitialized`): false positives in header code inlined at `-O2` (Eigen). `-Wnull-dereference` is not used
+  at all (the same false positives, an error under strict warnings in csLie: csCMake 1.1.1), nor `-Wuseless-cast`
+  (fires on `static_cast<S>` with `S = double`, bad for generic scalar code).
+- **The old profiles go**: `cscmake_warnings`, `cscmake_strict_warnings`, `cscmake_warnings_as_errors` are removed in
+  csCMake 1.2.0 (a minor: only csCore and csLie use them, and move with it).
 
 ## 3. The rules (draft catalogue)
 
 Each rule: an ID, the level it starts at, how it is enforced, the reason, a good and a bad example, its exceptions.
 The full text goes into the standard (§4). This table is the list to discuss.
 
-### 3.1 Compiler-enforced (B = base, W = standard / strict)
+### 3.1 Compiler-enforced
 
-| ID | Rule | Level | GCC / Clang | MSVC | Today |
-|---|---|---|---|---|---|
-| B1 | Members initialised in declaration order | base | `-Wreorder` (Clang `-Wreorder-ctor`) | `/w15038` | `cscmake_warnings` only |
-| B2 | No unused variables, parameters, functions | base | `-Wunused` | `/W4` (C4100, C4189) | `cscmake_warnings` only |
-| B3 | No read of an uninitialised variable | base | `-Wuninitialized` (+ GCC `-Wmaybe-uninitialized`, Clang `-Wsometimes-uninitialized`) | C4700, C4701 | `cscmake_warnings` only |
-| B4 | Every path of a non-void function returns | base | `-Wreturn-type` | C4715 | compiler default (warning) |
-| B5 | No implicit fallthrough in `switch` | base | `-Wimplicit-fallthrough` | C26819 (analyzer only) | `cscmake_warnings` only |
-| B6 | No virtual functions without a virtual destructor | base | `-Wnon-virtual-dtor` | `/w14265` | `cscmake_warnings` only |
-| W1 | No implicit narrowing or sign conversions | standard | `-Wconversion -Wsign-conversion` (incl. float) | `/w14242 /w14254 /w14826` | `cscmake_warnings` |
-| W2 | No implicit float → double promotion | standard | `-Wdouble-promotion` | none | `cscmake_warnings` |
-| W3 | No shadowed names | standard | `-Wshadow` | C4456–C4459 (`/W4`) | `cscmake_warnings` |
-| W4 | No C-style casts; `nullptr`, not `0` | standard | `-Wold-style-cast -Wzero-as-null-pointer-constant` | none | `cscmake_warnings` |
-| W5 | Standard C++ only (no extensions) | standard | `-Wpedantic` | `/permissive-` | `cscmake_warnings` |
-| W6 | No exact `==` / `!=` on floating point; write the intent (`!(x > 0)`, `std::fpclassify`, a tolerance) | strict | `-Wfloat-equal` | none | `cscmake_warnings` |
-| W7 | Overriding functions say `override` | standard | `-Wsuggest-override` (GCC), `-Winconsistent-missing-override` (Clang) | none | proposed (PLAN-libraries §3.1 B1) |
-| W8 | More from PLAN-libraries §3.1 B1: `-Wcast-qual`, `-Wextra-semi`, `-Wundef`, `-Wmissing-declarations`; Clang `-Wcomma`, `-Wunreachable-code`, `-Wextra-semi-stmt` | standard | as listed | none | proposed |
+Every level turns on all the warnings below (`-Wall -Wextra -Wpedantic` and the flags listed; MSVC `/W4
+/permissive-` and the `/w1…` listed). The sets say from which level a warning is an error. A set's rows are its named
+checks; what a compiler cannot turn into an error one by one (MSVC `/W4`) is in E3 (`-Werror` / `/WX`).
 
-Today `cscmake_warnings` holds every flag of W1–W6 and B1–B6 together. The levels split it into a `base` subset and
-the rest (C2).
+**E1, errors from `basic`**: bugs and time sinks.
+
+| ID | Rule | GCC / Clang | MSVC |
+|---|---|---|---|
+| E1.1 | Every path of a non-void function returns | `-Werror=return-type` | `/we4715` |
+| E1.2 | Members initialised in declaration order | `-Werror=reorder` | `/we5038` |
+| E1.3 | No `delete` through a base without a virtual destructor | `-Werror=delete-non-virtual-dtor` | none |
+| E1.4 | No address of a local returned | GCC `-Werror=return-local-addr`, Clang `-Werror=return-stack-address` | `/we4172` |
+| E1.5 | No non-literal `printf` format | `-Werror=format-security` | none |
+| E1.6 | Overriding functions say `override` (or `final`) | `-Werror=suggest-override` (C++) | none |
+| E1.7 | No shadowed names (GCC: also a constructor parameter named like a member, so members `m_x` / `x_`) | `-Werror=shadow` | `/we4456 /we4457 /we4458 /we4459` |
+| E1.8 | No unsequenced modification (`i = i++`) | GCC `-Werror=sequence-point`, Clang `-Werror=unsequenced` | none |
+
+**E2, errors from `standard`**: likely bugs, each one named. Not `-Werror=all -Werror=extra` with
+`-Wno-error=unused`: a `-Wno-error=` of `standard` would also apply to a target having `strict` too (a folder at
+`standard`, one target raised), and GCC and Clang disagree on a group after `-Werror` (measured 2026-11-29). The
+only `-Wno-error=` is GCC's `maybe-uninitialized`, which `-Werror=uninitialized` makes an error and which is a warning
+in every level.
+
+| ID | Rule | GCC / Clang | MSVC |
+|---|---|---|---|
+| E2.1 | No read of an uninitialised variable | `-Werror=uninitialized` (GCC `maybe-uninitialized` stays a warning) | `/we4700 /we4701` |
+| E2.2 | No implicit fallthrough in `switch` | `-Werror=implicit-fallthrough` | none |
+| E2.3 | Virtual functions need a virtual destructor; no hidden virtual functions | `-Werror=non-virtual-dtor -Werror=overloaded-virtual` | `/we4265 /we4263 /we4264` |
+| E2.4 | Format strings checked | `-Werror=format -Werror=format-nonliteral` | none |
+| E2.5 | No undefined macro in `#if` | `-Werror=undef` | none |
+| E2.6 | Suspicious expressions | `-Werror=cast-align`; GCC `-Werror=logical-op -Werror=duplicated-cond -Werror=duplicated-branches`; Clang `-Werror=comma` | `/we4062 /we4296 /we4905 /we4906 /we4928 /we4640 /we4287 /we4289 /we4545 /we4546 /we4547 /we4549 /we4555 /we4619` |
+
+**E3, errors in `strict`**: rigour; `-Werror` / `/WX`, every warning but the optimiser-dependent ones. clang-cl:
+the MSVC warning level, and `/WX` in `strict` (no E1 / E2 errors).
+
+| ID | Rule | GCC / Clang | MSVC |
+|---|---|---|---|
+| E3.1 | No implicit narrowing, sign conversion, float → double promotion | `-Wconversion -Wsign-conversion -Wdouble-promotion` | `/w14242 /w14254 /w14826` |
+| E3.2 | No C-style casts; `nullptr`, not `0`; no cast dropping `const` | `-Wold-style-cast -Wzero-as-null-pointer-constant -Wcast-qual` | none |
+| E3.3 | Standard C++ only | `-Wpedantic` | `/permissive-` |
+| E3.4 | No exact `==` / `!=` on floating point; write the intent (`!(x > 0)`, `std::fpclassify`, a tolerance) | `-Wfloat-equal` | none |
+| E3.5 | No unused variables, parameters, functions | `-Wunused` | `/W4` (C4100, C4189) |
+| E3.6 | Tidy declarations: no stray `;`, no redundant or missing declarations | `-Wextra-semi -Wredundant-decls -Wmissing-declarations`; Clang `-Wextra-semi-stmt` | none |
+| E3.7 | No unreachable code; `NULL` sentinels | Clang `-Wunreachable-code`; GCC `-Wstrict-null-sentinel` | none |
 
 ### 3.2 Review-enforced (S = standard, L = strict)
 
@@ -101,7 +134,7 @@ the rest (C2).
 |---|---|---|---|
 | S1 | Floating-point types are `float32_t` / `float64_t`, never `float` / `double`. Exceptions: the alias definitions, wider-than-double code (`__float128`), type names written into generated text | standard | Aliases: the compiler sees the same type |
 | S2 | Casts: `static_cast<T>(x)` for a value computed at run time; `T(literal)` for a constant of a scalar type parameter (`S(1)`, `S(1) / S(6)`, not `S(1.0 / 6.0)`, which divides in double); never `T{x}` as a conversion | standard | Functional casts pass `-Wold-style-cast` |
-| L1 | In code templated on a scalar type: `using std::sin; using std::sqrt; …` in the function and unqualified calls (`float` stays `float`; a scalar type with its own overloads finds them); literals as `S(…)`, never a bare `double` | strict | Unqualified `sin(float)` silently calls the C `double` function; a warning (W1 / W2) sees only part of it |
+| L1 | In code templated on a scalar type: `using std::sin; using std::sqrt; …` in the function and unqualified calls (`float` stays `float`; a scalar type with its own overloads finds them); literals as `S(…)`, never a bare `double` | strict | Unqualified `sin(float)` silently calls the C `double` function; a warning (E3.1) sees only part of it |
 | L2 | Every public function template is instantiated by a test over `float32_t` and `float64_t` (where it is generic on the scalar) | strict | A template body is compiled, and warned about, only where it is instantiated |
 | L3 | Public headers are self-contained | strict | Enforced already: `cs_target_check_installed_headers` |
 
@@ -125,27 +158,23 @@ To discuss:
   with IDs, levels, examples, exceptions, and the review procedure: read the project's level, check only the S- /
   L-rules of that level, report each finding with its rule ID. It is used both when writing C++ code and when
   reviewing it. It names no project (P1).
-- **The compiler part: csCMake.**
-  - One profile per level: `cscmake_rules_base`, `cscmake_rules_standard`, `cscmake_rules_strict` (names to settle).
-  - `cscmake_warnings` / `cscmake_strict_warnings` stay as building blocks.
-  - The switch: `cs_initialize_project(... RULES <level>)`, which sets the default profiles. A folder lowers it with
-    `cs_set_rules(<level>)` before its targets. It is the same directory variable mechanism as
-    `CSCMAKE_DEFAULT_COMPILE_PROFILES`.
-- **The declaration: one place (P4).** The `RULES` of the project's `cs_initialize_project` and any `cs_set_rules`
-  of a folder. The agent reads the level there. The template's rules file (`.claude/cscosine-rules.md`, every
-  repository) gets one line: "C++ code follows cs-cpp-rules at the level of `RULES` in `cs_initialize_project`
-  (a folder may lower it with `cs_set_rules`)". `/code-review` then sees the rule through `CLAUDE.md` in every
-  repository.
-- **Q6.** Is a CMake argument the right single declaration, or a copier answer rendered into `AGENTS.md`? The CMake
-  argument is enforced (the build uses it) and covers folders. A copier answer is visible without reading CMake but
-  enforces nothing. Proposal: CMake.
+- **The compiler part: csCMake.** One profile per level, `cscmake_checks_basic`, `cscmake_checks_standard`,
+  `cscmake_checks_strict` (§2), chosen with the existing mechanism, no new command: `DEFAULT_COMPILE_PROFILES` of
+  `cs_initialize_project`, lowered for a folder with `set(CSCMAKE_DEFAULT_COMPILE_PROFILES ...)` before its targets (as
+  csLie's tests do), or `cs_target_use_compile_profiles` for one target.
+- **The declaration: one place (P4).** The `cscmake_checks_*` profile in `DEFAULT_COMPILE_PROFILES` of the
+  project's `cs_initialize_project` and in any folder's `CSCMAKE_DEFAULT_COMPILE_PROFILES`. The agent reads the level
+  there. The template's rules file (`.claude/cscosine-rules.md`, every repository) gets one line: "C++ code follows
+  cs-cpp-rules at the level of the `cscmake_checks_*` profile of `cs_initialize_project` (a folder may lower it with
+  `CSCMAKE_DEFAULT_COMPILE_PROFILES`)". `/code-review` then sees the rule through `CLAUDE.md` in every repository.
+- **Q6, decided (2026-11-29): the CMake declaration** (enforced by the build, covers folders), no copier answer.
 
 ## 5. clang-tidy
 
 PLAN-libraries §3.1 B6 (the `.clang-tidy` in the template, a `Tidy` configuration, one CI job in an outer repository)
 moves here. Some checks would turn review rules into tool rules:
 - `cppcoreguidelines-pro-type-cstyle-cast` / `google-readability-casting` for part of S2.
-- `modernize-use-override` for W7.
+- `modernize-use-override` to add the `override` of E1.6 to existing code.
 - `cppcoreguidelines-owning-memory` for RAII.
 
 S1 has no check (a custom one is not worth it). Not before the levels are in place.
@@ -154,13 +183,14 @@ S1 has no check (a custom one is not worth it). Not before the levels are in pla
 
 | # | Step | Content | Status |
 |---|---|---|---|
-| C0 | Measure | Build every C++ project once with the proposed `base` set and once with `cscmake_warnings`, without fixing: warnings per project and per flag. This gives the cost of Q1 and the levels | todo |
-| C1 | Decide | Q1–Q6, the rule catalogue (§3), the profile and switch names; this plan updated | todo |
-| C2 | csCMake | The level profiles, `RULES` / `cs_set_rules`, `CSCMAKE_WARNINGS_AS_ERRORS` (Q3), docs (compile-profiles guide, the `cscmake-usage` skill); a release candidate | todo |
+| C0 | Measure | Dropped (2026-11-29): the projects are reworked as needed, no measurement first | dropped |
+| C1 | Decide | Q1–Q6, the rule catalogue (§3), the profile names; this plan updated | done 2026-11-29 for §2, §3.1, Q1–Q3, Q6; open: §3.2, Q4, Q5 |
+| C2 | csCMake | `cscmake_checks_basic` / `_standard` / `_strict` (§2, §3.1), `basic` in the default of `cs_initialize_project`, the old warning profiles removed; docs (compile-profiles guide, the `cscmake-usage` skill); v1.2.0 with position independent code and the `-Wnull-dereference` drop; a release candidate | todo |
+| C2b | csorchestrator | An option of the CMake build step: keep going after a failing file (Ninja `-k 0`), to list every warning (Q3) | todo |
 | C3 | The standard | `cs-org` skill `cs-cpp-rules`: the rules of §3 as decided, the levels, the review procedure | todo |
 | C4 | Template | The line in `.claude/cscosine-rules.md` (§4); a template release; `copier update` everywhere | todo |
 | C5 | Pilot | A library already clean under strict warnings declares `strict` (its project-specific rule text in `AGENTS.md` replaced by the level); an agent reviews a real diff with the skill; the skill corrected | todo |
-| C6 | Adoption | Each project declares its level and is brought to it in its own step (libraries: in their PLAN-libraries LB step; applications: their own plan or TODO). With Q1 = default `base`, this step starts as soon as C2 is released | todo |
+| C6 | Adoption | Each project declares its level and is brought to it in its own step (libraries: in their PLAN-libraries LB step; applications: their own plan or TODO). csCore and csLie first; every project gets `basic` with C2's release | todo |
 | C7 | clang-tidy | §5, after C6 | todo |
 
-Order: C0 and C1 together (the measurements inform the decisions), then C2 → C3 → C4 → C5 → C6.
+Order: C2 (C2b any time) → C3 → C4 → C5 → C6; C1's open questions (§3.2, Q4, Q5) before C3.

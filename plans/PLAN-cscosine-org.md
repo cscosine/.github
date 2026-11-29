@@ -575,9 +575,15 @@ Sunday 14:30. `schedule=` in each recipe, the tools' `ci.yml` from the template 
 csorchestrator's default schedule. The weekly runs use pinned releases: the order spreads the load and makes failures
 read top-down, no run consumes another's output.
 
+**0.1.1 round: done (2026-11-29).** third_party_base_libs v0.1.1 (the new libraries: nlohmann_json, tomlplusplus, CLI11,
+concurrentqueue, unordered_dense, nanobench, zstd, spdlog, tracy, nanobind, stb, bitsery; magic_enum 0.10.0; every fork
+by tag), then the train with an rc and a final per project: csfoundation and csoptimization v0.1.1 (their six libraries
+tagged v0.1.1), csopencvcpu v5.1.0-cpu.4, csopencvcuda v5.1.0-cuda.1 (its first final: `PLAN-csopencvcuda.md` C0 done,
+back in the chain), csImgTracker v0.2.3, csSkiTracker v0.1.1; `stable` on every final. The opencv forks: CHANGELOG up to
+date, `cpu` / `cuda` rebased on `main`.
+
 **Next (2026-11-22):** S4 done (plugins, `.claude/skills`, template v1.1.5); S5 done (the plans index stays hand-written for now); then S6 (first approve `PLAN-csorchestrator-architecture.md`); S7 after csorchestrator R4. **Low priority** (csopencvcuda is unused for
-now; the rc1 build is checked when convenient): csopencvcuda back into the chain (`PLAN-csopencvcuda.md`: C0 = level with csopencvcpu,
-OpenCV 5.1.0, template, csCMake 1.0.0, third_party_base_libs v0.1.0; then its own steps: compile time, getting CUDA,
+now; back in the chain since 0.1.1, C0 done): its own steps in `PLAN-csopencvcuda.md` (compile time, getting CUDA,
 matrix, Jetson / arm64 via JetPack containers, which need csorchestrator container jobs and arm64 variants).
 
 **csorchestrator or Copier first?** (earlier reasoning) csorchestrator R0, then the Copier base layer: R0 is the largest maturity gap

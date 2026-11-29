@@ -120,7 +120,7 @@ definitions are private (consumers never get them). In csLie, `csLie_paranoid` (
 were given only to the installed-header check; since L0 every target has `cscmake_strict_warnings`, UBSan is still
 only on the installed-header check (B2).
 
-To decide later. B1 and B6 now belong to [PLAN-cpp-rules.md](PLAN-cpp-rules.md) (W8 and §5), the organisation's C++ rules;
+To decide later. B1 and B6 now belong to [PLAN-cpp-rules.md](PLAN-cpp-rules.md) (§3.1 E2 / E3 and §5), the organisation's C++ rules;
 the others stay with csLie:
 
 | # | Proposal | Where | Note |

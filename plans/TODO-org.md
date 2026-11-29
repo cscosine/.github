@@ -1,6 +1,6 @@
 # TODO: organisation-level content
 
-Status 2026-11-22 (evening). Larger work is in the plans (`PLAN-cscosine-org.md`); this is the list of small items.
+Status 2026-11-29. Larger work is in the plans (`PLAN-cscosine-org.md`); this is the list of small items.
 
 - [x] Public `cscosine/.github`: org page, logo and mark, avatars, `CONTRIBUTING.md`, plugin marketplace, plans, rules,
       licensing, the generated overview (`.github-private` retired).
@@ -16,8 +16,8 @@ Status 2026-11-22 (evening). Larger work is in the plans (`PLAN-cscosine-org.md`
       `THIRD_PARTY_NOTICES` generated into every deployment; a check that fails when a GPL-only Qt module is installed;
       later an SBOM per release.
 - [ ] **Every repository**: `CITATION.cff`; the copyright line (`PLAN-licensing.md`, L1).
-- [ ] csopencvcuda: back into the chain, then its final; the only repository ECOSYSTEM.md still flags. Now a plan:
-      `PLAN-csopencvcuda.md` (C0: rc1 built, to check; low priority, unused for now).
+- [x] csopencvcuda: back into the chain, then its final: `v5.1.0-cuda.1` (2026-11-27, the 0.1.1 train); its next
+      steps: `PLAN-csopencvcuda.md` (C1–C6, low priority).
 - [ ] **VS Code as an IDE** on the build folders of the workspace, for every C++ repository (template `.vscode/`, the
       workspace file written by csCMake or csorchestrator, `open-code.sh` / `.ps1`): now a plan, `PLAN-vscode.md`
       (rolled out 2026-11-24: template v1.2.3 on every repository; left: V3 Windows, V6, V9).
