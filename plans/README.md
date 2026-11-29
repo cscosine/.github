@@ -10,8 +10,9 @@ The plans of the organisation and their progress: each plan has a status line, i
 | [PLAN-licensing.md](PLAN-licensing.md): the open points of the licensing policy ([LICENSING.md](../LICENSING.md)) | open | L1, L3, L4, L6–L8 |
 | [PLAN-csopencvcuda.md](PLAN-csopencvcuda.md): csopencvcuda back into the chain, then build time, CUDA install, Jetson | low priority (unused for now) | C0 (rc1 built, to check), C1–C6 |
 | [PLAN-csorchestrator-architecture.md](PLAN-csorchestrator-architecture.md): csorchestrator as a mature framework | to approve | R0–R9 |
-| [PLAN-libraries.md](PLAN-libraries.md): the first-party libraries: review, documentation, agent instructions | in progress: LB2 (csLie) | LB1–LB7 (LB2: L0, L1 done on `feature/cslie-accuracy`, next L2) |
+| [PLAN-libraries.md](PLAN-libraries.md): the first-party libraries: review, documentation, agent instructions | in progress: LB1 (csCore), LB2 (csLie) | LB1–LB7 (LB1: csCore 0.1.2 on `main`; LB2: L0–L6 done on `feature/cslie-accuracy`, next L7, the release) |
 | [PLAN-cpp-rules.md](PLAN-cpp-rules.md): the C++ rules of the organisation, in levels, enforced by csCMake profiles and by review | to discuss | C0–C7 (next: C0 measure, C1 decide) |
+| [PLAN-cpp-quality.md](PLAN-cpp-quality.md): the quality tooling of the C++ projects (documentation site, clang-tidy, coverage, sanitizers, property tests, benchmarks), pilot csLie | planned | Q0–Q6 (next: Q0 measure, after csLie 0.2.0) |
 | [PLAN-python-bindings.md](PLAN-python-bindings.md): Python bindings of the C++ libraries (nanobind) | not started (nanobind packaged in third_party_base_libs) | P1–P5 |
 | [PLAN-vscode.md](PLAN-vscode.md): VS Code as an IDE on the build folders of the workspace | rolled out (template v1.2.3 on every repository, 2026-11-24) | V3 (Windows), V6, V9 (with csorchestrator R5); V4, V8, V10 parked |
 
