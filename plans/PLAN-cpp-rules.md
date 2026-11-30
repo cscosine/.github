@@ -190,11 +190,13 @@ S1 has no check (a custom one is not worth it). Not before the levels are in pla
 ### 5.1 The sets (decided 2026-11-30 as proposed, from the measurement on csCore and csLie: PLAN-cpp-quality §4)
 
 **The same rule as the compiler warnings (§2):** one check list for every level from `basic`; the level decides which
-findings are errors (`--warnings-as-errors`). The project's `.clang-tidy` (from the template) holds the shared list
-and only adds or removes checks for the project; csCMake gives each `cscmake_checks_<level>` its
+findings are errors (`--warnings-as-errors`). The `.clang-tidy` (a shared file of the template, the same in every repository, never edited
+in one: a check that is wrong for one project is changed for all, P3) holds the list; csCMake gives each `cscmake_checks_<level>` its
 `--warnings-as-errors`. **How it runs** (decided 2026-11-30, PLAN-cpp-quality §1.2, §1.3b): the `tidy` target of
 csCMake, on one selected configuration (default `Paranoid`), on request locally, and **always** in CI (the quality
-job, no option to skip: a tidy error fails the run, the tag build included).
+job, no option to skip: a tidy error fails the run, the tag build included). **A header takes the level of the
+target that owns it** (decided 2026-11-30), whichever translation unit includes it (a `strict` library's header seen
+from its `standard` tests is still `strict`).
 
 | Set | Errors from | Checks | Own code today (csCore + csLie, library / tests) |
 |---|---|---|---|
@@ -235,8 +237,8 @@ check: clang-tidy does not name files; review).
 | C1 | Decide | Q1–Q6, the rule catalogue (§3), the profile names; this plan updated | done: 2026-11-29 (§2, §3.1, Q1–Q3, Q6), 2026-11-30 (§3.2, Q4, Q5, §5) |
 | C2 | csCMake | `cscmake_checks_basic` / `_standard` / `_strict` (§2, §3.1), `basic` in the default of `cs_initialize_project`, the old warning profiles removed; docs (compile-profiles guide, the `cscmake-usage` skill); v1.2.0 with position independent code and the `-Wnull-dereference` drop; a release candidate | done 2026-11-30 (csCMake v1.2.0) |
 | C2b | csorchestrator | An option of the CMake build step: keep going after a failing file (Ninja `-k 0`), to list every warning (Q3) | todo |
-| C3 | The standard | `cs-org` skill `cs-cpp-rules`: the rules of §3 as decided, the levels, the review procedure; with it the clang-tidy configuration and the errors per level (`references/clang-tidy.yaml`, `references/levels.md`), checked on csCore and csLie with clang-tidy 20.1 (library code: T1 1, T2 17, T3 34) | done 2026-11-30 (cs-org 0.2.0); corrected by C5 |
-| C4 | Template | The line in `.claude/cscosine-rules.md` (§4); a template release; `copier update` everywhere | todo |
+| C3 | The standard | `cs-org` skill `cs-cpp-rules`: the rules of §3 as decided, the levels, the review procedure; with it the errors per level (`references/levels.md`); the clang-tidy configuration is a shared file of the template (`template/.clang-tidy`, C4), checked on csCore and csLie with clang-tidy 20.1 (library code: T1 1, T2 17, T3 34) | done 2026-11-30 (cs-org 0.2.0); corrected by C5 |
+| C4 | Template | The line in `.claude/cscosine-rules.md` (§4); `.clang-tidy` (§5.1, §5.2: written 2026-11-30, unreleased); a template release; `copier update` everywhere | doing |
 | C5 | Pilot | A library already clean under strict warnings declares `strict` (its project-specific rule text in `AGENTS.md` replaced by the level); an agent reviews a real diff with the skill; the skill corrected | todo |
 | C6 | Adoption | Each project declares its level and is brought to it in its own step (libraries: in their PLAN-libraries LB step; applications: their own plan or TODO). csCore and csLie first; every project gets `basic` with C2's release | todo |
 | C7 | clang-tidy | §5: the proposal of §5.1 / §5.2 (measured 2026-11-30) to decide; then the sets in csCMake (`--warnings-as-errors` per level), the `.clang-tidy` in the template, the CI job; naming with C3 (the standard) | todo |

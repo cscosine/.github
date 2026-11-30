@@ -1,6 +1,7 @@
 # The levels: which clang-tidy findings are errors
 
-`clang-tidy.yaml` (next to this file) is the list of checks every level runs. The level decides which findings are
+The `.clang-tidy` of every repository (a shared file of cs-project-template: [`template/.clang-tidy`](https://github.com/cscosine/cs-project-template/blob/main/template/.clang-tidy)) is the
+list of checks every level runs. The level decides which findings are
 errors, through clang-tidy's `--warnings-as-errors`, the same rule as the compiler warnings: one set of checks, the
 level decides the errors. csCMake's `cscmake_checks_<level>` profiles give clang-tidy these values (its `tidy`
 target); a project never writes `WarningsAsErrors` in its `.clang-tidy`.
@@ -24,7 +25,7 @@ clang-analyzer-core.*,clang-analyzer-cplusplus.*,clang-analyzer-deadcode.*,bugpr
 bugprone-*,performance-*,modernize-use-override,cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,readability-identifier-naming
 ```
 
-**T3**, rigour and modern style (errors in `strict`): every other check of `clang-tidy.yaml`:
+**T3**, rigour and modern style (errors in `strict`): every other check of `.clang-tidy`:
 
 ```text
 modernize-concat-nested-namespaces,modernize-type-traits,modernize-use-nullptr,modernize-use-using,modernize-use-equals-default,modernize-use-equals-delete,modernize-loop-convert,modernize-make-unique,modernize-use-nodiscard,readability-else-after-return,readability-redundant-*,readability-container-size-empty,readability-make-member-function-const,readability-implicit-bool-conversion,google-readability-casting,cppcoreguidelines-pro-type-cstyle-cast,google-build-using-namespace,misc-const-correctness,misc-include-cleaner

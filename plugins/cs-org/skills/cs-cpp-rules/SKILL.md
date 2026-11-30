@@ -47,7 +47,8 @@ what the next level asks.
 
 ## clang-tidy part
 
-The checks: [references/clang-tidy.yaml](references/clang-tidy.yaml) (the `.clang-tidy` of every C++ repository); the
+The checks: the `.clang-tidy` at the root of the repository (a shared file of cs-project-template, [its source](https://github.com/cscosine/cs-project-template/blob/main/template/.clang-tidy):
+change it there, never in one repository); the
 errors per level (T1 bugs, T2 likely bugs / costs / ownership / naming, T3 rigour and modern style) and how it runs:
 [references/levels.md](references/levels.md). It runs through csCMake's `tidy` target on one configuration, on request
 locally (and live in the editor through clangd), always in CI.
