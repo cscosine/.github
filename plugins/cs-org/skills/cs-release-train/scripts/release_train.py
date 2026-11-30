@@ -20,11 +20,11 @@ Plan (JSON):
     }
 
 Per step: (commit_message) regenerate the workflow (`./<repo>_project.py generate-github-workflow`, the providers'
-new releases must exist by then) and commit with the repository's .venv; push the branch and cancel its build (the tag
-build is the test and the release); (tag_inner) record the inner repositories' heads; push the tag; wait for the tag
-run; re-run jobs cancelled without a runner (GitHub capacity, up to 3 times); check the release; (tag_inner) tag the
-inner repositories on the recorded heads. Stops at the first failure. Resumable: a step whose tag already exists on
-GitHub waits for its run instead of pushing again.
+new releases must exist by then) and commit with the repository's .venv; push the branch and cancel its build runs (the
+push's, a scheduled one: the tag build is the test and the release); (tag_inner) record the inner repositories' heads;
+push the tag; wait for the tag run; re-run jobs cancelled without a runner (GitHub capacity, up to 3 times); check the
+release; (tag_inner) tag the inner repositories on the recorded heads. Stops at the first failure. Resumable: a step
+whose tag already exists on GitHub waits for its run instead of pushing again.
 
 One build at a time on purpose: GitHub's runners are limited (macOS: 5 jobs at once on the Free plan).
 """
@@ -70,14 +70,30 @@ def commit(repo: Path, message: str, tmp: Path) -> None:
     raise RuntimeError(f"{repo.name}: commit failed: {(r.stdout + r.stderr)[-1500:]}")
 
 
+def build_runs(org: str, repo: str, branch: str) -> list[dict]:
+    """The runs of the project's build workflow (.github/workflows/<repo>.yml) on a branch or tag, newest first: not
+    the Checks workflow, which a push to the branch starts too."""
+    path = f"repos/{org}/{repo}/actions/workflows/{repo}.yml/runs?branch={branch}&per_page=10"
+    return gh(path)["workflow_runs"]  # type: ignore[index,no-any-return]
+
+
 def find_run(org: str, repo: str, branch: str, sha: str, timeout_s: int) -> dict:
     start = time.time()
     while time.time() - start < timeout_s:
-        for r in gh(f"repos/{org}/{repo}/actions/runs?branch={branch}&per_page=10")["workflow_runs"]:  # type: ignore[index]
+        for r in build_runs(org, repo, branch):
             if r["head_sha"] == sha:
                 return r
         time.sleep(20)
-    raise RuntimeError(f"{repo}: no run for {branch} {sha[:8]} after {timeout_s}s")
+    raise RuntimeError(f"{repo}: no build run for {branch} {sha[:8]} after {timeout_s}s")
+
+
+def cancel_branch_builds(org: str, repo: str, branch: str) -> None:
+    """Cancel the build runs of the branch still queued or running (the push's, a scheduled one): the tag build is the
+    test and the release, a second build only holds the runners."""
+    for r in build_runs(org, repo, branch):
+        if r["status"] != "completed":
+            gh(f"repos/{org}/{repo}/actions/runs/{r['id']}/cancel", "POST")
+            log(f"cancelled the {branch} run {r['id']} ({r['event']}; the tag build is the test)")
 
 
 def wait_done(org: str, repo: str, run_id: int) -> dict:
@@ -143,11 +159,10 @@ def main() -> int:
             if not tag:
                 continue
             try:
-                branch_run = find_run(org, name, branch, sha, 300)
-                gh(f"repos/{org}/{name}/actions/runs/{branch_run['id']}/cancel", "POST")
-                log(f"cancelled the {branch} run {branch_run['id']} (the tag build is the test)")
+                find_run(org, name, branch, sha, 300)
             except RuntimeError as e:
-                log(f"(no {branch} run to cancel: {e})")
+                log(f"(no {branch} build run of the push: {e})")
+            cancel_branch_builds(org, name, branch)
             if inner:
                 for r_name in inner["tags"]:
                     heads[r_name] = run(["git", "-C", str(repo / inner["dir"] / r_name), "ls-remote", "origin",

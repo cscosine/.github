@@ -5,7 +5,7 @@
   "plugins": [
     {
       "name": "cs-org",
-      "description": "How changes move in the cscosine repositories (branches, CI on demand, releases, the release train across repositories, fork syncs) and the state of a local workspace.",
+      "description": "How changes move in the cscosine repositories (branches, CI on demand, releases, the release train across repositories, fork syncs), the state of a local workspace, and the C++ rules of the organisation in levels.",
       "source": "./plugins/cs-org",
       "category": "development"
     },

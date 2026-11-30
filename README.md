@@ -38,7 +38,7 @@ This repository is the organisation's plugin marketplace
 ([.claude-plugin/marketplace.json](.claude-plugin/marketplace.json)). Plugin `cs-org`
 ([plugins/cs-org/](plugins/cs-org/)): how changes move in the cscosine repositories (`cs-workflow`), the release train
 across projects (`cs-release-train`), the forks (`cs-fork-sync`), the state of a local workspace (`cs-local-status`),
-the state of the organisation (`cs-ecosystem-status`, members).
+the state of the organisation (`cs-ecosystem-status`, members), the C++ rules in levels (`cs-cpp-rules`).
 
 The plugins of the tools and libraries live in their own repository, in an `agent-plugin/` folder next to the code
 they describe (the marketplace points to it on `main`), so an API change updates its skill in the same PR:
