@@ -32,16 +32,28 @@
       "csVisOpenGL"
     ],
     "fork": [
+      "bitsery",
       "Catch2",
+      "CLI11",
+      "concurrentqueue",
       "cpptrace",
       "eigen3",
       "fmt",
       "libassert",
       "magic_enum",
+      "nanobench",
+      "nanobind",
+      "nlohmann_json",
       "opencv",
       "opencv_contrib",
+      "spdlog",
+      "stb",
       "tl-expected",
-      "tl-optional"
+      "tl-optional",
+      "tomlplusplus",
+      "tracy",
+      "unordered_dense",
+      "zstd"
     ],
     "meta": [
       ".github"

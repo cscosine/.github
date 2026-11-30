@@ -15,7 +15,7 @@
     {
       "name": "Foundations",
       "repos": [
-        {"repo": "third_party_base_libs", "builds": ["eigen3", "fmt", "cpptrace", "libassert", "magic_enum", "Catch2", "tl-expected", "tl-optional", "NamedType", "tclap", "fmt-eigen"]},
+        {"repo": "third_party_base_libs", "builds": ["eigen3", "fmt", "fmt-eigen", "zstd", "cpptrace", "magic_enum", "libassert", "tclap", "Catch2", "NamedType", "tl-optional", "tl-expected", "nlohmann_json", "tomlplusplus", "CLI11", "concurrentqueue", "unordered_dense", "nanobench", "spdlog", "tracy", "nanobind", "stb", "bitsery"]},
         {"repo": "csqt6"},
         {"repo": "csopencvcpu", "builds": ["opencv", "opencv_contrib"]},
         {"repo": "csfoundation", "builds": ["csCore", "csLie", "csCamera", "csVisOpenGL"]},
