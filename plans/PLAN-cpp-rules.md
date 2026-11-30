@@ -1,8 +1,8 @@
 # Plan: C++ rules of the organisation
 
-**Status:** the levels and their compiler part decided (2026-11-29, with the user: §2, §3.1, §4, Q1–Q3, Q6); the
-review rules (§3.2, Q4, Q5) still to discuss. Next: C2 (csCMake 1.2.0), then the standard's text, the template, and
-each project's adoption.
+**Status:** decided (with the user): the levels and their compiler part (2026-11-29: §2, §3.1, §4, Q1–Q3, Q6); the
+review rules, clang-tidy and naming (2026-11-30: §3.2, Q4, Q5, §5). Done: C2 (csCMake v1.2.0), C3 (the `cs-cpp-rules`
+skill). Next: C4 (the template), C7 with PLAN-cpp-quality Q2 (csCMake: the `tidy` target), each project's adoption.
 
 ## 0. Why
 
@@ -137,8 +137,12 @@ the MSVC warning level, and `/WX` in `strict` (no E1 / E2 errors).
 | L1 | In code templated on a scalar type: `using std::sin; using std::sqrt; …` in the function and unqualified calls (`float` stays `float`; a scalar type with its own overloads finds them); literals as `S(…)`, never a bare `double` | strict | Unqualified `sin(float)` silently calls the C `double` function; a warning (E3.1) sees only part of it |
 | L2 | Every public function template is instantiated by a test over `float32_t` and `float64_t` (where it is generic on the scalar) | strict | A template body is compiled, and warned about, only where it is instantiated |
 | L3 | Public headers are self-contained | strict | Enforced already: `cs_target_check_installed_headers` |
+| S3 | RAII: memory and resources are owned by objects (`std::unique_ptr`, containers, a class with a destructor); no owning raw `new` / `delete` (decided 2026-11-30, Q4) | standard | Helped by `cppcoreguidelines-owning-memory` (T2), which cannot see every ownership |
+| S4 | Every `// NOLINT(<check>)` carries its reason: `// NOLINT(<check>): <why>`; a bare `NOLINT`, or one without a check, is a finding (decided 2026-11-30, Q4) | standard | clang-tidy accepts any `NOLINT` |
+| L4 | `[[nodiscard]]` on functions whose result is their only effect (`so3Exp`, `wrapToPi`, getters) (decided 2026-11-30, Q4) | strict | `modernize-use-nodiscard` proposes only part of them |
+| L5 | Move constructors and move assignments `noexcept`; member functions, references and pointers `const` where possible (decided 2026-11-30, Q4) | strict | Helped by `performance-noexcept-move-constructor` (T2) and `misc-const-correctness` (T3), which skips templates |
 
-To discuss:
+Decided 2026-11-30 (Q4: S3, S4, L4, L5 added above; Q5: keep the aliases):
 - **Q4. Candidates for more S- / L-rules.** Owning raw `new` / `delete` (RAII), `[[nodiscard]]` on pure functions
   (PLAN-libraries §3.1 B5), `const` correctness, `noexcept` on moves, include order (clang-format already sorts),
   naming. Proposal: start with S1, S2, L1–L3 and add a rule only when a review finds the same problem twice.
@@ -151,6 +155,10 @@ To discuss:
     - Rename them now.
 
   This affects S1's text.
+  **Decided 2026-11-30: keep the global aliases** `::float32_t = float`, `::float64_t = double` (csCore
+  `core/BasicTypes.hpp`), documented in S1. No clash without `using namespace std` (forbidden by
+  `google-build-using-namespace`, T3); ARM's `arm_neon.h` declares the same global aliases (the same types:
+  compatible). Revisit when the organisation moves to C++23 (`std::float32_t` is a distinct type).
 
 ## 4. Where it lives (proposed)
 
@@ -179,18 +187,58 @@ moves here. Some checks would turn review rules into tool rules:
 
 S1 has no check (a custom one is not worth it). Not before the levels are in place.
 
+### 5.1 The sets (decided 2026-11-30 as proposed, from the measurement on csCore and csLie: PLAN-cpp-quality §4)
+
+**The same rule as the compiler warnings (§2):** one check list for every level from `basic`; the level decides which
+findings are errors (`--warnings-as-errors`). The project's `.clang-tidy` (from the template) holds the shared list
+and only adds or removes checks for the project; csCMake gives each `cscmake_checks_<level>` its
+`--warnings-as-errors`. **How it runs** (decided 2026-11-30, PLAN-cpp-quality §1.2, §1.3b): the `tidy` target of
+csCMake, on one selected configuration (default `Paranoid`), on request locally, and **always** in CI (the quality
+job, no option to skip: a tidy error fails the run, the tag build included).
+
+| Set | Errors from | Checks | Own code today (csCore + csLie, library / tests) |
+|---|---|---|---|
+| T1 | `basic` | `clang-analyzer-core.*`, `clang-analyzer-cplusplus.*`, `clang-analyzer-deadcode.*`; `bugprone-use-after-move`, `-dangling-handle`, `-undefined-memory-manipulation`, `-sizeof-expression`, `-infinite-loop`, `-macro-repeated-side-effects`, `-move-forwarding-reference`, `-integer-division`, `-incorrect-roundings`, `-unchecked-optional-access`; `misc-redundant-expression` | 1 / 0 (the csLie optional, to restructure) |
+| T2 | `standard` | the rest of `bugprone-*`; `performance-*`; `modernize-use-override`; `cppcoreguidelines-owning-memory`, `-no-malloc`; **`readability-identifier-naming`** (the conventions of §5.2) | ~3 / ~80 (naming, mostly test locals) |
+| T3 | `strict` | `modernize-concat-nested-namespaces`, `-type-traits`, `-use-nullptr`, `-use-using`, `-use-equals-default`, `-use-equals-delete`, `-loop-convert`, `-make-unique`, `-use-nodiscard` (L4); `readability-else-after-return`, `-redundant-*`, `-container-size-empty`, `-make-member-function-const`, `-implicit-bool-conversion`; `google-readability-casting`, `cppcoreguidelines-pro-type-cstyle-cast` (S2); `google-build-using-namespace`; `misc-const-correctness`, `misc-include-cleaner` | ~35 / ~230 |
+| off | — | `readability-identifier-length`, `-magic-numbers`, `-math-missing-parentheses`, `-function-cognitive-complexity`; `cppcoreguidelines-avoid-magic-numbers`, `-avoid-c-arrays`, `-pro-bounds-*`, `-macro-usage`; `modernize-use-trailing-return-type`, `-use-auto`, `-avoid-c-arrays`; `bugprone-easily-swappable-parameters`; `performance-enum-size`; `hicpp-*`, `cert-*` (aliases), `fuchsia-*`, `llvm-*`, `altera-*`, `abseil-*`, the rest of `google-*` | (the noise of PLAN-cpp-quality §4.3) |
+
+Braces: clang-format `InsertBraces` rather than `readability-braces-around-statements`. Copied upstream code (csCore's
+`language/tests`, `namedType/tests`) is at level `none` and outside clang-tidy. A correct-by-construction finding is
+restructured where possible; else `// NOLINT(<check>): <reason>` (the reason mandatory, a review rule).
+
+### 5.2 Naming (decided 2026-11-30: established now, while the code base is small)
+
+The conventions already in use, written down and enforced by `readability-identifier-naming` from `standard`:
+
+| Kind | Style | Example |
+|---|---|---|
+| namespaces | `camelBack` (`_private` for internals) | `csCore::eigenUtils` |
+| classes, structs, enums, type aliases, type template parameters | `CamelCase` | `GimbalPolicy`, `Derived` |
+| functions, methods, variables, parameters, value template parameters | `camelBack` | `so3Exp`, `gimbalTolerance`, `rows` |
+| private / protected members | `m_camelBack` | `m_camera` |
+| enum constants | `kCamelCase` | `kRollZero` |
+| constants: `constexpr` / `static const` at namespace or class scope | `kCamelCase` (Google, Chromium, Abseil; C++ Core Guidelines ES.9: no ALL_CAPS but macros); local `const` variables stay `camelBack` | `kMaxIterations` |
+| macros | `UPPER_CASE`, with the library prefix | `CS_DEBUG_ASSERT` |
+| files | `CamelCase`, after the main type or topic (LLVM, Eigen); `_impl` for template implementations; tests `Test<Topic>.cpp` | `SO3.hpp`, `SO3_impl.hpp`, `TestSO3.cpp` |
+| exceptions | mathematical names up to 4 characters starting upper case (`R`, `J`, `Jl`, `Cxy`; also value template parameters, `P`); standard-library-like traits and aliases (`float32_t`, `is_float32_t`, `pi_v`) | |
+
+Today: csCore `saved_`, csLie `dummy_precision`, a few test locals; csCamera's `snake_case` functions
+(`distort_jacobians`) in LB3; the constants now `camelBack` (to `kCamelCase`). Files: already `CamelCase` (no
+check: clang-tidy does not name files; review).
+
 ## 6. Steps
 
 | # | Step | Content | Status |
 |---|---|---|---|
 | C0 | Measure | Dropped (2026-11-29): the projects are reworked as needed, no measurement first | dropped |
-| C1 | Decide | Q1–Q6, the rule catalogue (§3), the profile names; this plan updated | done 2026-11-29 for §2, §3.1, Q1–Q3, Q6; open: §3.2, Q4, Q5 |
-| C2 | csCMake | `cscmake_checks_basic` / `_standard` / `_strict` (§2, §3.1), `basic` in the default of `cs_initialize_project`, the old warning profiles removed; docs (compile-profiles guide, the `cscmake-usage` skill); v1.2.0 with position independent code and the `-Wnull-dereference` drop; a release candidate | todo |
+| C1 | Decide | Q1–Q6, the rule catalogue (§3), the profile names; this plan updated | done: 2026-11-29 (§2, §3.1, Q1–Q3, Q6), 2026-11-30 (§3.2, Q4, Q5, §5) |
+| C2 | csCMake | `cscmake_checks_basic` / `_standard` / `_strict` (§2, §3.1), `basic` in the default of `cs_initialize_project`, the old warning profiles removed; docs (compile-profiles guide, the `cscmake-usage` skill); v1.2.0 with position independent code and the `-Wnull-dereference` drop; a release candidate | done 2026-11-30 (csCMake v1.2.0) |
 | C2b | csorchestrator | An option of the CMake build step: keep going after a failing file (Ninja `-k 0`), to list every warning (Q3) | todo |
-| C3 | The standard | `cs-org` skill `cs-cpp-rules`: the rules of §3 as decided, the levels, the review procedure | todo |
+| C3 | The standard | `cs-org` skill `cs-cpp-rules`: the rules of §3 as decided, the levels, the review procedure; with it the clang-tidy configuration and the errors per level (`references/clang-tidy.yaml`, `references/levels.md`), checked on csCore and csLie with clang-tidy 20.1 (library code: T1 1, T2 17, T3 34) | done 2026-11-30 (cs-org 0.2.0); corrected by C5 |
 | C4 | Template | The line in `.claude/cscosine-rules.md` (§4); a template release; `copier update` everywhere | todo |
 | C5 | Pilot | A library already clean under strict warnings declares `strict` (its project-specific rule text in `AGENTS.md` replaced by the level); an agent reviews a real diff with the skill; the skill corrected | todo |
 | C6 | Adoption | Each project declares its level and is brought to it in its own step (libraries: in their PLAN-libraries LB step; applications: their own plan or TODO). csCore and csLie first; every project gets `basic` with C2's release | todo |
-| C7 | clang-tidy | §5, after C6 | todo |
+| C7 | clang-tidy | §5: the proposal of §5.1 / §5.2 (measured 2026-11-30) to decide; then the sets in csCMake (`--warnings-as-errors` per level), the `.clang-tidy` in the template, the CI job; naming with C3 (the standard) | todo |
 
-Order: C2 (C2b any time) → C3 → C4 → C5 → C6; C1's open questions (§3.2, Q4, Q5) before C3.
+Order: C2 (C2b any time) → C3 → C4 → C5 → C6.
