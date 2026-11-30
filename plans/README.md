@@ -13,6 +13,7 @@ The plans of the organisation and their progress: each plan has a status line, i
 | [PLAN-libraries.md](PLAN-libraries.md): the first-party libraries: review, documentation, agent instructions | in progress: LB1 (csCore), LB2 (csLie) | LB1–LB7 (LB1: csCore 0.1.2 on `main`; LB2: L0–L6 done on `feature/cslie-accuracy`, next L7, the release) |
 | [PLAN-cpp-rules.md](PLAN-cpp-rules.md): the C++ rules of the organisation, in levels, enforced by csCMake profiles and by review | decided (levels, review rules, clang-tidy sets, naming: 2026-11-30) | C4–C7 (C2 csCMake v1.2.0 and C3 the `cs-cpp-rules` skill done; next: C4 template, C7 with PLAN-cpp-quality Q2) |
 | [PLAN-cpp-quality.md](PLAN-cpp-quality.md): the quality tooling of the C++ projects (documentation site, clang-tidy, coverage, sanitizers, property tests, benchmarks), pilot csLie | decided (2026-11-30) | Q2–Q6 (Q0, Q1 done; next: Q2, csCMake: `tidy` / `coverage` targets, the `Coverage` configuration) |
+| [PLAN-cscmake-adoption.md](PLAN-cscmake-adoption.md): csCMake for small organisations: homepage, guides, comparison, slides, consumption without the workspace | proposed (2026-11-30), to approve | AD0–AD9 |
 | [PLAN-python-bindings.md](PLAN-python-bindings.md): Python bindings of the C++ libraries (nanobind) | not started (nanobind packaged in third_party_base_libs) | P1–P5 |
 | [PLAN-vscode.md](PLAN-vscode.md): VS Code as an IDE on the build folders of the workspace | rolled out (template v1.2.3 on every repository, 2026-11-24) | V3 (Windows), V6, V9 (with csorchestrator R5); V4, V8, V10 parked |
 
