@@ -1,13 +1,14 @@
 ---
 name: cs-release-train
-description: Release several cscosine projects in a row (a release train): third_party_base_libs, csqt6, csfoundation, csopencvcpu, csoptimization, csImgTracker, csSkiTracker, one build at a time, each pinning the releases of the previous ones. Use when the user asks to rebuild or release the chain, to propagate a csCMake / provider release to the projects, or to make release candidates or final releases of several cscosine projects.
+description: Release several cscosine projects in a row (a release train): third_party_base_libs, csqt6, csopencvcpu, csfoundation, csoptimization, csImgTracker, csSkiTracker, csopencvcuda, one build at a time, each pinning the releases of the previous ones. Use when the user asks to rebuild or release the chain, to propagate a csCMake / provider release to the projects, or to make release candidates or final releases of several cscosine projects.
 ---
 
 # Release train
 
 A train runs the projects in the release-chain order, **one build at a time** (GitHub's runners are limited; a
-project needs the previous one's release anyway): third_party_base_libs → csqt6 → csfoundation → csopencvcpu →
-csoptimization → csImgTracker, csSkiTracker. Rules of the releases: the `cs-workflow` skill.
+project needs the previous one's release anyway): third_party_base_libs → csqt6 → csopencvcpu → csfoundation →
+csoptimization → csImgTracker → csSkiTracker → csopencvcuda. csopencvcuda goes last: no project of the train uses it
+and its build takes hours, so the others do not wait for it. Rules of the releases: the `cs-workflow` skill.
 
 ## 1. Prepare (the user reviews before anything is pushed)
 
