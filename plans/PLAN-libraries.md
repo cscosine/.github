@@ -50,7 +50,7 @@ library's own semver tag, the distribution's release, `stable`).
 | LB1 | csCore | the review's choice (slim / rename), the documentation format (above), README / guide | in progress: the review's §7 fixes done, csCore 0.1.2 released (tag `v0.1.2` with csfoundation v0.2.0, 2026-11-30): `angleDistance` as `wrapToPi(target − reference)` (was up to 7.5e7 ε at d = 1e-8, double: cancellation), `wrapToPi` exact for \|x\| < π, `degToRad` / `radToDeg` one rounded constant, `math` header-only, `pi_v<T>` for every floating-point T (csLie uses it, its `Constants<S>::pi` removed: csLie `72c87d5`); `nearestRotationMatrix2D` / `3D` (Frobenius-nearest rotation: closed form in 2D, SVD in 3D; input finite with det > 0); the rotation / isometry checks read their input once, reject a non-finite translation, right messages; instantiation checks under strict warnings; the assert macros name their level. Checked at L7: the CI on MSVC / AppleClang (`long double` = `double` on MSVC), csoptimization at its next build (`csCore::math` is now `INTERFACE`, was `STATIC`). Open: tests of the assert generator (single / multi config, option overrides); the slim / rename decision (review §4) and the alias components (format, language, namedType; tl-optional → `std::optional`, TODO-org.md);  the documentation format (§1); the README (components, assert levels, Paranoid) |
 | LB2 | csLie | accuracy and edge cases, then the representation; guide (conventions: exp / log, Jacobians, tangent spaces) | L0–L7 done: csLie 0.2.0 released with csfoundation v0.2.0 (2026-11-30); open: L6b, the guide (PLAN-cpp-quality Q4) (§3) |
 | LB3 | csCamera | the defects, the models, the target design (shared with LB2); guide (models, projection conventions) | in progress: csCamera 0.1.2 (csfoundation v0.2.0, 2026-11-30): the point Jacobian of `distort_jacobians` (the r⁴ / r⁶ terms), the pinhole camera's `epsilon()` 0, finite-difference Jacobian tests, `CHANGELOG.md`; open: round-trip tests, validity flags, the `snake_case` names (PLAN-cpp-rules §5.2), the rest of the review |
-| LB4 | csVisOpenGL | the architecture changes the applications need; macOS: a 4.1 core profile, lines 1 px wide and points not smoothed (`glLineWidth` > 1 and `GL_POINT_SMOOTH` do not exist in a core profile) until the core profile everywhere with lines and points expanded in the shaders (phase 2 of its review); guide (a `Frame`, visualizers, renderers, painters, the sample) | todo |
+| LB4 | csVisOpenGL | the architecture changes the applications need; macOS: a 4.1 core profile, lines 1 px wide and points not smoothed (`glLineWidth` > 1 and `GL_POINT_SMOOTH` do not exist in a core profile) until the core profile everywhere with lines and points expanded in the shaders (phase 2 of its review); guide (a `Frame`, visualizers, renderers, painters, the sample) | decided (2026-12-01): renamed csVis, Qt one host, OpenGL 3.3 core, phases V-0–V-7 (§4); next V-0 |
 | LB5 | csBlockMatrix | the issues; OpenMP on macOS (with LB6); guide (dimension descriptors, layouts) | todo |
 | LB6 | csNelson | the bugs and the baseline first; OpenMP on macOS: built serial today (Apple Clang has no OpenMP runtime, no Homebrew): libomp as a package of third_party_base_libs, a thread pool given by the caller, or no OpenMP at all (measure first: `OMP_NUM_THREADS=1` against the default on Linux); guide (sections, edges, solvers, a worked problem) | todo |
 | LB7 | Index skills | `csfoundation-libs`, `csoptimization-libs` rewritten as indexes linking the guides; library skills only per D3 | todo |
@@ -145,3 +145,37 @@ B6, clang-tidy (csCMake has `cscmake_clang_tidy`, no `.clang-tidy` exists yet; a
   (repeats `-Wconversion`) nor `misc-const-correctness` (slow, noisy with Eigen expressions). `WarningsAsErrors`
   after a clean first pass.
 - csLie as the pilot (small), then the template; its own plan step, after L0.
+
+## 4. LB4, csVisOpenGL → csVis: decisions and phases
+
+The review is csVisOpenGL's `docs/evolution-assessment.md` (goals G1–G9, §5 open questions, §6 roadmap). Its open
+questions were decided with the user on 2026-12-01; the phases below replace the review's §6 where they differ.
+
+### 4.1 Decisions
+
+| # | Question | Decision |
+|---|---|---|
+| V1 | Qt Widgets or Qt Quick | **Qt Widgets only.** csVis is **independent of Qt as far as possible; Qt is one possible host**, not the base: the core renders into the framebuffer it is given and never assumes it owns the window or the OpenGL context. A Qt Quick, SDL or headless host is a small adapter later, without changing the core |
+| V2 | WebAssembly / browser | **Not a target.** |
+| V3 | OpenGL version | **Modern OpenGL: core profile, baseline 3.3** (shaders, VAOs, instancing; no compatibility profile, no `#version 130`, no `glLineWidth` > 1, no `GL_POINT_SMOOTH`). 4.3+ features (debug output, compute, persistent buffers, reverse-Z) only behind a runtime check, when a measurement asks for them. Why not a 4.5 / 4.6 baseline: it adds clean code (DSA) but no functional gain the renderers need, and macOS stops at 4.1. No geometry shaders (wide lines as instanced quads: portable and usually faster). No Vulkan; a second backend (WebGPU) only on a concrete need |
+| V4 | Data size | **Large point clouds** (10⁶–10⁷ points) are a goal. **Not designed for from the start**: upload on change stays; threads through the host (Qt: queued signals to the GUI thread); streaming at a higher level. From the start only what is cheap now and painful later: **setters do not upload** (the upload happens at paint time, so no `makeCurrent()` and no host in the core's API), and **double precision on the CPU, camera-relative rendering** (large or georeferenced coordinates do not jitter). Chunked buffers, append-only streaming, thread-safe setters, level of detail: a later phase, behind the same setters, with a benchmark |
+| V5 | csCamera for frustums | **A minimal pinhole of csVis's own** in the core. Other models (Mei, distortion: frustums with curved edges, a "view through" by render-and-warp) only through an optional `camera` component on csCamera, when needed |
+| V6 | Rename | **csVis**, components `core` (no Qt, no OpenGL: cameras, controllers, input events, scene), `gl` (renderers), `qt` (the Widgets host); later `camera`, `headless`, `sdl`, `cuda`. With the core / Qt split (phase 1); csImgTracker keeps `Frame` / `VisualizerInterface` as a compatibility layer for one release. Renaming the GitHub repository: ask the user then |
+| V7 | GPU-resident data (CUDA, Jetson) | **Later, not blocked**: renderers draw from OpenGL buffers they do not have to own (a buffer source: CPU data uploaded, or an external buffer CUDA writes into). CPU data only for now |
+| V8 | Plotting | **Later** (a `csPlot` module). **The 2D view is designed for it from the start**: x and y zoom independent, double offsets, axis transforms (log later), pixel-exact images (nearest filtering when zoomed in), image (y down) and plot (y up) conventions, overlays in pixels or in data units, text (an embedded SDF font). csImgTracker is its first user and its acceptance test |
+
+### 4.2 Phases
+
+Each phase leaves the library usable and csImgTracker working; one phase at a time, decided with the user before it
+starts.
+
+| # | Phase | Content | Status |
+|---|---|---|---|
+| V-0 | Stabilize | the known bugs (`Frame::event` bypasses `QOpenGLWidget::event`; depth clear 0.0 with `GL_LESS`; the shader-compile leak; GL-owning classes copyable; missing includes); the clang-tidy errors at `standard` (193 measured, 160 `bugprone-narrowing-conversions`); a Catch2 test target (camera math, controllers); `Coverage` / `Sanitize` in `DEFAULT_CONFIG` and back into csfoundation's `check_repos_quality`; a README. No API change. On a branch, merged after csfoundation 0.3.0 final | todo |
+| V-1 | Core out of Qt, rename | `core` / `gl` / `qt` components (V1, V6); a standalone GL loader (glad) instead of `QOpenGLExtraFunctions`; shaders embedded instead of `.qrc`; Qt input events translated by the host; setters without upload (V4); the headless (EGL) host and the first golden-image tests | todo |
+| V-2 | Core-profile rendering | 3.3 core context (V3); wide lines as instanced quads, round points; instancing for poses and frustums; MSAA; camera-relative rendering (V4); text without `QPainter` (SDF); debug output in Debug / Paranoid when available | todo |
+| V-3 | Scene, cameras, 2D | a retained scene (named entities, frame hierarchy, styles, visibility); projection and controller separate, with the coordinate, zoom and near / far rules of the review §3.2; controllers (orbit, fly, 2D pan-zoom, ...); the 2D view (V8); csImgTracker migrated; buffer sources (V7) | todo |
+| V-4 | Interaction, porting | ID-buffer picking, selection, gizmos; renderers of the older variants (review §3.4) | todo |
+| V-5 | Scale (on need) | the benchmark (10⁷ points, a streaming rate, Jetson measured apart; PLAN-cpp-quality Q5); then chunked buffers, append-only streaming, thread-safe setters, level of detail (V4) | todo |
+| V-6 | Reach (on need) | the `camera` component (V5), `cuda` (V7), an SDL host, other hosts | todo |
+| V-7 | csPlot (later) | axes, ticks, legends, layouts on the 2D view | todo |
