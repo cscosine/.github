@@ -1,6 +1,7 @@
 # Plan: the quality tooling of the C++ projects
 
-**Status:** decided (Q0 measured, Q1–Q4 decided with the user, 2026-11-30); next: Q2 (csCMake). Pilot: csCore and
+**Status:** in progress (Q0 measured, Q1–Q4 decided with the user, 2026-11-30; built: §1.5): csCMake `v1.3.0-rc3`,
+csorchestrator `v0.1.3-rc1`, template v1.4.2, csfoundation `v0.3.0-rc1` the first project with the quality job. Pilot: csCore and
 csLie. The generic parts go in csCMake and cs-project-template, the content
 in each project.
 
@@ -95,16 +96,40 @@ while editing.
 - `[[nodiscard]]`, `noexcept`, `constexpr`: PLAN-libraries §3.1 B5 (phase 2, with the types).
 - README badges: CI, docs, coverage.
 
+### 1.5 As built (csCMake 1.3.0-rc3, csorchestrator 0.1.3-rc1, 2026-12-01)
+
+What changed from §1.2–§1.3b while building it, agreed with the user in the csCMake work:
+
+- **Three configurations defined by csCMake**, listed in `DEFAULT_CONFIG` (no `CUSTOM_CONFIG` any more): `Paranoid`,
+  `Coverage`, `Sanitize`. Coverage and the sanitizers are **separate builds** (Q4). A custom configuration can still be
+  based on another custom one: `cs_get_configuration_bases` resolves the chain (csCore's assert defaults use it).
+- **`tidy`** (module `csQuality`): every build with a compile database; `Paranoid`, else `Debug` (single-config: the
+  build's configuration); one command per file (its own compile database, a depfile: only changed files run again),
+  then one report, each finding once, an error by the level of the target owning its file (T1 / T2 copied from the
+  `cs-cpp-rules` skill's `levels.md`); `clang-diagnostic-*` left out but `clang-diagnostic-error`. clang-tidy:
+  `CSCMAKE_CLANG_TIDY`, the `.venv` first (the template pins `clang-tidy==20.1.0`), 17+. The compile-time mode
+  (`cscmake_clang_tidy`, `CXX_CLANG_TIDY`) is removed.
+- **`coverage`**: Clang source-based; the gate is **a minimum per project** (`COVERAGE_MINIMUM_LINES` /
+  `COVERAGE_MINIMUM_BRANCHES` of `cs_initialize_project`), not a committed baseline file (Q3, decided 2026-12-01).
+- **Presets**: for the Linux Clang variants, `<variant>-quality.json` with `workflow-<variant>-tidy`, `-coverage`,
+  `-sanitize`; `<build>/cscmake-checks.json` says which checks a build has.
+- **`-Wdocumentation`** in the Clang warnings of every level.
+- **csorchestrator** (the current one, not the rewrite): the quality job runs, per repository, the workflow preset of
+  each check `cscmake-checks.json` lists, after the build; a check not listed is shown "not enabled"; the summaries of
+  tidy and coverage in the job summary, the coverage HTML an artifact; the release job needs it; a repository's
+  checks run even after another's failed. One variant (Linux x64 Clang); the recipe chooses which repositories
+  (csfoundation leaves csVisOpenGL out until its revision: 193 errors at `standard`, no tests).
+- **Not yet**: the docs build (with the docs sites, Q4), C2b (keep going after a failing file).
+
 ## 2. Questions
 
 - **Q1.** One documentation site per library or per distribution? **Decided 2026-11-30: per library** (each its own
   version, published from its repository; the distribution's skill links them).
 - **Q2.** The clang-tidy set and whether its findings are errors in CI (after Q0). **Decided 2026-11-30:** the sets
   T1–T3 per level, PLAN-cpp-rules §5.1; errors in CI per the level.
-- **Q3.** A coverage threshold that fails CI, or a report only? **Decided 2026-11-30: a no-regression gate.** Each
-  library commits its baseline (line and branch coverage, e.g. `coverage-baseline.json`); the quality job fails when
-  coverage drops below it; a change that raises coverage raises the baseline in the same commit. No arbitrary
-  percentage.
+- **Q3.** A coverage threshold that fails CI, or a report only? **Decided 2026-12-01: a minimum per project**
+  (`COVERAGE_MINIMUM_LINES` / `_BRANCHES` of `cs_initialize_project`, §1.5): simpler than a committed baseline
+  (the no-regression gate decided 2026-11-30, replaced); the project raises its minimum when its coverage grows.
 - **Q4.** Which jobs run on every push and which on demand or weekly (each job is CI time on every outer project).
   **Decided 2026-11-30:** tidy, coverage, **AddressSanitizer** (the tests run under ASan) and the **docs build**
   (warnings as errors) always, in the quality job (§1.3b); **benchmarks on demand** (shared runners give noisy
@@ -117,9 +142,9 @@ while editing.
 |---|---|---|---|
 | Q0 | Measure | On csCore and csLie, locally, nothing committed: clang-tidy findings per check; line and branch coverage of their tests; what `-Wdocumentation` reports | done 2026-11-30 (§4) |
 | Q1 | Decide | Q1–Q4, this plan updated | done 2026-11-30 |
-| Q2 | csCMake | the `tidy` target (selected configuration, the level's errors, the `.venv` clang-tidy first); a custom configuration based on a custom one (inheriting its rules and assert defaults); `cscmake_coverage` and the `coverage` target; `-Wdocumentation` in the Clang warnings; docs; a release candidate | todo |
-| Q3 | Template, csorchestrator | template: `.clang-tidy`, `clang-tidy` pinned in the `.venv` requirements, `docs.yml` for C++ repositories, a release; csorchestrator: the quality job, always generated for C++ projects (§1.3b) | todo |
-| Q4 | csLie (pilot) | The docs site (guide, conventions, accuracy page, reference), the examples as tests, the clang-tidy findings fixed, the property tests, the coverage report; the CI jobs in csfoundation (tidy, coverage, ASan) | todo |
+| Q2 | csCMake | the `tidy` target (selected configuration, the level's errors, the `.venv` clang-tidy first); a custom configuration based on a custom one (inheriting its rules and assert defaults); `cscmake_coverage` and the `coverage` target; `-Wdocumentation` in the Clang warnings; docs; a release candidate | doing: csCMake `v1.3.0-rc3` (2026-12-01; §1.5); the final with the next release train |
+| Q3 | Template, csorchestrator | template: `.clang-tidy`, `clang-tidy` pinned in the `.venv` requirements, `docs.yml` for C++ repositories, a release; csorchestrator: the quality job, always generated for C++ projects (§1.3b) | doing: template v1.4.2 (`.clang-tidy`, `clang-tidy==20.1.0`), csorchestrator `v0.1.3-rc1` (the quality job); open: `docs.yml` (with the docs sites) |
+| Q4 | csLie (pilot) | The docs site (guide, conventions, accuracy page, reference), the examples as tests, the clang-tidy findings fixed, the property tests, the coverage report; the CI jobs in csfoundation (tidy, coverage, ASan) | doing: csCore / csLie through the quality job in csfoundation `v0.3.0-rc1` (the Q0 findings fixed); open: the reflection-branch test of csCore, the docs site, the property tests |
 | Q5 | Benchmarks | csLie benchmarks with L6b | todo |
 | Q6 | The other libraries | The same, library by library, with their PLAN-libraries steps | todo |
 
