@@ -1,7 +1,8 @@
 # Plan: csorchestrator, from internal tool to a mature, deployable framework
 
 Date: 2026-11-16, reviewed 2026-12-01 · Status: **approved** (2026-12-01, with the user): a **new core**, not an
-in-place refactor (§3b), the full roadmap of §5 · Next: R0′
+in-place refactor (§3b), built in **vertical slices** with the TUI and GUI from the first one, on a smoke project
+(§5) · Next: R0′, then S0
 
 Goal: csorchestrator released and pinned like any other dependency; a standard workflow per project plus optional
 step actions and extras, selected through profiles (default ones and the developer's own); a plan decided before the
@@ -41,6 +42,12 @@ Decided with the user (details in §3b, §5, §6):
 - **Distribution**: git tags, pip from the tag; a wheel only if install time matters in CI; no PyPI.
 - **Backends**: GitHub only; a written feasibility assessment of GitLab and Jenkins; local containers parked
   (development and builds stay native).
+- **Built in vertical slices** (§5): each slice adds one kind of step end to end (domain, local handler, GitHub
+  translation, TUI and GUI) and runs it on an offline smoke project; the real projects move after the slices. The TUI
+  and GUI exist from S0 as thin front ends over a shared view-model; the recipes of 0.1.x are kept as reference.
+- **Local releases** (B20): a project releases to a local folder with the same layout and manifest as a GitHub
+  release, and a consumer takes a provider from there: the release train can be rehearsed locally (e.g. a local
+  third_party_base_libs → csfoundation) before any tag. Releases are the last difference between a local run and CI.
 
 ## 0. Summary
 
@@ -570,7 +577,7 @@ Named, tested building blocks offered by csorchestrator (a layer above the domai
 its translation per backend and its local behaviour, and documented with **why** it exists (the runner issue it
 solves): e.g. `msvc_dev_env()`, `free_disk_space(linux)`, `software_opengl(windows)` (Mesa), `ninja(macos)`,
 `cuda_toolkit("13.3")`, `apt_packages([...])`, `python_venv()`. Projects use them by name; a new lesson from a runner
-goes into the toolbox, not into one recipe. Collected from today's recipes and csorchestrator's GitHub code at R1′.
+goes into the toolbox, not into one recipe. Collected from today's recipes and csorchestrator's GitHub code at S5 (read from `reference/0.1.x/`).
 
 ### B17. No hidden state
 
@@ -595,6 +602,10 @@ What runs is decided by the profile and what is on disk (are the inputs there?);
   the step ends `interrupted`, the run ends cleanly.
 - GUI (PySide6): the engine runs in a `QThread`; events reach the UI thread through queued signals; output is shown
   live, line by line, per step; buttons run / stop / retry / extras. TUI (Textual): the same engine in a worker.
+- **A view-model between the events and the UIs** (2026-12-01): plain Python, no Qt, no Textual; it folds the events
+  into the run state (step tree, status, per-step log, available extras, runnable-here reasons) and exposes the
+  commands (run, stop, retry, extra). The TUI and the GUI only draw it and forward clicks: a change of the domain is
+  made once, not twice, and the view-model is tested without a display.
 
 ### B19. Errors: always reported, never a crash
 
@@ -608,10 +619,32 @@ What runs is decided by the profile and what is on disk (are the inputs there?);
 - **Tests inject faults** at every boundary (a handler, a sink, a UI action raising) and check the guard: no crash,
   a report.
 
+### B20. Local releases (2026-12-01)
+
+A local run and a GitHub run already do the same checkout, download and build; only the release is GitHub's. Make it
+a step like the others, with a **ReleaseStore** as its target (B5):
+
+- **Publish locally**: the `release` step of a local profile writes to `LocalFolder`
+  (`~/.cs/releases/<project>/<version>/` by default, `releases = "…"` in `cs-workspace.local.toml`): the per-variant
+  archives, the manifest, the bundle, sha256 of each, **the same layout and manifest as a GitHub release**. Version:
+  the recipe's, or one given on the command line (`--version 0.2.0-rc1`); a local release may be overwritten.
+- **Provenance**: the manifest records `store = local`, and for every repository built its ref, commit and whether
+  it had local changes (allowed locally, recorded).
+- **Consume locally**: a provider takes its store from `cs-workspace.local.toml`
+  (`[providers.third_party_base_libs] store = "local"`, optionally `version = "…"`); the download step is the same
+  code with another store (sha256 checked the same way). Every run shows the warning; the `ci` profile and a tag
+  build refuse a local store.
+- **Consistency at configure**: a chain of local releases must agree: if csfoundation was released locally against a
+  local third_party_base_libs, its consumer uses that one too (from the manifests' provenance), else configure stops
+  with both versions named.
+- **Use**: rehearse the release train locally (third_party_base_libs → csqt6 / csopencvcpu → csfoundation →
+  csoptimization → applications) before pushing tags; later `ecosystem release --local` (S8). Per-library
+  selection and multi-project runs stay in the parking lot (§8).
+
 ## 4. Target architecture
 
 ```
-application   CLI · TUI (Textual) · GUI (PySide6) · generators (github; others assessed)
+application   CLI · TUI (Textual) · GUI (PySide6) · view-model (B18) · generators (github; others assessed)
 api           Project · Repo · Provider · Builder (CsCMake, Script, custom) → compiles to steps     (B13)
 toolbox       solved CI / system problems: msvc_dev_env, free_disk_space, software_opengl, cuda_toolkit… (B16)
 engine        Planner (configure → plan.json: graph, topological order, runnable-here)
@@ -628,43 +661,68 @@ The import-linter contracts follow the layers; `domain` stays free of I/O; the e
 
 ---
 
-## 5. Roadmap (2026-12-01: a new core)
+## 5. Roadmap (2026-12-01, revised: vertical slices)
 
-One phase at a time; each ends with its checks green. The current csorchestrator (0.1.x) stays as it is for the
-projects until each migrates (R5′).
+R0′ on the current code, then the new core **in slices**. Each slice adds one kind of step **end to end**: domain,
+local handler, GitHub translation (a snapshot of the generated YAML; run on GitHub from S7), the view-model, the TUI
+and the GUI, and it runs on the **smoke project**. Real projects move only after S6 (S7). The current csorchestrator
+(0.1.x) stays as it is for the projects until each migrates.
 
-| # | Phase | Content | Estimate |
-|---|---|---|---|
-| R0′ | On the current code | The checkout quick fix (a dirty repository or a feature branch: a warning, not an error, locally; `strict` in CI); a CHANGELOG; **output-equivalence tests**: per consumer, the list of archives, their libraries and the manifest content of a run, to compare old and new; §7 quick fixes | 1 week |
-| R1′ | New core | domain (steps with actions and extras, effects, Plan, Profile, Event, Diagnostic, Result), engine (planner with the graph and runnable-here, profiles default and local, selector, executor thread-safe and cancellable, event bus and sinks, run record, guards and bug reports), the local backend; foundation and the toolbox ported from 0.1.x (B16); fault-injection tests | 4–6 weeks |
-| R2′ | Configure, manifests | the configure stage (`plan.json` as a cache, offline after it), manifest schema v2 (dependencies, test dependencies, system requirements with scripts; the reader keeps v1), sha256 verification, provenance in the release manifest | 2–3 weeks |
-| R3′ | Project API | B13 (`Project`, `Repo`, `Provider`, `Builder`), B14 (workspace folders from csCMake's layout), B12 (checkout policies, `cs-workspace.local.toml`), topological build order, `describe --graph` | 3–4 weeks |
-| R4′ | GitHub | the translation of the `ci` profile: one GitHub step per csorchestrator step, bodies `csorchestrator exec`, the toolbox's GitHub side, caches; the quality job (PLAN-cpp-quality) as ordinary steps | 2–3 weeks |
-| R5′ | Migration | the consumers one at a time (csfoundation first, then csoptimization, third_party_base_libs, the applications, csqt6 / csopencvcpu / csopencvcuda with builders), each checked by the output equivalence of R0′; `*_config.py` dropped when every provider has a v2 release | 3–4 weeks |
-| R6′ | Interfaces | Textual TUI, PySide6 GUI (live output, interruption, extras as buttons, profiles), `generate vscode-tasks`; Markdown report (B10) | 4–6 weeks |
-| R7′ | Beyond | the GitLab / Jenkins feasibility assessment (written), the ReleaseStore local folder, `deps outdated / bump`, `ecosystem release` (the release train as a command), SBOM | as needed |
+**Where** (2026-12-01): the new core on a `next` branch of csorchestrator, package version 1.0.0-dev; `main` keeps
+0.1.x for the pinned projects, until `next` is merged at the first migration.
 
-### Checks per phase
+**Reference** (S0): `reference/0.1.x/<project>/` in the csorchestrator repository, read-only, out of lint,
+import-linter and packaging: each consumer's `<name>_project.py`, `<name>_config.py` and generated workflow, with the
+commit they come from, next to the output-equivalence snapshots of R0′. The special cases (Qt, CUDA, Mesa, MSVC,
+disk space) are read from there into the toolbox (B16).
+
+**Smoke project** (grows with the slices, under `tests/smoke/`, offline): local bare repositories as `file://`
+remotes; three tiny csCMake projects (`smokeA` ← `smokeB` ← `smokeApp`); a smoke provider that releases to a
+`LocalFolder` store and a smoke consumer that downloads from it (B20); fake steps for the engine and the UIs.
+
+| # | Slice | Content | Smoke project | TUI / GUI | Estimate |
+|---|---|---|---|---|---|
+| R0′ | On the current code | The checkout quick fix (a dirty repository or a feature branch: a warning, not an error, locally; `strict` in CI); a CHANGELOG; **output-equivalence tests**: per consumer, the list of archives, their libraries and the manifest content of a run; §7 quick fixes | — | — | 1 week |
+| S0 | Skeleton | `next` branch, reference folder; domain (Step with actions, extras, effects; Plan, Profile, Event, Diagnostic, Result); executor thread-safe and cancellable (process groups); event bus, console sink, run record; guards and bug reports (B19); minimal profiles (`all`, one local); the view-model | fake steps: `Sleep`, `Shell`, `Fail`, `Raise`, `LongOutput`, one with an extra | thin shells: step tree, log pane, run / stop, extras as buttons | 2–3 weeks |
+| S1 | Git | checkout with the B12 policies (`ls-remote`, parallel, plain git), extras `status` / `sync` / `reset`; `cs-workspace.local.toml` (`path`, `ref`); GitHub: the checkout step | bare repositories, a dirty one, one on a feature branch | repository state per step, `reset` confirmation | 1–2 weeks |
+| S2 | CMake, csCMake | the CMake step with actions per configuration (configure, build, test, install, fresh, clean); csCMake workspace folders (B14); the graph, topological order, `describe --graph` | `smokeA` ← `smokeB` ← `smokeApp` | per-configuration buttons, profile `build-all-debug` | 2–3 weeks |
+| S3 | Releases, local and GitHub | archives, manifest v2 (dependencies, test dependencies, provenance), sha256; ReleaseStore `LocalFolder` and `GitHubReleases`; the provider download from either; **local releases** (B20) | smoke provider releases locally → smoke consumer downloads it | store shown per provider, local-store warning | 2–3 weeks |
+| S4 | Configure | `plan.json` as a cache, runnable-here per variant and step, `describe` / `generate` offline; the v1 manifest reader | a variant not runnable here | not-runnable steps greyed with the reason | 1–2 weeks |
+| S5 | System | effects and policy, the pre-flight; system requirements in manifest v2 (packages, scripts with check and verify); `doctor`; the toolbox ported from 0.1.x (B16) | an apt / brew requirement, a script requirement | pre-flight dialog | 2 weeks |
+| S6 | Project API, reports | B13 (`Project`, `Repo`, `Provider`, `Builder`) compiling to the slices' steps; the default profiles complete; Markdown report (B10); `generate vscode-tasks` | the smoke recipes rewritten with the API | profile picker | 2–3 weeks |
+| S7 | GitHub, migration | the `ci` profile's workflow run on GitHub (caches, quality job, release job); the consumers one at a time (csfoundation first, then csoptimization, third_party_base_libs, the applications, csqt6 / csopencvcpu / csopencvcuda with builders), each checked by output equivalence; the release train rehearsed locally (B20) before its tags; `*_config.py` dropped when every provider has a v2 release | — | used on the real projects | 4–6 weeks |
+| S8 | Beyond | the GitLab / Jenkins feasibility assessment (written), `deps outdated / bump`, `ecosystem release` (also `--local`), SBOM | — | — | as needed |
+
+### Checks per slice
+
+Every slice: its steps run on the smoke project from the CLI, the TUI and the GUI; the generated YAML snapshot is
+reviewed; a fault injected in its handler gives a report, never a crash; coverage gate 80% (from S0).
 
 - R0′: a local run on a feature branch or with local changes warns and goes on; the output-equivalence snapshot of
   every consumer exists.
-- R1′: a run of a test project through profiles (`all`, `build-all-debug`, a local one); interruption leaves no
-  process behind; every fault injected at a boundary gives a report, never a crash; coverage gate 80%.
-- R2′: `describe` / `generate` offline after one `configure`; a corrupted archive is refused (sha256); a v1 and a v2
-  provider both consumable; the CUDA requirement of csopencvcuda expressed as v2 data.
-- R3′: a dependency cycle or an unknown provider library fails at configure; a feature branch in `path` / `ref`
-  overrides builds without touching the recipe.
-- R4′: the generated workflow of the first migrated project green on every variant, a release made with it.
-- R5′: every consumer's outputs equivalent to 0.1.x (archives, libraries, manifest content), except what is fixed on
-  purpose.
-- R6′: the GUI runs a full profile in its worker thread, shows live output, stops on request, survives a failing
-  step and an injected internal error.
+- S0: the GUI and the TUI run the fake steps in a worker, show live output, stop on request (no process left behind),
+  survive `Fail` and `Raise`; the view-model tested without a display.
+- S1: a dirty repository and a feature branch warn under `auto`, fail under `strict`; a `path` / `ref` override
+  builds without touching the recipe.
+- S2: `smokeApp` builds after `smokeB` and `smokeA` from the graph; a cycle fails before the run; Debug-only profile
+  builds one configuration.
+- S3: a smoke release in the local store has the same layout and manifest as a GitHub one; the consumer downloads it;
+  a corrupted archive is refused; the `ci` profile refuses a local store; inconsistent local chains stop at configure.
+- S4: `describe` / `generate` offline after one `configure`; not-runnable variants listed with the reason.
+- S5: the pre-flight asks once and nothing privileged runs without consent; the CUDA requirement of csopencvcuda
+  expressible as v2 data.
+- S6: the smoke project in the API gives the same plan as its low-level form; the Markdown report from the run record.
+- S7: every consumer's outputs equivalent to 0.1.x, except what is fixed on purpose; the generated workflow of the
+  first migrated project green on every variant, a release made with it; one train rehearsed locally end to end.
 
 ### Risks
 
 - A new core while the projects depend on 0.1.x: they stay pinned; the release train keeps working on 0.1.x until a
   project migrates; fixes in 0.1.x only when blocking.
 - Two code bases for a while: R0′ freezes 0.1.x features (the quality job of csCMake 1.3.0 is the last one).
+- UIs early, domain still moving: the view-model takes the churn; the UIs stay thin until S6.
+- The smoke project too simple to reveal real problems: the reference recipes are read at each slice for the cases
+  the slice must cover; S7 is where the real projects decide.
 - Generality creeping in: no backend but GitHub built, no web GUI, no generic matrix until a real need.
 
 ---
@@ -678,17 +736,21 @@ projects until each migrates (R5′).
 | Q3 | Distribution | Git tags (pip from the tag); a wheel per release only if CI install time matters; no PyPI |
 | Q4 | TUI / GUI | Textual TUI and PySide6 GUI on the same engine |
 | Q5 | Backends after GitHub | None built; a GitLab / Jenkins feasibility assessment; local containers parked (native development and builds) |
-| Q6 | Variant → runner mapping as data in csCMake | Yes (proposal kept; to confirm at R4′) |
+| Q6 | Variant → runner mapping as data in csCMake | Yes (proposal kept; to confirm at S7) |
 | Q7 | Manifests declarative (schema v2) | Yes, system requirements as packages or scripts (install, check, verify), with scope and effects; the reader keeps v1 |
 | Q8 | Default local checkout policy | `auto` |
 | Q9 | `cs-workspace.local.toml` | Yes: `path`, `ref`, `workspace`, and the developer's profiles |
 | Q10 | Names of the project API | As proposed (B13) |
 | Q11 | Drop `<name>_config.py` | Yes, once every provider has a v2 release |
-| Q12 | Project API before the core | No: on the new core (R3′) |
+| Q12 | Project API before the core | No: on the new core (S6) |
 | Q13 | Refactor in place or a new core? | A new core (1.0); knowledge ported; 0.1.x frozen after the quality job |
 | Q14 | Organising concept | Steps with actions and extras, profiles (default and local), the plan decided before the run (B15) |
 | Q15 | State | No hidden state (B17) |
 | Q16 | Robustness | Results for expected failures, guards and bug reports at every boundary, fault-injection tests (B19) |
+| Q17 | Order of work | Vertical slices on an offline smoke project, the TUI and GUI from S0, real projects after S6 (§5) |
+| Q18 | Two UIs at once | Yes, thin, over a shared view-model (B18) |
+| Q19 | Local releases | Yes, in S3 (B20): same layout and manifest as GitHub, store chosen per provider locally, refused by `ci`; per-library selection stays parked |
+| Q20 | Where the new core lives | A `next` branch (1.0.0-dev); `main` keeps 0.1.x until the first migration; the 0.1.x recipes in `reference/0.1.x/` |
 
 ---
 
@@ -733,9 +795,8 @@ projects until each migrates (R5′).
 **Local providers and multi-project runs** (added 2026-11-20; future, not scheduled). A local run already produces
 what a release contains (archives, manifest, deploy folder). Use it as a provider:
 
-- A **local release store**: a run of a provider (e.g. csfoundation, selecting only csVisOpenGL, B6) deploys to a
-  local folder (`~/.cs/releases/<project>/<version-or-branch>/`) with the same manifest as a GitHub release. It is the
-  `LocalFolder` ReleaseStore of B5 / R8.
+- A **local release store**: scheduled since 2026-12-01 as B20 (S3), per provider. What stays here is the finer
+  grain below.
 - **Per-library provider selection in the consumer**: csImgTracker takes csVisOpenGL from that local store and
   everything else from the GitHub release. It is an explicit, manual choice (`cs-workspace.local.toml`, git-ignored:
   `[provider.csfoundation.libs.csVisOpenGL] store = "local"`), shown as a warning in every run and never allowed in
