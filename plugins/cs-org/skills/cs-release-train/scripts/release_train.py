@@ -22,14 +22,16 @@ Plan (JSON):
 Per step: (commit_message) regenerate the workflow (`./<repo>_project.py generate-github-workflow`, the providers'
 new releases must exist by then) and commit with the repository's .venv; push the branch and cancel its build runs (the
 push's, a scheduled one: the tag build is the test and the release); (tag_inner) record the inner repositories' heads;
-push the tag; wait for the tag run; re-run jobs cancelled without a runner (GitHub capacity, up to 3 times); check the
-release; (tag_inner) tag the inner repositories on the recorded heads. Stops at the first failure. Resumable: a step
-whose tag already exists on GitHub waits for its run instead of pushing again.
+push the tag; wait for the tag run; re-run its failed jobs while every failure is outside the build (no runner, an
+Ubuntu mirror failing in apt; up to 3 times); check the release; (tag_inner) tag the inner repositories on the recorded
+heads. Stops at the first failure. Resumable: a step whose tag already exists on GitHub waits for its run instead of
+pushing again.
 
 One build at a time on purpose: GitHub's runners are limited (macOS: 5 jobs at once on the Free plan).
 """
 
 import json
+import re
 import subprocess
 import sys
 import time
@@ -49,9 +51,19 @@ def run(cmd: list[str], cwd: Path | None = None, check: bool = True) -> str:
     return r.stdout.strip()
 
 
-def gh(path: str, method: str = "GET") -> object:
-    out = run(["gh", "api", "-X", method, path], check=method == "GET")
-    return json.loads(out) if out else None
+def gh(path: str, method: str = "GET", attempts: int = 5) -> object:
+    """A GitHub API call; a GET is retried (a minute apart) on errors such as a 502, so one error of GitHub does not
+    stop a train waiting hours for a build."""
+    for i in range(attempts if method == "GET" else 1):
+        try:
+            out = run(["gh", "api", "-X", method, path], check=method == "GET")
+            return json.loads(out) if out else None
+        except RuntimeError as e:
+            if i == attempts - 1:
+                raise
+            log(f"(GitHub API error, retrying in a minute: {str(e)[-200:]})")
+            time.sleep(60)
+    return None
 
 
 def in_venv(repo: Path, script: str) -> subprocess.CompletedProcess[str]:
@@ -109,14 +121,33 @@ def bad_jobs(org: str, repo: str, run_id: int) -> list[dict]:
     return [j for j in jobs if j["conclusion"] not in ("success", "skipped")]
 
 
+MIRROR_ERRORS = re.compile(r"Z (E|Error): (Failed to fetch|Unable to fetch|Failed to download)|Mirror sync in progress")
+
+
+def infrastructure_failure(org: str, repo: str, job: dict) -> str | None:
+    """Why a job failed for a reason outside the build, or None: cancelled without a runner (GitHub capacity), or
+    apt failing to download from an Ubuntu mirror (503, connection failed, mirror sync)."""
+    if job["conclusion"] == "cancelled" and not job.get("runner_name"):
+        return "no runner"
+    if job["conclusion"] == "failure":
+        log_text = run(["gh", "api", f"repos/{org}/{repo}/actions/jobs/{job['id']}/logs"], check=False)
+        if MIRROR_ERRORS.search(log_text):
+            return "Ubuntu mirror"
+    return None
+
+
 def wait_with_reruns(org: str, repo: str, run_id: int, attempts: int = 3) -> dict:
+    """Wait for a run; re-run its failed jobs (up to `attempts` times) while every failure is an infrastructure one."""
     done = wait_done(org, repo, run_id)
     for i in range(attempts):
         bad = bad_jobs(org, repo, run_id)
-        if done["conclusion"] == "success" or not bad or not all(
-                j["conclusion"] == "cancelled" and not j.get("runner_name") for j in bad):
+        if done["conclusion"] == "success" or not bad:
             return done
-        log(f"{repo}: {len(bad)} job(s) cancelled without a runner (GitHub capacity): re-running ({i + 1})")
+        reasons = [infrastructure_failure(org, repo, j) for j in bad]
+        if None in reasons:
+            return done
+        log(f"{repo}: {len(bad)} job(s) failed outside the build ({', '.join(sorted(set(reasons)))}): "  # type: ignore[arg-type]
+            f"re-running ({i + 1})")
         gh(f"repos/{org}/{repo}/actions/runs/{run_id}/rerun-failed-jobs", "POST")
         time.sleep(60)
         done = wait_done(org, repo, run_id)

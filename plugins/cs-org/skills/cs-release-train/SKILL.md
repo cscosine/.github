@@ -44,7 +44,9 @@ Run it in the background (hours: OpenCV takes about two) and watch the log for `
 
 ## 4. When it stops
 
-- `FAIL ... cancelled` with jobs that never got a runner: already re-run 3 times; re-run later
+- The script re-runs the failed jobs (up to 3 times) when every failure is outside the build: a job cancelled without a
+  runner (GitHub capacity) or apt failing on an Ubuntu mirror (`503`, `Connection failed`, `Mirror sync in progress`).
+  A `FAIL` with such jobs: they failed 3 times; re-run later
   (`gh api -X POST repos/cscosine/<repo>/actions/runs/<id>/rerun-failed-jobs`), then start the script again: it resumes
   at the step whose tag exists.
 - A real build failure: read the failed job's log (`gh run view <id> --log-failed`), fix on `main`, delete the rc
