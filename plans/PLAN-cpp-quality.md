@@ -174,9 +174,9 @@ go with its removal (TODO-org). The rest: csCore library 88, its own tests 249; 
 | `cert-err60-cpp`, `hicpp-exception-baseclass` | 1 | `AssertCatch2` throws libassert's type by design |
 | `hicpp-*`, most `cert-*` | — | aliases of checks already on: every hit counted twice |
 
-**Kept, with real hits to fix** (library code): `modernize-concat-nested-namespaces` (csCore 11, csLie 1),
-`modernize-type-traits` (`std::is_same<…>::value` → `_v`: csCore 9, csLie 11), `google-build-using-namespace`
-(`using namespace tl` in csCore's `Expected.hpp` / `Optional.hpp`: it leaks into every includer). Tests:
+**Kept, with real hits to fix** (library code): `modernize-type-traits` (`std::is_same<…>::value` → `_v`: csCore 9,
+csLie 11), `google-build-using-namespace` (`using namespace tl` in csCore's `Expected.hpp` / `Optional.hpp`: it leaks
+into every includer); `modernize-concat-nested-namespaces` was dropped (2026-12-01: both forms allowed). Tests:
 `misc-include-cleaner` (185; it checks only the `.cpp` files, never a header-only library's headers),
 `misc-const-correctness` (40; it skips templates), `readability-braces-around-statements` (12: better done by
 clang-format `InsertBraces`).

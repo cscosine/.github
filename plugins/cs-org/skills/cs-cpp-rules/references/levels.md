@@ -28,15 +28,17 @@ bugprone-*,performance-*,modernize-use-override,cppcoreguidelines-owning-memory,
 **T3**, rigour and modern style (errors in `strict`): every other check of `.clang-tidy`:
 
 ```text
-modernize-concat-nested-namespaces,modernize-type-traits,modernize-use-nullptr,modernize-use-using,modernize-use-equals-default,modernize-use-equals-delete,modernize-loop-convert,modernize-make-unique,modernize-use-nodiscard,readability-else-after-return,readability-redundant-*,readability-container-size-empty,readability-make-member-function-const,readability-implicit-bool-conversion,google-readability-casting,cppcoreguidelines-pro-type-cstyle-cast,google-build-using-namespace,misc-const-correctness,misc-include-cleaner
+modernize-type-traits,modernize-use-nullptr,modernize-use-using,modernize-use-equals-default,modernize-use-equals-delete,modernize-loop-convert,modernize-make-unique,modernize-use-nodiscard,readability-else-after-return,readability-redundant-*,readability-container-size-empty,readability-make-member-function-const,readability-implicit-bool-conversion,google-readability-casting,cppcoreguidelines-pro-type-cstyle-cast,google-build-using-namespace,misc-const-correctness,misc-include-cleaner
 ```
 
 **Off** (measured as noise on numeric and Eigen code, 2026-11-30): `readability-identifier-length`,
 `readability-magic-numbers`, `readability-math-missing-parentheses`, `readability-function-cognitive-complexity`,
 `cppcoreguidelines-avoid-magic-numbers`, `cppcoreguidelines-avoid-c-arrays`, `cppcoreguidelines-pro-bounds-*`,
 `cppcoreguidelines-macro-usage`, `modernize-use-trailing-return-type`, `modernize-use-auto`,
-`modernize-avoid-c-arrays`, `bugprone-easily-swappable-parameters`, `performance-enum-size`; the `hicpp-*` and
-`cert-*` aliases (each repeats a check above), `fuchsia-*`, `llvm-*`, `altera-*`, `abseil-*`, the rest of `google-*`.
+`modernize-avoid-c-arrays`, `bugprone-easily-swappable-parameters`, `performance-enum-size`,
+`modernize-concat-nested-namespaces` (a preference: `namespace a { namespace b {` and `namespace a::b {` are both
+allowed); the `hicpp-*` and `cert-*` aliases (each repeats a check above), `fuchsia-*`, `llvm-*`, `altera-*`,
+`abseil-*`, the rest of `google-*`.
 Braces: clang-format `InsertBraces`, not `readability-braces-around-statements`.
 
 **How it runs**: the csCMake target `tidy` over the compile database of one configuration (default `Paranoid`, where
