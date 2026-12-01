@@ -1,13 +1,46 @@
 # Plan: csorchestrator, from internal tool to a mature, deployable framework
 
-Date: 2026-11-16 · Status: **to approve** · Follows: `done/PLAN-stable-dev-ubuntu26mac-libs.md` (to finish first)
+Date: 2026-11-16, reviewed 2026-12-01 · Status: **approved** (2026-12-01, with the user): a **new core**, not an
+in-place refactor (§3b), the full roadmap of §5 · Next: R0′
 
-Goal: csorchestrator released and pinned like any other dependency; a model where steps are data, a configure stage
-separate from generate / run, selection of what to run (phases, steps, actions, variants), explicit handling of
-privileged and destructive operations, one event stream for every output (console, Markdown, TUI), and backends
-other than GitHub Actions possible without touching every step.
+Goal: csorchestrator released and pinned like any other dependency; a standard workflow per project plus optional
+step actions and extras, selected through profiles (default ones and the developer's own); a plan decided before the
+run (what runs on this host, and why not the rest); one event stream for every output (console, Markdown, TUI, a
+desktop GUI with live output and interruption); errors always reported, never a crash; backends other than GitHub
+Actions possible without touching the steps.
 
 ---
+
+## Review (2026-12-01)
+
+What changed since the plan was written: csorchestrator has tags (`v0.1.1`, `v0.1.2`, `v0.1.3-rc1`) and the projects
+pin one (`setup.sh`, the template answer `csorchestrator_version`). Everything diagnosed in §2 is still there (a dirty
+repository or a feature branch stops a local run; consumers import 12+ internal module paths each; recipes of
+150–1027 lines, generated workflows of 600–1150), and the code grew on the current model (deployments, schedules,
+pre-releases, the quality checks of PLAN-cpp-quality: ~10.3k lines).
+
+Decided with the user (details in §3b, §5, §6):
+
+- **Breaking is allowed: a new core** (csorchestrator 1.0), designed from the target architecture, instead of
+  refactoring in place behind an adapter. The knowledge is ported (git, files, hashing, archives, manifests,
+  deployments, quality checks, csCMake variants, the CI runner solutions, collected as a toolbox: B16); projects stay
+  pinned on 0.1.x until each moves.
+- **The organising concept: steps with actions and extras, run through profiles** (B15): the standard workflow, each
+  step's optional actions (CMake configure / build / test / install per configuration, clean a folder, re-download a
+  library), default profiles (`all`, `ci`, `build-all-debug`, …) and the developer's own.
+- **The plan is decided before the run**: what is runnable on this host and why not the rest; the developer then
+  chooses all, one or a subset.
+- **No hidden state** (B17): no lock file; what csorchestrator writes is a cache or a log, never read to decide what
+  runs.
+- **Sinks stay**, as the event bus; the engine is thread-safe and cancellable; a PySide6 GUI runs it in a thread with
+  live output and interruption, a Textual TUI for terminals (B18).
+- **Robust by construction** (B19): expected failures are results; every boundary catches the unexpected and reports
+  it as a probable bug with what a developer needs.
+- **Generated workflows stay a translation**: one backend step per csorchestrator step; only the step body becomes a
+  `csorchestrator exec` call (B5 amended).
+- **Distribution**: git tags, pip from the tag; a wheel only if install time matters in CI; no PyPI.
+- **Backends**: GitHub only; a written feasibility assessment of GitLab and Jenkins; local containers parked
+  (development and builds stay native).
 
 ## 0. Summary
 
@@ -16,11 +49,11 @@ other than GitHub Actions possible without touching every step.
 | csorchestrator itself | 0.1.0, no tags, `pip install -e ../csorchestrator`, `portable/` copied as `csorchestratorsdk/` | Tagged releases, pinned by consumers, version stamped in workflows and manifests, no vendored SDK |
 | Steps | Classes that register every backend's code (`__post_init__`) | Data (id, tags, inputs, outputs, effects, when, actions); backends own a table of handlers per step type |
 | Reporting | `Report` (strings), a reporter with 15 methods, sinks, 3 result types | One event bus, `Diagnostic`, one `Result[T]`, a run record; console / Markdown / TUI as subscribers |
-| Dependencies | Downloaded while `create_orchestrator()` runs; release tags typed by hand in every consumer | `configure` stage: resolved plan + lock file; `create_orchestrator()` pure |
-| Running | Everything, on every host-compatible variant | Selection by id / tag / phase / variant, actions per step (configure, build, test, clean), dependency awareness |
+| Dependencies | Downloaded while `create_orchestrator()` runs; release tags typed by hand in every consumer | `configure` stage: the resolved plan (a cache, runnable-here per variant and step), no lock file (§3b); `create_orchestrator()` pure |
+| Running | Everything, on every host-compatible variant | Profiles (default and local): steps, their actions and extras, variant and configuration filters, dependency awareness (B15) |
 | Privileges | `sudo apt install` runs locally unless the script remembered to skip it | Steps declare effects; policy `print / ask / apply / skip`; one pre-flight before the run |
 | Backends | GitHub Actions (YAML with inline Python) | Thin backends that call `csorchestrator exec` on the runner; local containers; GitLab if needed |
-| Interfaces | CLI (`run`, `describe`, `generate-github-workflow`) | CLI + Textual TUI (also in a browser) + generated VS Code tasks |
+| Interfaces | CLI (`run`, `describe`, `generate-github-workflow`) | CLI + Textual TUI + PySide6 GUI (live output, interruption) + generated VS Code tasks |
 | Checkout | A temporary clone per repository and per run to check it; a dirty repository or another branch stops the run | `git ls-remote` / one fetch, in parallel; a policy per repository (`auto`, `keep`, `update`, `strict`, `reset`); local overrides (`path`, `ref`) in a workspace file |
 | Project API | Functions with up to ~26 parameters, parallel dicts keyed by name, split between `<name>_project.py` and `<name>_config.py`; build order = dict order | Objects: `Project`, `Repo`, `Provider`, `depends_on`, `build`, `publish`; build order from the graph; manifests generated from it, `*_config.py` no longer needed; low-level steps as the escape hatch |
 
@@ -227,11 +260,11 @@ def _(step: CMakeBuild, ctx: GhCtx) -> list[GhStep]: ...
 | Stage | Command | Does | Writes |
 |---|---|---|---|
 | Declare | the project script | `create_orchestrator()`, pure, no I/O | the project model |
-| **Configure** | `csorchestrator configure` | reads the lock, fetches provider manifests (cached), resolves the dependency graph, selects variants, checks the host | `.csorchestrator/plan.json`, `cs.lock` |
+| **Configure** | `csorchestrator configure` | fetches provider manifests (cached), resolves the dependency graph, selects variants, checks the host | `.csorchestrator/plan.json` (a cache, §3b) |
 | Generate | `generate github \| gitlab \| vscode-tasks` | translates the plan; deterministic, offline | workflow files |
 | Run | `run [selection]` | executes the plan (or part of it) locally | run record |
 
-- The lock file (provider → tag → sha256) comes with it; `deps outdated | bump | check` work on it.
+- No lock file (amended 2026-12-01, §3b): exact tags in the recipe, sha256 from the providers' manifests; `deps outdated | bump | check` work on the recipe's pins.
 - Values only known at CI run time (e.g. `cs-deployments.json` after the CMake configure) are deferred values in the
   plan, resolved by the step when it runs.
 - Manifests become declarative (dependencies, system requirements, mapping); the executable `*_config.py` optional.
@@ -458,88 +491,204 @@ workflow generation) and was removed in 0.1.2.
   project. With the links of this proposal, the template's `.gitignore` must say `/_csw` (`_csw/` does not match a
   link: git sees it as a file).
 
+## 3b. Amendments and new proposals (2026-12-01)
+
+### Amendments to B1–B13
+
+- **B1**: no adapter, no zero-diff golden YAML: the new core is written from the target; the safety net is the
+  equivalence of the **outputs** (R0′): per consumer, the same archives with the same libraries and the same manifest
+  content, old and new.
+- **B2**: the event bus is the sink mechanism, kept and generalised (B18). The run record is informational only (B17).
+- **B4**: the configure stage writes `plan.json`, a **cache** derived from the recipe, the providers' manifests and the
+  host (regenerated when an input changes, deletable). **No lock file**: the recipe pins exact provider tags (final
+  tags are immutable); integrity comes from the sha256 of every archive listed in its provider's manifest, checked on
+  download; provenance (provider, tag, sha256 of what was used, every repository's ref and commit) goes into the
+  consumer's release manifest (§7b). The plan also records, per variant and per step, **runnable here or not, and
+  why** (other OS, compiler or tool missing): the developer selects among the runnable ones; the GUI shows the rest
+  greyed with the reason.
+- **B4, manifest schema v2, system requirements** (Q7): data, with an escape hatch that is a script, never Python
+  bound to csorchestrator:
+
+  | Kind | Content |
+  |---|---|
+  | packages | `apt`, `brew`, `winget` / `choco` lists, per OS |
+  | script | per-OS install script (bash / PowerShell text), a **check** script (already installed? then skip) and a **verify** script; declared effects (`PRIVILEGED`, `NETWORK`) |
+  | scope | `build` / `runtime` / `test` |
+
+  Placeholders (versions, the Ubuntu release) are resolved when the provider publishes: each per-variant manifest
+  carries the final script. Reference case: csopencvcuda's CUDA and cuDNN install (today `_INSTALL_CUDA_SCRIPT_LINUX`
+  and `_VERIFY_CUDA_SCRIPT_LINUX` in its `*_config.py`, already idempotent shell).
+- **B5**: generated workflows stay a translation: one backend step per csorchestrator step, named after it, with the
+  backend's own conditions, jobs, matrix, artifacts, caches and release; only the body becomes
+  `csorchestrator exec --step <id> --variant <v>`. Never one opaque call running everything. Other backends: a
+  written feasibility assessment only (GitLab, Jenkins); local containers parked.
+- **B6, B7**: become B15 (selection = profiles; actions and extras declared by the steps).
+- **B9**: Textual TUI (terminals, machines without a display) and a PySide6 desktop GUI, both front ends of the same
+  engine (B18).
+- **B12**: unchanged; a quick fix of its worst part goes on the current code first (R0′).
+- **B13**: compiles to the new core only.
+
+### B15. Steps, actions, extras, profiles
+
+- **Every step declares its actions**: a default one (what the standard workflow does) and **extras**. Examples:
+
+  | Step | Default | Extras |
+  |---|---|---|
+  | CMake project | the workflow preset (configure, build, test, install, every configuration of the profile) | `configure`, `build`, `test`, `install`, `fresh`, `clean` (build folder), each per configuration and composable: "build Debug + install Debug", "build Debug + test Debug" |
+  | Provider library | download (verify sha256) | `re-download`, `delete` (its folder) |
+  | Libraries folder | — | `delete all` |
+  | Repository | checkout (B12 policy) | `status`, `sync`, `reset` (confirm) |
+  | Archives / deployments | create, run | `clean` |
+
+  Destructive extras (`DESTRUCTIVE`, B3) ask for confirmation, refuse paths outside the workspace and repositories
+  with local changes. In the GUI an extra is a button on its step.
+- **A profile is a named selection**: which steps run or are skipped (by id, tag, or the dependency graph: "csLie and
+  what it needs"), the action of each, filters (variants: "only gcc"; configurations: "only Debug"), policies
+  (`repos=keep`, `downloads=skip`, `offline`).
+- **Default profiles** offered by csorchestrator: `all` (the standard workflow), `ci` (what CI runs: fixed, `strict`),
+  `build-all-debug` (does everything compile), `build-only` (no repository update, no download), `test-only`,
+  `update-libs`, `clean`. **The developer's own** in `cs-workspace.local.toml` (git-ignored), e.g. working on two
+  libraries:
+
+  ```toml
+  [profiles.dev-libs]
+  steps = ["build/csCore:build+install", "build/csLie:build+test"]
+  repos = "keep"
+  downloads = "skip"
+  compilers = ["gcc"]
+  configurations = ["Debug"]
+  ```
+
+  Run with `csorchestrator run -p dev-libs`, or one click in the TUI / GUI. The generated CI workflow is the
+  translation of the `ci` profile: one model for local runs and CI.
+- **The graph keeps a profile safe**: a skipped step whose outputs are missing is reported before the run ("csLie
+  needs eigen3, not downloaded: add `update-libs`?"), not as a failure halfway.
+
+### B16. The toolbox: solved CI and system problems, collected
+
+Named, tested building blocks offered by csorchestrator (a layer above the domain, below the project API), each with
+its translation per backend and its local behaviour, and documented with **why** it exists (the runner issue it
+solves): e.g. `msvc_dev_env()`, `free_disk_space(linux)`, `software_opengl(windows)` (Mesa), `ninja(macos)`,
+`cuda_toolkit("13.3")`, `apt_packages([...])`, `python_venv()`. Projects use them by name; a new lesson from a runner
+goes into the toolbox, not into one recipe. Collected from today's recipes and csorchestrator's GitHub code at R1′.
+
+### B17. No hidden state
+
+csorchestrator stays stateless in what matters: delete everything it wrote (except the developer's
+`cs-workspace.local.toml`) and it behaves the same, only slower the first time.
+
+| It writes | What it is | Rule |
+|---|---|---|
+| `plan.json` | derived from the recipe, the providers' manifests and the host | a cache: regenerated when an input changes, deletable |
+| download cache | provider manifests and archives | verified by sha256, deletable |
+| run record | the log of past runs (status, duration, diagnostics per step) | informational only (the "last status" in the TUI / GUI, reports); never read to decide what runs |
+| `cs-workspace.local.toml` | the developer's settings and profiles | written by the developer, explicit |
+
+What runs is decided by the profile and what is on disk (are the inputs there?); "up to date" is CMake / Ninja's job
+(already incremental) and the sha256 of downloads.
+
+### B18. Events, sinks, threads, interruption
+
+- The event bus (B2) is the sink mechanism: console, Markdown, JSON log, `$GITHUB_STEP_SUMMARY`, TUI, GUI subscribe.
+- The engine is plain Python, independent of Qt, **thread-safe and cancellable** from the start: a cancellation token
+  checked between steps; a running command is stopped by terminating its process group (a job object on Windows);
+  the step ends `interrupted`, the run ends cleanly.
+- GUI (PySide6): the engine runs in a `QThread`; events reach the UI thread through queued signals; output is shown
+  live, line by line, per step; buttons run / stop / retry / extras. TUI (Textual): the same engine in a worker.
+
+### B19. Errors: always reported, never a crash
+
+- **Expected failures are results**, not exceptions: a command failing, a download missing, a tool absent, a dirty
+  repository under `strict`: `Diagnostic(level, code, message, step_id, hint)` in `Result[T]` (B2).
+- **A guard at every boundary**: each step handler, each sink, each CLI command, each TUI / GUI action. An unexpected
+  exception becomes "internal error in `<step>`: this looks like a csorchestrator bug", with a **bug report** written
+  to the workspace (traceback, csorchestrator version, step, plan excerpt, host, Python, the last events) and its path
+  shown; the run ends cleanly or goes on if the profile allows it. A failing sink never stops the run; a GUI error
+  never kills the engine.
+- **Tests inject faults** at every boundary (a handler, a sink, a UI action raising) and check the guard: no crash,
+  a report.
+
 ## 4. Target architecture
 
 ```
-application   CLI · TUI (Textual) · generators (github, gitlab, vscode-tasks)
-api           Project · Repo · Provider · Builder (CsCMake, Script, custom) → compiles to steps   (B13)
-engine        Planner (configure → plan.json, cs.lock, graph, topological order) · Workspace (B12 policies,
-              cs-workspace.local.toml) · Selector (ids / tags / dependencies)
-              Executor · Policy (effects: print / ask / apply / skip) · EventBus · RunRecord
-backends      local · container · github · gitlab · (jenkins)          ← handlers per step type
-stores        GitHubReleases · LocalFolder · (GitLab packages, S3)     ← ReleaseStore
-domain        Project · Step (id, tags, inputs, outputs, effects, when, actions) · Variant / Matrix
-              Plan · Event · Diagnostic · Secret / Param / MatrixVar
-foundation    file system, git, hashing, HTTP cache                   (portable/ removed: exec on the runner)
+application   CLI · TUI (Textual) · GUI (PySide6) · generators (github; others assessed)
+api           Project · Repo · Provider · Builder (CsCMake, Script, custom) → compiles to steps     (B13)
+toolbox       solved CI / system problems: msvc_dev_env, free_disk_space, software_opengl, cuda_toolkit… (B16)
+engine        Planner (configure → plan.json: graph, topological order, runnable-here)
+              Profiles (default + local) · Selector · Workspace (B12, cs-workspace.local.toml)
+              Executor (thread-safe, cancellable) · Policy (effects) · EventBus / sinks · RunRecord · guards (B19)
+backends      local · github                                         ← handlers per step type
+stores        GitHubReleases · LocalFolder                           ← ReleaseStore
+domain        Project · Step (id, tags, inputs, outputs, effects, when, actions, extras) · Variant / Matrix
+              Plan · Profile · Event · Diagnostic · Result · Secret / Param / MatrixVar
+foundation    file system, git (plain subprocess), hashing, HTTP cache, process groups
 ```
 
-The import-linter contracts follow the new layers; `domain` stays free of I/O.
+The import-linter contracts follow the layers; `domain` stays free of I/O; the engine never imports Qt.
 
 ---
 
-## 5. Roadmap
+## 5. Roadmap (2026-12-01: a new core)
 
-One phase at a time, CI green and every consumer's workflow regenerated (diff reviewed) before the next.
+One phase at a time; each ends with its checks green. The current csorchestrator (0.1.x) stays as it is for the
+projects until each migrates (R5′).
 
 | # | Phase | Content | Estimate |
 |---|---|---|---|
-| R0 | Safety net | Releases of csorchestrator (CHANGELOG, tags, wheel), consumers pin it; version stamped in workflows and manifests; **golden tests** of the 8 consumers' workflows; public `csorchestrator.api` facade; "workflow up to date" check in consumer CI | 1–2 weeks |
-| R1 | Checkout | B12 on the current model: `ls-remote` / one fetch, parallel, plain git, URL normalisation, policies `auto / keep / update / strict / reset`, `--offline`, `status`, `cs-workspace.local.toml` (`path`, `ref`, `workspace`: the `_csw` link of B14); provenance in the manifest (ref, commit, tag, package version of every repository built) | 1–2 weeks |
-| R2 | Core model | B1 (steps as data, handlers), B2 (event bus, Diagnostic, `Result[T]`, run record), B3 types (effects, Secret / Param / MatrixVar); adapter for the current API | 3–4 weeks |
-| R3 | Configure stage | B4: pure `create_orchestrator`, `configure`, plan.json, cs.lock, manifest cache, offline, sha256; manifest schema v2 (declarative dependencies, test dependencies, system requirements); matrix from csCMake's `variants.json` (`TODO-cscmake-alignment.md`) | 2–3 weeks |
-| R4 | Project API | B13: `Project` / `Repo` / `Provider` / `Builder`, B14 (workspace folders from the csCMake glue), topological build order, validation, `describe --graph`, manifest from the graph; consumers migrated one per commit (third_party_base_libs, csfoundation, csoptimization, applications; then csqt6, csopencvcpu, csopencvcuda with builders); `*_config.py` dropped | 3–4 weeks |
-| R5 | Local experience | B6 selection (with the graph), variant selection, B7 actions and clean, B3 policy + pre-flight + `doctor`, B10 Markdown report + GitHub summary | 2–3 weeks |
-| R6 | Runner exec mode | B5: `csorchestrator exec` on runners, smaller GitHub YAML, `csorchestratorsdk/` removed; ccache / `actions/cache`; per-project variant selection | 2 weeks |
-| R7 | Interfaces | B9: Textual TUI (+ `textual serve`), `generate vscode-tasks` | 2–3 weeks |
-| R8 | Backends | Local containers (+ bare-container deployment test), ReleaseStore, then GitLab if needed; Jenkins on demand | as needed |
-| R9 | Ecosystem | `deps outdated / bump / check`; `ecosystem release` (the release train as a command, dry run by default); release notes across repositories; provenance / SBOM; documentation site and tutorial if going external | as needed |
-
-R1 is independent of the refactor and gives the largest daily gain: it goes right after R0. R4 can start on the
-current model (compiling to today's recipes) if it is wanted before R2–R3, at the cost of migrating its compiler
-later.
+| R0′ | On the current code | The checkout quick fix (a dirty repository or a feature branch: a warning, not an error, locally; `strict` in CI); a CHANGELOG; **output-equivalence tests**: per consumer, the list of archives, their libraries and the manifest content of a run, to compare old and new; §7 quick fixes | 1 week |
+| R1′ | New core | domain (steps with actions and extras, effects, Plan, Profile, Event, Diagnostic, Result), engine (planner with the graph and runnable-here, profiles default and local, selector, executor thread-safe and cancellable, event bus and sinks, run record, guards and bug reports), the local backend; foundation and the toolbox ported from 0.1.x (B16); fault-injection tests | 4–6 weeks |
+| R2′ | Configure, manifests | the configure stage (`plan.json` as a cache, offline after it), manifest schema v2 (dependencies, test dependencies, system requirements with scripts; the reader keeps v1), sha256 verification, provenance in the release manifest | 2–3 weeks |
+| R3′ | Project API | B13 (`Project`, `Repo`, `Provider`, `Builder`), B14 (workspace folders from csCMake's layout), B12 (checkout policies, `cs-workspace.local.toml`), topological build order, `describe --graph` | 3–4 weeks |
+| R4′ | GitHub | the translation of the `ci` profile: one GitHub step per csorchestrator step, bodies `csorchestrator exec`, the toolbox's GitHub side, caches; the quality job (PLAN-cpp-quality) as ordinary steps | 2–3 weeks |
+| R5′ | Migration | the consumers one at a time (csfoundation first, then csoptimization, third_party_base_libs, the applications, csqt6 / csopencvcpu / csopencvcuda with builders), each checked by the output equivalence of R0′; `*_config.py` dropped when every provider has a v2 release | 3–4 weeks |
+| R6′ | Interfaces | Textual TUI, PySide6 GUI (live output, interruption, extras as buttons, profiles), `generate vscode-tasks`; Markdown report (B10) | 4–6 weeks |
+| R7′ | Beyond | the GitLab / Jenkins feasibility assessment (written), the ReleaseStore local folder, `deps outdated / bump`, `ecosystem release` (the release train as a command), SBOM | as needed |
 
 ### Checks per phase
 
-- R0: golden tests pass on `dev`; a consumer regenerates with the pinned version and gets the same YAML except the
-  version stamp.
-- R1: a run with all repositories present and up to date makes one network operation per repository, in parallel
-  (measured before / after on csfoundation); a dirty repository or a feature branch gives a warning, not an error, with
-  `auto`; `strict` still fails; `reset` never runs without confirmation.
-- R2: zero diff on the golden tests; coverage gate 70% (then 80% at R5); `--run-all` in a nightly job.
-- R3: `describe` / `generate` run offline after one `configure`; the lock reproduces the same plan on another machine.
-- R4: every migrated consumer generates the same workflow (golden tests) except the build order where the graph
-  corrects it; a dependency cycle or an unknown provider library fails at configure; consumers build without the
-  providers' `*_config.py`.
-- R5: on a developer machine, a full run never calls `sudo` without consent; `clean` refuses a dirty repository.
-- R6: generated workflows of every consumer green on every variant; a full rc of the release chain built with them.
+- R0′: a local run on a feature branch or with local changes warns and goes on; the output-equivalence snapshot of
+  every consumer exists.
+- R1′: a run of a test project through profiles (`all`, `build-all-debug`, a local one); interruption leaves no
+  process behind; every fault injected at a boundary gives a report, never a crash; coverage gate 80%.
+- R2′: `describe` / `generate` offline after one `configure`; a corrupted archive is refused (sha256); a v1 and a v2
+  provider both consumable; the CUDA requirement of csopencvcuda expressed as v2 data.
+- R3′: a dependency cycle or an unknown provider library fails at configure; a feature branch in `path` / `ref`
+  overrides builds without touching the recipe.
+- R4′: the generated workflow of the first migrated project green on every variant, a release made with it.
+- R5′: every consumer's outputs equivalent to 0.1.x (archives, libraries, manifest content), except what is fixed on
+  purpose.
+- R6′: the GUI runs a full profile in its worker thread, shows live output, stops on request, survives a failing
+  step and an injected internal error.
 
 ### Risks
 
-- A large refactor (R2–R4) while 8 repositories depend on csorchestrator: golden tests first, the adapter, one
-  consumer per commit.
-- Manifest schema v2 and the end of `*_config.py`: old releases (schema v1 + `*_config.py`) must stay consumable
-  until every provider has a release with v2; the reader supports both.
-- Generality creeping in: no Jenkins, no web GUI, no generic matrix until a real need.
-- Overlap with `done/PLAN-stable-dev-ubuntu26mac-libs.md`: that plan finishes first; R0 goes into the next release cycle.
+- A new core while the projects depend on 0.1.x: they stay pinned; the release train keeps working on 0.1.x until a
+  project migrates; fixes in 0.1.x only when blocking.
+- Two code bases for a while: R0′ freezes 0.1.x features (the quality job of csCMake 1.3.0 is the last one).
+- Generality creeping in: no backend but GitHub built, no web GUI, no generic matrix until a real need.
 
 ---
 
-## 6. Decisions to take
+## 6. Decisions (taken 2026-12-01, with the user)
 
-| # | Question | Proposal |
+| # | Question | Decided |
 |---|---|---|
-| Q1 | Explicit configure stage (pure project script, plan.json, lock)? | Yes (B4) |
-| Q2 | Runner exec mode (csorchestrator installed on runners, no inline Python, no vendored SDK)? | Yes (B5, R6) |
-| Q3 | Distribution of csorchestrator: PyPI or tagged wheels on GitHub Releases? | GitHub first, PyPI when the API is stable |
-| Q4 | TUI toolkit | Textual (+ `textual serve` instead of a separate GUI) |
-| Q5 | Backends after GitHub | Local containers; GitLab only with a real user; Jenkins on demand |
-| Q6 | Variant → runner mapping as data in csCMake (`ci` section next to `variants.json`)? | Yes, read by csCMake's smoke CI and by csorchestrator |
-| Q7 | Manifests: declarative metadata, `*_config.py` optional? | Yes, with manifest schema v2 (R3) |
-| Q8 | Default local checkout policy | `auto`: fast-forward when clean and on the ref, otherwise keep the repository as it is with a warning; `strict` in CI and for releases |
-| Q9 | Local overrides in `cs-workspace.local.toml` (`path`, `ref`), git-ignored? | Yes (B12) |
-| Q10 | Names of the high-level API | `Project`, `Repo` (`p.repo(...)`, `p.self_repo()`), `Provider`, `depends_on` / `test_depends_on`, `build`, `build_with(Builder)`, `system`, `publish` |
-| Q11 | Drop `<name>_config.py` once consumers read dependencies from manifest v2? | Yes, after every provider has a v2 release (R4) |
-| Q12 | Project API before the core refactor (compiling to today's recipes)? | No: after R3, so it compiles once, to the new model; R1 (checkout) covers the urgent part |
+| Q1 | Explicit configure stage? | Yes: the project script pure, `plan.json` a cache with runnable-here per variant and step; **no lock file** (exact tags, sha256 from the providers' manifests, provenance in the release manifest) |
+| Q2 | Runner exec mode? | Yes, as a translation: one backend step per csorchestrator step, its body `csorchestrator exec` |
+| Q3 | Distribution | Git tags (pip from the tag); a wheel per release only if CI install time matters; no PyPI |
+| Q4 | TUI / GUI | Textual TUI and PySide6 GUI on the same engine |
+| Q5 | Backends after GitHub | None built; a GitLab / Jenkins feasibility assessment; local containers parked (native development and builds) |
+| Q6 | Variant → runner mapping as data in csCMake | Yes (proposal kept; to confirm at R4′) |
+| Q7 | Manifests declarative (schema v2) | Yes, system requirements as packages or scripts (install, check, verify), with scope and effects; the reader keeps v1 |
+| Q8 | Default local checkout policy | `auto` |
+| Q9 | `cs-workspace.local.toml` | Yes: `path`, `ref`, `workspace`, and the developer's profiles |
+| Q10 | Names of the project API | As proposed (B13) |
+| Q11 | Drop `<name>_config.py` | Yes, once every provider has a v2 release |
+| Q12 | Project API before the core | No: on the new core (R3′) |
+| Q13 | Refactor in place or a new core? | A new core (1.0); knowledge ported; 0.1.x frozen after the quality job |
+| Q14 | Organising concept | Steps with actions and extras, profiles (default and local), the plan decided before the run (B15) |
+| Q15 | State | No hidden state (B17) |
+| Q16 | Robustness | Results for expected failures, guards and bug reports at every boundary, fault-injection tests (B19) |
 
 ---
 
@@ -554,7 +703,7 @@ later.
 ## 7b. Requirements from the organisation plan (2026-11-20)
 
 - **The release records ref, tag and commit of every repository built** (§4.3.6): in the manifest (R1), and a rebuild
-  of an old release from its manifest (R3 lock file).
+  of an old release from its manifest (the provenance it records, §3b).
 - **Release of an outer project with its inner repositories**: tag the inner repositories on the commits built (own
   semver for libraries, `-cs.N` for forks), move their `main`, then the outer release (R9 `ecosystem release`; a skill
   until then).
