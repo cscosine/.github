@@ -115,7 +115,7 @@ git tag v1.4.0-rc1 && git push origin v1.4.0-rc1   # the release job publishes a
 
 ```bash
 git tag v1.4.0 v1.4.0-rc2 && git push origin v1.4.0   # on the commit of the last rc: the release job publishes it
-git push origin v1.4.0:stable                          # stable fast-forwards to the release
+git push origin 'v1.4.0^{commit}:stable'                 # stable fast-forwards to the release (its commit)
 ```
 
 ### 6. In a hurry: a one-line fix, released in one build
@@ -125,7 +125,7 @@ git switch main && git pull --ff-only
 # the fix
 git commit -am "[area] The fix" && git push       # (cancel the main run in the Actions tab to save the runners)
 git tag v1.4.1 && git push origin v1.4.1          # the tag build is the test and the release
-git push origin v1.4.1:stable
+git push origin 'v1.4.1^{commit}:stable'
 ```
 
 If the build fails, fix and tag `v1.4.2`: a final tag is never moved. Tidy up later (a fork fix onto the shared

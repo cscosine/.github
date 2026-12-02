@@ -14,7 +14,7 @@ The full guide for people, with every command: `CONTRIBUTING.md` of `cscosine/.g
   (GitHub refuses it; forks: `main` is rebased on an upstream sync, see `cs-fork-sync`).
 - `stable`: only on the projects that release (csCMake, csorchestrator, csWiki, third_party_base_libs, csqt6,
   csopencvcpu, csopencvcuda, csfoundation, csoptimization, csImgTracker, csSkiTracker): the last final release, only
-  fast-forwarded to a final tag (`git push origin vX.Y.Z:stable`). Never commit on it.
+  fast-forwarded to a final tag (`git push origin 'vX.Y.Z^{commit}:stable'`). Never commit on it.
 - `feature/<topic>`, `fix/<topic>`: work in progress, free to rewrite; deleted after the merge.
 - Releases are tags on `main` commits: `vX.Y.Z-rcN` (pre-release, deletable, never moved), `vX.Y.Z` (final, never
   moved or deleted). Forks: `vX.Y.Z-cs.N`. The opencv fork: `main` + `cpu` / `cuda` branches, tags
@@ -41,7 +41,7 @@ The full guide for people, with every command: `CONTRIBUTING.md` of `cscosine/.g
 | Change across repositories | Same `feature/<topic>` in each; the outer recipe points to the inner `feature/<topic>` on its own feature branch; merge inner first, set the recipe back to `main`, merge the outer; release-chain order: csorchestrator, csCMake → third_party_base_libs → csqt6, csopencvcpu → csfoundation → csoptimization → applications |
 | Release candidate | Tag `vX.Y.Z-rcN` on a `main` commit, push the tag: the tag build publishes a pre-release |
 | Several projects in a row | `cs-release-train` (one build at a time, GitHub runner limits) |
-| Final release | Tag `vX.Y.Z` on the chosen commit (usually the last rc), push it; `git push origin vX.Y.Z:stable` |
+| Final release | Tag `vX.Y.Z` on the chosen commit (usually the last rc), push it; `git push origin 'vX.Y.Z^{commit}:stable'` |
 | In a hurry | Commit on `main`, push, cancel the `main` run (`gh run cancel <id>`), tag, push the tag: one build is the test and the release. A failed final tag: fix and tag the next patch |
 | Bad commit on `main` | `git revert`, never rewrite |
 | Broken rc | `gh release delete vX.Y.Z-rcN --cleanup-tag`, fix, tag the next rc |
