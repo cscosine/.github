@@ -247,9 +247,18 @@ def _(step: CMakeBuild, ctx: GhCtx) -> list[GhStep]: ...
   interface, the composite reporter and the sinks.
 - `Diagnostic(level, code, message, step_id, hint)`; one `Result[T]` (value + diagnostics) replaces `Report`,
   `Expected`, `OptionalResultWithReport`.
-- Run record: `workspace/.csorchestrator/runs/<id>.json` (plan, selection, status and duration per step, artifacts
-  with sha256). Markdown is a rendering of it (re-renderable, comparable between runs); the TUI reads the last status
-  of each step from it.
+- Run record: a folder per run, `workspace/.csorchestrator/runs/<id>/` (the id starts with the UTC start time, to
+  the millisecond, so the folders sort by time; the last run is the newest folder, no pointer file):
+  - `record.json`: the profile, the status, duration and diagnostics of each step and action, the notices, the
+    run's outcome (artifacts with sha256 to come); written atomically at the start (state `running`: a crash leaves
+    it so) and at the end;
+  - `logs/<n>.<m>-<step>.<action>.log`: the whole output of each action (stdout and stderr, line by line, as it
+    comes); `n` the step's position in the plan, `m` the action's in the step, zero-padded to what the plan needs,
+    so that the files sort in the order they ran. The output is never in `record.json`.
+  - `RunHistory` (engine) reads, finds (the last, or a unique start of an id), prunes and cleans them: each run
+    keeps the last 50 (`KEEP`); `runs clean` deletes them all (CLI now, a button in the GUI).
+  - Markdown is a rendering of it (re-renderable, comparable between runs); the TUI reads the last status of each
+    step from it.
 
 ### B3. Effects, policy, inputs
 
@@ -270,6 +279,7 @@ def _(step: CMakeBuild, ctx: GhCtx) -> list[GhStep]: ...
 | **Configure** | `csorchestrator configure` | fetches provider manifests (cached), resolves the dependency graph, selects variants, checks the host | `.csorchestrator/plan.json` (a cache, §3b) |
 | Generate | `generate github \| gitlab \| vscode-tasks` | translates the plan; deterministic, offline | workflow files |
 | Run | `run [selection]` | executes the plan (or part of it) locally | run record |
+| History | `runs`, `runs show [ID] [--log]`, `runs clean [--yes]` | lists the runs, shows one (the last by default; `--log` with each step's output), deletes them; the recipe is not loaded | — (clean deletes the run folders) |
 
 - No lock file (amended 2026-12-01, §3b): exact tags in the recipe, sha256 from the providers' manifests; `deps outdated | bump | check` work on the recipe's pins.
 - Values only known at CI run time (e.g. `cs-deployments.json` after the CMake configure) are deferred values in the
@@ -620,7 +630,7 @@ csorchestrator stays stateless in what matters: delete everything it wrote (exce
 |---|---|---|
 | `plan.json` | derived from the recipe, the providers' manifests and the host | a cache: regenerated when an input changes, deletable |
 | download cache | provider manifests and archives | verified by sha256, deletable |
-| run record | the log of past runs (status, duration, diagnostics per step) | informational only (the "last status" in the TUI / GUI, reports); never read to decide what runs |
+| run record | a folder per past run: `record.json` (status, duration, diagnostics per step) and the steps' logs; the last 50 kept | informational only (the "last status" in the TUI / GUI, reports, `runs show`); never read to decide what runs |
 | `cs-workspace.local.toml` | the developer's settings and profiles | written by the developer, explicit |
 
 What runs is decided by the profile and what is on disk (are the inputs there?); "up to date" is CMake / Ninja's job
