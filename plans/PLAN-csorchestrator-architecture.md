@@ -509,9 +509,11 @@ workflow generation) and was removed in 0.1.2.
 - **CI**: always the default `<project>/_csw`.
 - **Open discussion (2026-12-02, raised during S0d; nothing decided)**: points to settle with csCMake's layout
   before S2.
-  - Two folders in the 1.0 core? The **project folder** (the project script, `cs-workspace.local.toml`,
-    `.csorchestrator/` with run records and bug reports) and the **workspace** (checkouts, downloads, builds,
-    installs: `_csw` above). S0 has only the first (`--workspace`, default the script's folder, created when missing).
+  - **Decided 2026-12-02 (user, S0d)**: two folders, as CMake's source and build folders. The **project folder**
+    (the project script, the developer's `cs-workspace.local.toml`) is never written to; the **workspace** holds
+    everything written (checkouts, downloads, builds, installs, and `.csorchestrator/`: run records, bug reports,
+    later `plan.json`), by default `<project>/_csw` (`--workspace` moves it); a workspace that is or contains the
+    project folder is refused.
   - A workspace that exists with content: the normal case (incremental builds), never wiped; each step owns what it
     claims (B15) and its policy decides (B12).
   - The user's questions: an environment variable read by both csCMake and csorchestrator; several workspaces per
