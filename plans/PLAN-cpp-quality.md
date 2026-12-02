@@ -1,7 +1,9 @@
 # Plan: the quality tooling of the C++ projects
 
-**Status:** in progress (Q0 measured, Q1–Q4 decided with the user, 2026-11-30; built: §1.5): csCMake `v1.3.0-rc3`,
-csorchestrator `v0.1.3-rc1`, template v1.4.2, csfoundation `v0.3.0-rc1` the first project with the quality job. Pilot: csCore and
+**Status:** in progress (Q0 measured, Q1–Q4 decided with the user, 2026-11-30; built: §1.5): csCMake `v1.3.0`,
+csorchestrator `v0.1.3`, template v1.4.2, csfoundation `v0.3.0` (2026-12-01) the first project with the quality job; every
+first-party C++ project runs it since (csoptimization, csImgTracker and csSkiTracker on themselves, csVisOpenGL with
+csfoundation `v0.4.0`, 2026-12-02). Q2 done; open: `docs.yml` and the docs sites (Q3, Q4). Pilot: csCore and
 csLie. The generic parts go in csCMake and cs-project-template, the content
 in each project.
 
@@ -142,9 +144,9 @@ What changed from §1.2–§1.3b while building it, agreed with the user in the 
 |---|---|---|---|
 | Q0 | Measure | On csCore and csLie, locally, nothing committed: clang-tidy findings per check; line and branch coverage of their tests; what `-Wdocumentation` reports | done 2026-11-30 (§4) |
 | Q1 | Decide | Q1–Q4, this plan updated | done 2026-11-30 |
-| Q2 | csCMake | the `tidy` target (selected configuration, the level's errors, the `.venv` clang-tidy first); a custom configuration based on a custom one (inheriting its rules and assert defaults); `cscmake_coverage` and the `coverage` target; `-Wdocumentation` in the Clang warnings; docs; a release candidate | doing: csCMake `v1.3.0-rc3` (2026-12-01; §1.5); the final with the next release train |
-| Q3 | Template, csorchestrator | template: `.clang-tidy`, `clang-tidy` pinned in the `.venv` requirements, `docs.yml` for C++ repositories, a release; csorchestrator: the quality job, always generated for C++ projects (§1.3b) | doing: template v1.4.2 (`.clang-tidy`, `clang-tidy==20.1.0`), csorchestrator `v0.1.3-rc1` (the quality job); open: `docs.yml` (with the docs sites) |
-| Q4 | csLie (pilot) | The docs site (guide, conventions, accuracy page, reference), the examples as tests, the clang-tidy findings fixed, the property tests, the coverage report; the CI jobs in csfoundation (tidy, coverage, ASan) | doing: csCore / csLie through the quality job in csfoundation `v0.3.0-rc1` (the Q0 findings fixed); open: the reflection-branch test of csCore, the docs site, the property tests |
+| Q2 | csCMake | the `tidy` target (selected configuration, the level's errors, the `.venv` clang-tidy first); a custom configuration based on a custom one (inheriting its rules and assert defaults); `cscmake_coverage` and the `coverage` target; `-Wdocumentation` in the Clang warnings; docs; a release candidate | done: csCMake `v1.3.0` (2026-12-01; §1.5) |
+| Q3 | Template, csorchestrator | template: `.clang-tidy`, `clang-tidy` pinned in the `.venv` requirements, `docs.yml` for C++ repositories, a release; csorchestrator: the quality job, always generated for C++ projects (§1.3b) | doing: template v1.4.2 on every repository (`.clang-tidy`, `clang-tidy==20.1.0`), csorchestrator `v0.1.3` (the quality job, `check_self` for the applications); open: `docs.yml` (with the docs sites) |
+| Q4 | csLie (pilot) | The docs site (guide, conventions, accuracy page, reference), the examples as tests, the clang-tidy findings fixed, the property tests, the coverage report; the CI jobs in csfoundation (tidy, coverage, ASan) | doing: csCore / csLie through the quality job in csfoundation `v0.3.0` (the Q0 findings fixed); open: the reflection-branch test of csCore, the docs site, the property tests |
 | Q5 | Benchmarks | csLie benchmarks with L6b | todo |
 | Q6 | The other libraries | The same, library by library, with their PLAN-libraries steps | todo |
 

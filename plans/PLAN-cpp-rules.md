@@ -2,7 +2,8 @@
 
 **Status:** decided (with the user): the levels and their compiler part (2026-11-29: §2, §3.1, §4, Q1–Q3, Q6); the
 review rules, clang-tidy and naming (2026-11-30: §3.2, Q4, Q5, §5). Done: C2 (csCMake v1.2.0), C3 (the `cs-cpp-rules`
-skill). Next: C4 (the template), C7 with PLAN-cpp-quality Q2 (csCMake: the `tidy` target), each project's adoption.
+skill), C4 (template v1.4.2 everywhere), C7 (csCMake 1.3.0 `tidy`, every first-party project's quality job), 2026-12-02.
+Next: each project's adoption (C6), the pilot (C5), C2b.
 
 ## 0. Why
 
@@ -238,9 +239,9 @@ check: clang-tidy does not name files; review).
 | C2 | csCMake | `cscmake_checks_basic` / `_standard` / `_strict` (§2, §3.1), `basic` in the default of `cs_initialize_project`, the old warning profiles removed; docs (compile-profiles guide, the `cscmake-usage` skill); v1.2.0 with position independent code and the `-Wnull-dereference` drop; a release candidate | done 2026-11-30 (csCMake v1.2.0) |
 | C2b | csorchestrator | An option of the CMake build step: keep going after a failing file (Ninja `-k 0`), to list every warning (Q3) | todo |
 | C3 | The standard | `cs-org` skill `cs-cpp-rules`: the rules of §3 as decided, the levels, the review procedure; with it the errors per level (`references/levels.md`); the clang-tidy configuration is a shared file of the template (`template/.clang-tidy`, C4), checked on csCore and csLie with clang-tidy 20.1 (library code: T1 1, T2 17, T3 34) | done 2026-11-30 (cs-org 0.2.0); corrected by C5 |
-| C4 | Template | The line in `.claude/cscosine-rules.md` (§4); `.clang-tidy` (§5.1, §5.2: written 2026-11-30, unreleased); a template release; `copier update` everywhere | doing: template v1.3.0 (2026-11-30: `.clang-tidy`, the C++ section of `.claude/cscosine-rules.md`), now v1.4.2; each repository takes it with its csCMake 1.3.0 migration |
+| C4 | Template | The line in `.claude/cscosine-rules.md` (§4); `.clang-tidy` (§5.1, §5.2: written 2026-11-30, unreleased); a template release; `copier update` everywhere | done 2026-12-02: template v1.3.0 (2026-11-30: `.clang-tidy`, the C++ section of `.claude/cscosine-rules.md`), now v1.4.2 on every repository (csWiki the last, 2026-12-02) |
 | C5 | Pilot | A library already clean under strict warnings declares `strict` (its project-specific rule text in `AGENTS.md` replaced by the level); an agent reviews a real diff with the skill; the skill corrected | todo |
-| C6 | Adoption | Each project declares its level and is brought to it in its own step (libraries: in their PLAN-libraries LB step; applications: their own plan or TODO). csCore and csLie first; every project gets `basic` with C2's release | doing: every project at `basic` or above with csCMake 1.2.0 (2026-11-30); csCore and csLie `strict` with clang-tidy in csfoundation `v0.3.0-rc1` (2026-12-01); csVisOpenGL waits for its revision (PLAN-cpp-quality §1.5) |
-| C7 | clang-tidy | §5: the proposal of §5.1 / §5.2 (measured 2026-11-30) to decide; then the sets in csCMake (`--warnings-as-errors` per level), the `.clang-tidy` in the template, the CI job; naming with C3 (the standard) | doing: the sets in csCMake `v1.3.0-rc3` (the `tidy` target, `--warnings-as-errors` per level), `.clang-tidy` in the template, the quality job in csorchestrator `v0.1.3-rc1`; done when every project runs `tidy` in its quality job |
+| C6 | Adoption | Each project declares its level and is brought to it in its own step (libraries: in their PLAN-libraries LB step; applications: their own plan or TODO). csCore and csLie first; every project gets `basic` with C2's release | doing: every project at `basic` or above with csCMake 1.2.0 (2026-11-30); csCore and csLie `strict` with clang-tidy in csfoundation `v0.3.0` (2026-12-01); csVisOpenGL at `standard` with LB4 V-0 (csfoundation `v0.4.0`, 2026-12-02); open: csCamera, csNelson, csBlockMatrix, the applications, each with its own step |
+| C7 | clang-tidy | §5: the proposal of §5.1 / §5.2 (measured 2026-11-30) to decide; then the sets in csCMake (`--warnings-as-errors` per level), the `.clang-tidy` in the template, the CI job; naming with C3 (the standard) | done 2026-12-02: the sets in csCMake `v1.3.0` (the `tidy` target, `--warnings-as-errors` per level), `.clang-tidy` in the template, the quality job in csorchestrator `v0.1.3`; every first-party project runs `tidy` (csfoundation, csoptimization on their libraries; csImgTracker, csSkiTracker on themselves) |
 
 Order: C2 (C2b any time) → C3 → C4 → C5 → C6.
