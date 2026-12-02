@@ -46,10 +46,13 @@ Run it in the background (hours: OpenCV takes about two) and watch the log for `
 ## 4. When it stops
 
 - The script re-runs the failed jobs (up to 3 times) when every failure is outside the build: a job cancelled without a
-  runner (GitHub capacity) or apt failing on an Ubuntu mirror (`503`, `Connection failed`, `Mirror sync in progress`).
-  A `FAIL` with such jobs: they failed 3 times; re-run later
-  (`gh api -X POST repos/cscosine/<repo>/actions/runs/<id>/rerun-failed-jobs`), then start the script again: it resumes
-  at the step whose tag exists.
+  runner (GitHub capacity), apt failing on an Ubuntu mirror (`503`, `Connection failed`, `Mirror sync in progress`), or
+  a network error of a step (`socket hang up`, `ECONNRESET`, `ETIMEDOUT`, a `502` / `503` / `504`, e.g. downloading a
+  provider's release). A `FAIL` with such jobs: they failed 3 times; re-run later
+  (`gh api -X POST repos/cscosine/<repo>/actions/runs/<id>/rerun-failed-jobs`), then start the script again.
+- Start it again with the same plan, never a shortened copy: the steps whose tag exists wait for their run, a step
+  already committed is pushed and tagged without committing again. A second start while a train runs the plan stops
+  (`<plan>.lock`).
 - A real build failure: read the failed job's log (`gh run view <id> --log-failed`), fix on `main`, delete the rc
   (`gh release delete <tag> --cleanup-tag`; nothing was published if the run failed), use the next rc number in the
   plan, run again. A final tag cannot be deleted: use the next patch version.

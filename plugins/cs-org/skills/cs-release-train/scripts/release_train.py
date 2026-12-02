@@ -23,14 +23,19 @@ Per step: (commit_message) regenerate the workflow (`./<repo>_project.py generat
 new releases must exist by then) and commit with the repository's .venv; push the branch and cancel its build runs (the
 push's, a scheduled one: the tag build is the test and the release); (tag_inner) record the inner repositories' heads;
 push the tag; wait for the tag run; re-run its failed jobs while every failure is outside the build (no runner, an
-Ubuntu mirror failing in apt; up to 3 times); check the release; (tag_inner) tag the inner repositories on the recorded
-heads. Stops at the first failure. Resumable: a step whose tag already exists on GitHub waits for its run instead of
-pushing again.
+Ubuntu mirror failing in apt, a network error downloading; up to 3 times); check the release; (tag_inner) tag the inner
+repositories on the recorded heads. Stops at the first failure.
+
+Resumable: start it again with the same plan. A step whose tag already exists on GitHub waits for its run instead of
+pushing again; a step already committed (the clone clean, its last commit with the step's subject) is pushed and tagged
+without committing again. One train per plan: a lock file next to the plan (`<plan>.lock`, the process id) makes a
+second start stop; the lock of a process that no longer runs is taken over.
 
 One build at a time on purpose: GitHub's runners are limited (macOS: 5 jobs at once on the Free plan).
 """
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -82,6 +87,30 @@ def commit(repo: Path, message: str, tmp: Path) -> None:
     raise RuntimeError(f"{repo.name}: commit failed: {(r.stdout + r.stderr)[-1500:]}")
 
 
+def committed(repo: Path, message: str) -> bool:
+    """The step's commit is already made (a train stopped after committing): the clone is clean and its last commit
+    has the subject of the step's message."""
+    subject = message.splitlines()[0]
+    clean = not run(["git", "status", "--porcelain"], cwd=repo)
+    return clean and run(["git", "log", "-1", "--format=%s"], cwd=repo) == subject
+
+
+def lock(plan_path: Path) -> Path | None:
+    """Take the plan's lock (`<plan>.lock` with the process id); None if a running train holds it."""
+    lock_path = plan_path.with_name(plan_path.name + ".lock")
+    if lock_path.exists():
+        try:
+            pid = int(lock_path.read_text().strip())
+            os.kill(pid, 0)
+            return None
+        except (ValueError, ProcessLookupError):
+            pass  # unreadable, or its process is gone: take it over
+        except PermissionError:
+            return None  # a process of another user holds it
+    lock_path.write_text(f"{os.getpid()}\n")
+    return lock_path
+
+
 def build_runs(org: str, repo: str, branch: str) -> list[dict]:
     """The runs of the project's build workflow (.github/workflows/<repo>.yml) on a branch or tag, newest first: not
     the Checks workflow, which a push to the branch starts too."""
@@ -122,17 +151,22 @@ def bad_jobs(org: str, repo: str, run_id: int) -> list[dict]:
 
 
 MIRROR_ERRORS = re.compile(r"Z (E|Error): (Failed to fetch|Unable to fetch|Failed to download)|Mirror sync in progress")
+# a step's error line (##[error]) of a network failure, e.g. downloading a provider's release asset
+NETWORK_ERRORS = re.compile(r"##\[error\].*(socket hang up|ECONNRESET|ETIMEDOUT|EAI_AGAIN|HTTP (Error )?50[234]\b)")
 
 
 def infrastructure_failure(org: str, repo: str, job: dict) -> str | None:
-    """Why a job failed for a reason outside the build, or None: cancelled without a runner (GitHub capacity), or
-    apt failing to download from an Ubuntu mirror (503, connection failed, mirror sync)."""
+    """Why a job failed for a reason outside the build, or None: cancelled without a runner (GitHub capacity), apt
+    failing to download from an Ubuntu mirror (503, connection failed, mirror sync), or a step failing on a network
+    error (socket hang up, connection reset or timed out, a 502 / 503 / 504)."""
     if job["conclusion"] == "cancelled" and not job.get("runner_name"):
         return "no runner"
     if job["conclusion"] == "failure":
         log_text = run(["gh", "api", f"repos/{org}/{repo}/actions/jobs/{job['id']}/logs"], check=False)
         if MIRROR_ERRORS.search(log_text):
             return "Ubuntu mirror"
+        if NETWORK_ERRORS.search(log_text):
+            return "network"
     return None
 
 
@@ -155,17 +189,31 @@ def wait_with_reruns(org: str, repo: str, run_id: int, attempts: int = 3) -> dic
 
 
 def main() -> int:
-    plan = json.loads(Path(sys.argv[1]).read_text())
+    plan_path = Path(sys.argv[1]).resolve()
+    plan = json.loads(plan_path.read_text())
     dry = "--dry-run" in sys.argv
+    lock_path = None if dry else lock(plan_path)
+    if not dry and lock_path is None:
+        log(f"FAIL: another train runs this plan ({plan_path.name}.lock)")
+        return 1
+    try:
+        return run_steps(plan, plan_path.parent, dry)
+    finally:
+        if lock_path is not None:
+            lock_path.unlink(missing_ok=True)
+
+
+def run_steps(plan: dict, tmp: Path, dry: bool) -> int:  # type: ignore[type-arg]
     org, ws, branch = plan.get("org", "cscosine"), Path(plan["workspace"]), plan.get("branch", "main")
-    tmp = Path(sys.argv[1]).resolve().parent
     for step in plan["steps"]:
         name, tag, message = step["repo"], step.get("tag"), step.get("commit_message")
         repo = ws / name
         log(f"== {name}")
         resumed = bool(tag) and bool(run(["git", "ls-remote", "origin", f"refs/tags/{tag}"], cwd=repo))
+        done_commit = bool(message) and not resumed and committed(repo, message)
         if dry:
-            log(f"[dry] {'resume ' + tag if resumed else ('regenerate + commit, ' if message else '') + 'push ' + branch}"
+            what = "already committed, " if done_commit else "regenerate + commit, " if message else ""
+            log(f"[dry] {'resume ' + tag if resumed else what + 'push ' + branch}"
                 + (f", tag {tag}" if tag and not resumed else "") + (", tag inner" if step.get("tag_inner") else ""))
             continue
         inner = step.get("tag_inner")
@@ -174,7 +222,9 @@ def main() -> int:
             log(f"{tag} already on GitHub: waiting for its run")
             sha = run(["git", "rev-parse", f"{tag}^{{commit}}"], cwd=repo)
         else:
-            if message:
+            if done_commit:
+                log(f"already committed: {run(['git', 'log', '--oneline', '-1'], cwd=repo)}")
+            elif message:
                 r = in_venv(repo, f"./{name}_project.py generate-github-workflow")
                 if r.returncode != 0:
                     log(f"FAIL {name}: workflow generation: {(r.stdout + r.stderr)[-1200:]}")
