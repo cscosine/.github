@@ -590,7 +590,7 @@ Named, tested building blocks offered by csorchestrator (a layer above the domai
 its translation per backend and its local behaviour, and documented with **why** it exists (the runner issue it
 solves): e.g. `msvc_dev_env()`, `free_disk_space(linux)`, `software_opengl(windows)` (Mesa), `ninja(macos)`,
 `cuda_toolkit("13.3")`, `apt_packages([...])`, `python_venv()`. Projects use them by name; a new lesson from a runner
-goes into the toolbox, not into one recipe. Collected from today's recipes and csorchestrator's GitHub code at S5 (read from `reference/0.1.x/`).
+goes into the toolbox, not into one recipe. Collected from today's recipes and csorchestrator's GitHub code at S5 (read from `migration/reference/` on `next`).
 
 ### B17. No hidden state
 
@@ -752,7 +752,7 @@ reviewed; a fault injected in its handler gives a report, never a crash; coverag
 | Q5 | Backends after GitHub | None built; a GitLab / Jenkins feasibility assessment; local containers parked (native development and builds) |
 | Q6 | Variant → runner mapping as data in csCMake | Yes (proposal kept; to confirm at S7) |
 | Q7 | Manifests declarative (schema v2) | Yes, system requirements as packages or scripts (install, check, verify), with scope and effects; the reader keeps v1 |
-| Q8 | Default local checkout policy | `auto` |
+| Q8 | Default local checkout policy | ~~`auto`~~ revised 2026-12-02: three modes `clean` / `update` / `keep` (B12 amendment), the default decided in S1 (proposed `update`) |
 | Q9 | `cs-workspace.local.toml` | Yes: `path`, `ref`, `workspace`, and the developer's profiles |
 | Q10 | Names of the project API | As proposed (B13) |
 | Q11 | Drop `<name>_config.py` | Yes, once every provider has a v2 release |
@@ -764,7 +764,7 @@ reviewed; a fault injected in its handler gives a report, never a crash; coverag
 | Q17 | Order of work | Vertical slices on an offline smoke project, the TUI and GUI from S0, real projects after S6 (§5) |
 | Q18 | Two UIs at once | Yes, thin, over a shared view-model (B18) |
 | Q19 | Local releases | Yes, in S3 (B20): same layout and manifest as GitHub, store chosen per provider locally, refused by `ci`; per-library selection stays parked |
-| Q20 | Where the new core lives | A `next` branch (1.0.0-dev); `main` keeps 0.1.x until the first migration; the 0.1.x recipes in `reference/0.1.x/` |
+| Q20 | Where the new core lives | A `next` branch (1.0.0-dev); `main` keeps 0.1.x until the first migration; the 0.1.x recipes in `migration/reference/` on `next` (2026-12-02) |
 
 ---
 
