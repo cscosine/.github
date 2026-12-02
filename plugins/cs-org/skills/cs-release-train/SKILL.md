@@ -17,6 +17,10 @@ For each project, in its clone (`<workspace>/<repo>`, on `main`, clean):
 - the recipe: the csCMake version (`cscmake_version` in `<repo>_project.py`), the providers' tags
   (`release_tag=` / `project_version=` in `<repo>_config.py`), the project version when it changes (`version=` in
   `<repo>_project.py`, `pyproject.toml`, `CMakeLists.txt` of the applications);
+- the applications' README, "Download": the links name the release tag and the version of its files
+  (`releases/download/vX.Y.Z/<name>-X.Y.Z-<variant>-app-Release.<ext>`), updated with the version in the same commit
+  (never `releases/latest/download/`: the files carry the version, such a link breaks at the next release). After the
+  release, check that every link of the section answers 200 (`curl -s -o /dev/null -w "%{http_code}" -I -L <url>`);
 - the tags the train will push: they are known in advance (next rc of each project), so the consumers can pin them
   before the providers are released.
 

@@ -16,6 +16,23 @@ Status 2026-11-29. Larger work is in the plans (`PLAN-cscosine-org.md`); this is
       `THIRD_PARTY_NOTICES` generated into every deployment; a check that fails when a GPL-only Qt module is installed;
       later an SBOM per release.
 - [ ] **Every repository**: `CITATION.cff`; the copyright line (`PLAN-licensing.md`, L1).
+- [ ] **csorchestrator: the "Download" section of the applications' README, generated** (csImgTracker, csSkiTracker;
+      today by hand, the links broke once: `releases/latest/download/` with an old version in the file names, fixed
+      2026-12-02 by pinning the tag). How:
+      - `generate-github-workflow` (run by every release commit already) also writes the section into `README.md`
+        between markers (`<!-- csorchestrator:downloads:begin -->` / `end`), as the template block: the rest of the
+        README stays the project's. Generic: no project names in csorchestrator.
+      - The content comes from the recipe: the version (the tag `v<version>`), the matrix (one row per OS and
+        architecture) and the deployments (`<name>-<version>-<variant>-<deployment>-Release.<zip|tar.gz>`, the names
+        the release job uploads, from the same code). The recipe chooses the default variant per OS (today MSVC 2022,
+        gcc, Apple Clang Ninja Multi-Config) and the platform labels; a table of every variant below it.
+      - Links pinned to the tag (`releases/download/v<version>/...`): the release commit carries the links of its own
+        assets; a link is never broken, at worst it is older than the latest (the Releases page next to it).
+      - Checks: the `checks.yml` pre-commit fails when the block differs from what generation gives (as a generated
+        workflow); the release job, once the release is published, HEADs every link of the block and fails on one
+        not 200.
+      - Where: a small step on the current code (generation already knows the matrix and the deployments), or slice of
+        the new core (`PLAN-csorchestrator-architecture.md`, generators) if it comes first.
 - [x] csopencvcuda: back into the chain, then its final: `v5.1.0-cuda.1` (2026-11-27, the 0.1.1 train); its next
       steps: `PLAN-csopencvcuda.md` (C1–C6, low priority).
 - [ ] **VS Code as an IDE** on the build folders of the workspace, for every C++ repository (template `.vscode/`, the
