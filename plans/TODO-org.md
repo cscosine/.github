@@ -28,9 +28,13 @@ Status 2026-11-29. Larger work is in the plans (`PLAN-cscosine-org.md`); this is
         gcc, Apple Clang Ninja Multi-Config) and the platform labels; a table of every variant below it.
       - Links pinned to the tag (`releases/download/v<version>/...`): the release commit carries the links of its own
         assets; a link is never broken, at worst it is older than the latest (the Releases page next to it).
-      - Checks: the `checks.yml` pre-commit fails when the block differs from what generation gives (as a generated
-        workflow); the release job, once the release is published, HEADs every link of the block and fails on one
-        not 200.
+      - Checks: the block needs no tag (the tag is `v<version>`, the version is the recipe's), but building it
+        evaluates the recipe, which today downloads the providers' manifests: too slow and online for a commit hook.
+        So the comparison with the README runs in CI only (a pre-commit hook in the `manual` stage, run by
+        `checks.yml`, or a step of the generated workflow); local commits skip it. Once `create_orchestrator()` is
+        pure (`PLAN-csorchestrator-architecture.md`, B4), the hook can run locally too. After the release is
+        published, the release job HEADs every link of the block and fails on one not 200 (needs the release: CI
+        only).
       - Where: a small step on the current code (generation already knows the matrix and the deployments), or slice of
         the new core (`PLAN-csorchestrator-architecture.md`, generators) if it comes first.
 - [x] csopencvcuda: back into the chain, then its final: `v5.1.0-cuda.1` (2026-11-27, the 0.1.1 train); its next
