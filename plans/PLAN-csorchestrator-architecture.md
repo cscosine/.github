@@ -2,7 +2,7 @@
 
 Date: 2026-11-16, reviewed 2026-12-01 · Status: **approved** (2026-12-01, with the user): a **new core**, not an
 in-place refactor (§3b), built in **vertical slices** with the TUI and GUI from the first one, on a smoke project
-(§5) · Next: R0′, then S0
+(§5) · R0′ done (2026-12-02: csorchestrator v0.1.4) · Next: S0 on `next`
 
 Goal: csorchestrator released and pinned like any other dependency; a standard workflow per project plus optional
 step actions and extras, selected through profiles (default ones and the developer's own); a plan decided before the
@@ -386,6 +386,19 @@ section for each consumer's README.
   requested (tag or branch), commit, the tag on that commit if any, and the package version installed; the release
   notes and `ecosystem release` (R9) read them from there.
 
+**Amendment (2026-12-02, the user): three modes, each with one meaning**, instead of five policies and an `auto` that
+mixes them (fast-forward when it can, warn otherwise):
+
+| Mode | What it does | Above |
+|---|---|---|
+| `clean` | wipe, clone fresh, build from scratch | `reset` (still confirmed, B3) |
+| `update` | fetch and fast-forward; **fail** when dirty, not on the ref, not a fast-forward, or with local commits | `update` / `strict` |
+| `keep` | the checkout as it is, a **warning** (branch or detached, commit, modified files), never a failure | `keep` |
+
+A tag build never `keep`. The default is open: proposed `update` (nothing is built that was not asked for without
+saying so; `keep` chosen while iterating on a library). Decide in S1, with the review of the git helpers
+(`ls-remote`, URL normalisation). The quick fix of R0′ was dropped for this: 0.1.x keeps its checkout as it is.
+
 **Local overrides** (`cs-workspace.local.toml`, git-ignored; like CMake user presets, `go work`, Cargo `[patch]`):
 
 ```toml
@@ -503,8 +516,8 @@ workflow generation) and was removed in 0.1.2.
 ### Amendments to B1–B13
 
 - **B1**: no adapter, no zero-diff golden YAML: the new core is written from the target; the safety net is the
-  equivalence of the **outputs** (R0′): per consumer, the same archives with the same libraries and the same manifest
-  content, old and new.
+  **features** (revised 2026-12-02, was the equivalence of the outputs): per consumer, everything its reference recipe
+  does (`migration/reference`, §5); the outputs may differ.
 - **B2**: the event bus is the sink mechanism, kept and generalised (B18). The run record is informational only (B17).
 - **B4**: the configure stage writes `plan.json`, a **cache** derived from the recipe, the providers' manifests and the
   host (regenerated when an input changes, deletable). **No lock file**: the recipe pins exact provider tags (final
@@ -532,7 +545,7 @@ workflow generation) and was removed in 0.1.2.
 - **B6, B7**: become B15 (selection = profiles; actions and extras declared by the steps).
 - **B9**: Textual TUI (terminals, machines without a display) and a PySide6 desktop GUI, both front ends of the same
   engine (B18).
-- **B12**: unchanged; a quick fix of its worst part goes on the current code first (R0′).
+- **B12**: three modes (`clean`, `update`, `keep`), its amendment of 2026-12-02; no quick fix on 0.1.x (dropped from R0′).
 - **B13**: compiles to the new core only.
 
 ### B15. Steps, actions, extras, profiles
@@ -671,9 +684,11 @@ and the GUI, and it runs on the **smoke project**. Real projects move only after
 **Where** (2026-12-01): the new core on a `next` branch of csorchestrator, package version 1.0.0-dev; `main` keeps
 0.1.x for the pinned projects, until `next` is merged at the first migration.
 
-**Reference** (S0): `reference/0.1.x/<project>/` in the csorchestrator repository, read-only, out of lint,
-import-linter and packaging: each consumer's `<name>_project.py`, `<name>_config.py` and generated workflow, with the
-commit they come from, next to the output-equivalence snapshots of R0′. The special cases (Qt, CUDA, Mesa, MSVC,
+**Reference** (done 2026-12-02): `migration/reference/<project>/` on `next`, read-only, out of lint (its own
+`ruff.toml`): each consumer's `<name>_project.py`, `<name>_config.py` and generated workflow (and the local `utils/`
+of csqt6, csopencvcuda), with the commit they come from (`migration/README.md`); `migration/` goes when every project
+is on 1.0. No output snapshots (decided 2026-12-02): 1.0 may change the outputs, it must offer every feature these
+files use, and more. The special cases (Qt, CUDA, Mesa, MSVC,
 disk space) are read from there into the toolbox (B16).
 
 **Smoke project** (grows with the slices, under `tests/smoke/`, offline): local bare repositories as `file://`
@@ -682,7 +697,7 @@ remotes; three tiny csCMake projects (`smokeA` ← `smokeB` ← `smokeApp`); a s
 
 | # | Slice | Content | Smoke project | TUI / GUI | Estimate |
 |---|---|---|---|---|---|
-| R0′ | On the current code | The checkout quick fix (a dirty repository or a feature branch: a warning, not an error, locally; `strict` in CI); a CHANGELOG; **output-equivalence tests**: per consumer, the list of archives, their libraries and the manifest content of a run; §7 quick fixes | — | — | 1 week |
+| R0′ | On the current code | **Done 2026-12-02**: a CHANGELOG; csorchestrator **v0.1.4**, the release archives without duplicates (each path once, symlinks kept; ~60% smaller), every project's `main` on it; the reference recipes on `next`. Dropped: the checkout quick fix (to S1, B12 amendment), the output snapshots (features, not outputs). The §7 tracker fix rides with the next release train (`TODO-org.md`) | — | — | done |
 | S0 | Skeleton | `next` branch, reference folder; domain (Step with actions, extras, effects; Plan, Profile, Event, Diagnostic, Result); executor thread-safe and cancellable (process groups); event bus, console sink, run record; guards and bug reports (B19); minimal profiles (`all`, one local); the view-model | fake steps: `Sleep`, `Shell`, `Fail`, `Raise`, `LongOutput`, one with an extra | thin shells: step tree, log pane, run / stop, extras as buttons | 2–3 weeks |
 | S1 | Git | checkout with the B12 policies (`ls-remote`, parallel, plain git), extras `status` / `sync` / `reset`; `cs-workspace.local.toml` (`path`, `ref`); GitHub: the checkout step | bare repositories, a dirty one, one on a feature branch | repository state per step, `reset` confirmation | 1–2 weeks |
 | S2 | CMake, csCMake | the CMake step with actions per configuration (configure, build, test, install, fresh, clean); csCMake workspace folders (B14); the graph, topological order, `describe --graph` | `smokeA` ← `smokeB` ← `smokeApp` | per-configuration buttons, profile `build-all-debug` | 2–3 weeks |
@@ -690,7 +705,7 @@ remotes; three tiny csCMake projects (`smokeA` ← `smokeB` ← `smokeApp`); a s
 | S4 | Configure | `plan.json` as a cache, runnable-here per variant and step, `describe` / `generate` offline; the v1 manifest reader | a variant not runnable here | not-runnable steps greyed with the reason | 1–2 weeks |
 | S5 | System | effects and policy, the pre-flight; system requirements in manifest v2 (packages, scripts with check and verify); `doctor`; the toolbox ported from 0.1.x (B16) | an apt / brew requirement, a script requirement | pre-flight dialog | 2 weeks |
 | S6 | Project API, reports | B13 (`Project`, `Repo`, `Provider`, `Builder`) compiling to the slices' steps; the default profiles complete; Markdown report (B10); `generate vscode-tasks` | the smoke recipes rewritten with the API | profile picker | 2–3 weeks |
-| S7 | GitHub, migration | the `ci` profile's workflow run on GitHub (caches, quality job, release job); the consumers one at a time (csfoundation first, then csoptimization, third_party_base_libs, the applications, csqt6 / csopencvcpu / csopencvcuda with builders), each checked by output equivalence; the release train rehearsed locally (B20) before its tags; `*_config.py` dropped when every provider has a v2 release | — | used on the real projects | 4–6 weeks |
+| S7 | GitHub, migration | the `ci` profile's workflow run on GitHub (caches, quality job, release job); the consumers one at a time (csfoundation first, then csoptimization, third_party_base_libs, the applications, csqt6 / csopencvcpu / csopencvcuda with builders), each checked against its reference recipe (every feature it uses); the release train rehearsed locally (B20) before its tags; `*_config.py` dropped when every provider has a v2 release | — | used on the real projects | 4–6 weeks |
 | S8 | Beyond | the GitLab / Jenkins feasibility assessment (written), `deps outdated / bump`, `ecosystem release` (also `--local`), SBOM | — | — | as needed |
 
 ### Checks per slice
@@ -698,11 +713,10 @@ remotes; three tiny csCMake projects (`smokeA` ← `smokeB` ← `smokeApp`); a s
 Every slice: its steps run on the smoke project from the CLI, the TUI and the GUI; the generated YAML snapshot is
 reviewed; a fault injected in its handler gives a report, never a crash; coverage gate 80% (from S0).
 
-- R0′: a local run on a feature branch or with local changes warns and goes on; the output-equivalence snapshot of
-  every consumer exists.
+- R0′ (done): v0.1.4 released and pinned by every project; `migration/reference` on `next`.
 - S0: the GUI and the TUI run the fake steps in a worker, show live output, stop on request (no process left behind),
   survive `Fail` and `Raise`; the view-model tested without a display.
-- S1: a dirty repository and a feature branch warn under `auto`, fail under `strict`; a `path` / `ref` override
+- S1: a dirty repository and a feature branch warn under `keep`, fail under `update`; `clean` asks first; a `path` / `ref` override
   builds without touching the recipe.
 - S2: `smokeApp` builds after `smokeB` and `smokeA` from the graph; a cycle fails before the run; Debug-only profile
   builds one configuration.
@@ -712,7 +726,7 @@ reviewed; a fault injected in its handler gives a report, never a crash; coverag
 - S5: the pre-flight asks once and nothing privileged runs without consent; the CUDA requirement of csopencvcuda
   expressible as v2 data.
 - S6: the smoke project in the API gives the same plan as its low-level form; the Markdown report from the run record.
-- S7: every consumer's outputs equivalent to 0.1.x, except what is fixed on purpose; the generated workflow of the
+- S7: every consumer does everything its reference recipe does (outputs may differ); the generated workflow of the
   first migrated project green on every variant, a release made with it; one train rehearsed locally end to end.
 
 ### Risks
@@ -756,11 +770,10 @@ reviewed; a fault injected in its handler gives a report, never a crash; coverag
 
 ## 7. Quick fixes (independent of the plan)
 
-- `csImgTracker_project.py`: the orchestrator is created with `create_orchestrator_factory_all_supported_cases`, then
-  overwritten by `create_default_orchestrator`: drop the first.
-- csopencvcpu provider in csImgTracker / csSkiTracker: `project_version="5.0.0"` with tag `v5.0.1-rc3`: check which
-  one is meant.
-- README: stale names (`3rdPartyBaseLibs`, `qt6.py`), test folder list.
+- `csImgTracker_project.py` and `csSkiTracker_project.py`: the orchestrator is created with
+  `create_orchestrator_factory_all_supported_cases`, then overwritten by `create_default_orchestrator`: drop the
+  first. With the next release train (`TODO-org.md`).
+- ~~csopencvcpu provider `project_version`~~, ~~README stale names~~: fixed (checked 2026-12-02).
 
 ## 7b. Requirements from the organisation plan (2026-11-20)
 
