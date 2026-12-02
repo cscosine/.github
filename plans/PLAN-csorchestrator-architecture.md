@@ -507,6 +507,16 @@ workflow generation) and was removed in 0.1.2.
   (every hand configure and VS Code would need `CSCMAKE_WORKSPACE_ROOT`; CMake presets cannot say "the variable, else
   `${sourceDir}/_csw`").
 - **CI**: always the default `<project>/_csw`.
+- **Open discussion (2026-12-02, raised during S0d; nothing decided)**: points to settle with csCMake's layout
+  before S2.
+  - Two folders in the 1.0 core? The **project folder** (the project script, `cs-workspace.local.toml`,
+    `.csorchestrator/` with run records and bug reports) and the **workspace** (checkouts, downloads, builds,
+    installs: `_csw` above). S0 has only the first (`--workspace`, default the script's folder, created when missing).
+  - A workspace that exists with content: the normal case (incremental builds), never wiped; each step owns what it
+    claims (B15) and its policy decides (B12).
+  - The user's questions: an environment variable read by both csCMake and csorchestrator; several workspaces per
+    project (e.g. one per set of variants). The `env` layout was rejected above (hand configures, VS Code): to weigh
+    again in this discussion, not reversed here.
 - **Until then** (decided 2026-11-23): each recipe writes `_csw` itself; the workspace is always a real folder in the
   project. With the links of this proposal, the template's `.gitignore` must say `/_csw` (`_csw/` does not match a
   link: git sees it as a file).
@@ -572,12 +582,19 @@ workflow generation) and was removed in 0.1.2.
 
   ```toml
   [profiles.dev-libs]
-  steps = ["build/csCore:build+install", "build/csLie:build+test"]
   repos = "keep"
   downloads = "skip"
-  compilers = ["gcc"]
-  configurations = ["Debug"]
+  select = [
+    { step = "build/csCore", actions = ["build", "install"], compilers = ["gcc"], configurations = ["Debug"] },
+    { step = "build/csLie", actions = ["build", "test"], compilers = ["gcc"] },
+  ]
   ```
+
+  (Amended 2026-12-02, S0d: no mini-language. The first form, `steps = ["build/csCore:build+install"]`, parsed a
+  string and could not grow (variants, compilers, configurations); the structure is TOML's own now, inline tables,
+  each value one identifier, see B21; easy for a GUI to write back too. The matrix is filtered **per selection**, like
+  the actions: no filter, every variant; a common step (a checkout) is in every variant. S0 has `variants = [...]` by
+  name; S2 gives the variants typed parts, filtered as `compilers` / `configurations`.)
 
   Run with `csorchestrator run -p dev-libs`, or one click in the TUI / GUI. The generated CI workflow is the
   translation of the `ci` profile: one model for local runs and CI.
@@ -653,6 +670,16 @@ a step like the others, with a **ReleaseStore** as its target (B5):
 - **Use**: rehearse the release train locally (third_party_base_libs → csqt6 / csopencvcpu → csfoundation →
   csoptimization → applications) before pushing tags; later `ecosystem release --local` (S8). Per-library
   selection and multi-project runs stay in the parking lot (§8).
+
+### B21. Types, not strings (2026-12-02, S0c / S0d)
+
+Decisions are made on types, never on strings: a closed set is an enum or a union matched exhaustively; an open one
+is an interface with methods a kind of step can implement (targets, action choices, scopes, resources). `None` means
+"no such data", never a category. Strings are user identifiers (step ids, tags, action names), validated, and prose.
+**No mini-languages**: no compound string parsed later (`"id:action+action"`, `"id@variant"`): in code the types are
+built directly, in a text format the structure is the format's own (TOML tables and lists, CLI options), each value
+one identifier, an unknown key an error. A step's identity is fields (`StepKey(id, scope)`); diagnostic codes are an
+enum per module.
 
 ## 4. Target architecture
 
