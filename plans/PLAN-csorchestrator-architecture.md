@@ -811,5 +811,28 @@ Why this rather than building a provider library from source inside the consumer
 locally. It also gives the shortest loop for a project + library change (`PLAN-cscosine-org.md` §4.7). Until then that
 loop is the release chain (rc of the provider), or a manual `CMAKE_PREFIX_PATH` to a local install.
 
+**A `main` channel of providers** (added 2026-12-02; an idea, undecided: it may add more noise than value). Today a
+consumer's `main` pins a release of each provider, so a change of csCore reaches csImgTracker's `main` only through an
+rc of every project in between. The idea:
+
+- every green `main` build publishes a pre-release `vX.Y.Z-dev.N` (the version `main` already has, by the bump rule;
+  `N` the run number; immutable, as every tag);
+- a provider in the recipe is a pin (`release="v0.1.4"`) or a channel (`channel="main"`: the newest `-dev` release,
+  resolved at run time); a consumer's `main` may follow the channel;
+- every build records in its manifest the exact release it resolved (the provenance of B12), else a red consumer
+  cannot tell its own change from its provider's;
+- a tag build refuses a channel: a release pins finals or rcs only (the release train pins what the channel
+  resolved, then tags);
+- retention: the last few `-dev` releases per repository (a tpbl build is ~350 MB of assets even after v0.1.4);
+- no chained triggers at first: the weekly queue already runs in dependency order, so each Monday build takes the
+  `-dev` releases its providers made hours before.
+
+Doubts (the user, 2026-12-02): libraries should evolve slowly, with few releases; applications and final projects
+faster. The benefit shows now, in a phase of fast change across the chain (rules, templates, csCMake, csorchestrator
+itself); in a stable phase a consumer's `main` moving under it by itself may be counterproductive: red builds caused
+upstream, results that depend on when the build ran, a pre-release per `main` build to store and prune. Decide when
+the ecosystem is stable, with the cost of a release train then as the measure; an alternative with less noise is
+the train itself made cheaper (`ecosystem release`, S8; B20's local rehearsal).
+
 Generic matrix axes (would allow csorchestrator's own CI); Azure Pipelines; web GUI; interoperability with vcpkg /
 Conan registries (export, not compete).
