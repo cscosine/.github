@@ -52,6 +52,15 @@ Status 2026-11-29. Larger work is in the plans (`PLAN-cscosine-org.md`); this is
       removed from the csfoundation README, dropped 2026-11-16).
 - [ ] csfoundation `csfoundation_project.py`: `phase_name_suffix="csoptimization dependencies"` (copy-paste); the fix
       regenerates the workflow (a build): with the next real csfoundation change.
+- [ ] **Release train for the smaller archives** (low priority, nothing breaks meanwhile): csorchestrator v0.1.4
+      (2026-12-02) stores each path of a release archive once; 0.1.3 stored a file N folders deep N times (same
+      content, about 60% smaller: third_party_base_libs Linux variants 60 → 25 MB, Qt Linux x64 323 → 92 MiB). Every
+      project's `main` pins v0.1.4 already (versions bumped where the rules ask: csfoundation 0.4.1, csoptimization
+      0.2.2, csImgTracker 0.2.7, csSkiTracker 0.1.5), so the archives shrink only with a new release of each: a train
+      in chain order (`cs-release-train`), csqt6 `v6.12.0-cs.1` and csopencv* the next `-cpu.N` / `-cuda.N` included.
+      With it, the small fixes waiting for a real change of these projects: csfoundation `phase_name_suffix` (below),
+      csImgTracker and csSkiTracker creating the orchestrator twice (`create_orchestrator_factory_all_supported_cases`
+      then `create_default_orchestrator`), and the applications' README download links moved to the new tags.
 - [ ] Drop tl-optional and tclap from third_party_base_libs, after their consumers move:
       - tl-optional: csCore (`language/Optional.hpp`, its tests `language/tests/optional`) moves to `std::optional`
         (check for `optional<T&>` and the monadic functions `map` / `and_then` / `or_else` in csCore and its
