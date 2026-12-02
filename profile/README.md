@@ -37,7 +37,7 @@ Linux, Windows and macOS.
 
 <!-- ecosystem:start -->
 
-**Status** (updated nightly): 22 item(s) need attention · every repository, versions, dependencies, forks, template: [ECOSYSTEM.md](https://github.com/cscosine/.github/blob/main/ECOSYSTEM.md)
+**Status** (updated nightly): 10 item(s) need attention · every repository, versions, dependencies, forks, template: [ECOSYSTEM.md](https://github.com/cscosine/.github/blob/main/ECOSYSTEM.md)
 
 | Project | What it is | Release | Candidate | Last build |
 |---|---|---|---|---|
@@ -50,11 +50,11 @@ Linux, Windows and macOS.
 | [third_party_base_libs](https://github.com/cscosine/third_party_base_libs) | Eigen, fmt, cpptrace, libassert, magic_enum, Catch2, ... built for every platform | [v0.1.3](https://github.com/cscosine/third_party_base_libs/releases/tag/v0.1.3) | – | [✅ v0.1.3](https://github.com/cscosine/third_party_base_libs/actions/runs/46694452444) |
 | [csqt6](https://github.com/cscosine/csqt6) | Qt 6 (LGPL modules) built for every platform | [v6.12.0](https://github.com/cscosine/csqt6/releases/tag/v6.12.0) | – | [✅ main](https://github.com/cscosine/csqt6/actions/runs/46336061460) |
 | [csopencvcpu](https://github.com/cscosine/csopencvcpu) | OpenCV 5 (CPU) built for every platform | [v5.1.0-cpu.6](https://github.com/cscosine/csopencvcpu/releases/tag/v5.1.0-cpu.6) | – | [✅ v5.1.0-cpu.6](https://github.com/cscosine/csopencvcpu/actions/runs/46709061144) |
-| [csfoundation](https://github.com/cscosine/csfoundation) | The base C++ libraries: core, Lie groups, cameras, OpenGL visualisation | [v0.3.0](https://github.com/cscosine/csfoundation/releases/tag/v0.3.0) | – | [✅ v0.3.0](https://github.com/cscosine/csfoundation/actions/runs/46751568759) |
-| [csoptimization](https://github.com/cscosine/csoptimization) | Non-linear optimisation libraries | [v0.1.2](https://github.com/cscosine/csoptimization/releases/tag/v0.1.2) | [v0.2.0-rc1](https://github.com/cscosine/csoptimization/releases/tag/v0.2.0-rc1) | [✅ v0.2.0-rc1](https://github.com/cscosine/csoptimization/actions/runs/46649375983) |
+| [csfoundation](https://github.com/cscosine/csfoundation) | The base C++ libraries: core, Lie groups, cameras, OpenGL visualisation | [v0.4.0](https://github.com/cscosine/csfoundation/releases/tag/v0.4.0) | – | [✅ v0.4.0](https://github.com/cscosine/csfoundation/actions/runs/46791750534) |
+| [csoptimization](https://github.com/cscosine/csoptimization) | Non-linear optimisation libraries | [v0.2.1](https://github.com/cscosine/csoptimization/releases/tag/v0.2.1) | – | [✅ v0.2.1](https://github.com/cscosine/csoptimization/actions/runs/46796252510) |
 | **Applications** | | | | |
-| [csImgTracker](https://github.com/cscosine/csImgTracker) | Image tracking application | [v0.2.4](https://github.com/cscosine/csImgTracker/releases/tag/v0.2.4) | [v0.2.5-rc2](https://github.com/cscosine/csImgTracker/releases/tag/v0.2.5-rc2) | [✅ v0.2.5-rc2](https://github.com/cscosine/csImgTracker/actions/runs/46676305048) |
-| [csSkiTracker](https://github.com/cscosine/csSkiTracker) | Ski tracking application | [v0.1.2](https://github.com/cscosine/csSkiTracker/releases/tag/v0.1.2) | [v0.1.3-rc1](https://github.com/cscosine/csSkiTracker/releases/tag/v0.1.3-rc1) | [✅ v0.1.3-rc1](https://github.com/cscosine/csSkiTracker/actions/runs/46676307004) |
+| [csImgTracker](https://github.com/cscosine/csImgTracker) | Image tracking application | [v0.2.6](https://github.com/cscosine/csImgTracker/releases/tag/v0.2.6) | – | [✅ main](https://github.com/cscosine/csImgTracker/actions/runs/46834964341) |
+| [csSkiTracker](https://github.com/cscosine/csSkiTracker) | Ski tracking application | [v0.1.4](https://github.com/cscosine/csSkiTracker/releases/tag/v0.1.4) | – | [✅ main](https://github.com/cscosine/csSkiTracker/actions/runs/46834973609) |
 
 The release chain (who builds on whom):
 
