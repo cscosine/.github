@@ -2,7 +2,7 @@
 
 Date: 2026-11-16, reviewed 2026-12-01 · Status: **approved** (2026-12-01, with the user): a **new core**, not an
 in-place refactor (§3b), built in **vertical slices** with the TUI and GUI from the first one, on a smoke project
-(§5) · R0′ done (2026-12-02: csorchestrator v0.1.4) · Next: S0 on `next`
+(§5) · R0′ done (2026-12-02: csorchestrator v0.1.4) · S0 done (2026-12-03, `next`) · Next: S1 (git)
 
 Goal: csorchestrator released and pinned like any other dependency; a standard workflow per project plus optional
 step actions and extras, selected through profiles (default ones and the developer's own); a plan decided before the
@@ -241,8 +241,10 @@ def _(step: CMakeBuild, ctx: GhCtx) -> list[GhStep]: ...
 
 ### B2. One event bus, structured diagnostics, a run record
 
-- Events: `RunStarted`, `PhaseStarted`, `StepStarted`, `StepOutput(line, stream)`, `StepFinished(status, duration,
-  diagnostics)`, `StepSkipped(reason)`, `ConfirmationRequested(...)`, `RunFinished`.
+- Events (as built in S0): `RunStarted`, `StepStarted`, `StepOutput(line, stream)`, `StepFinished(status, duration,
+  diagnostics)`, `StepSkipped(reason)`, `StepReused(by)`, `RunNotice` (a problem of the run itself, at once),
+  `RunFinished`. No phases (dropped in S0); a confirmation is not an event but the view-model's `Confirm`, asked
+  before the run starts.
 - Subscribers: console (plain / colored), Markdown, JSON log, `$GITHUB_STEP_SUMMARY`, TUI. They replace the reporter
   interface, the composite reporter and the sinks.
 - `Diagnostic(level, code, message, step_id, hint)`; one `Result[T]` (value + diagnostics) replaces `Report`,
@@ -340,7 +342,7 @@ only on consent locally, always in CI.
 
 ### B9. TUI and GUI
 
-- **Textual** TUI: tree of phases → steps with status, duration, log pane per step; variant picker; buttons run
+- **Textual** TUI: tree of steps (by id, the variants under it) with status, duration, log pane per step; variant picker; buttons run
   selected / run from here / retry failed / actions (configure, build, test, clean); confirmation dialogs for
   `PRIVILEGED` and `DESTRUCTIVE`. It consumes the plan, the event bus and the run record.
 - The same TUI in a browser with `textual serve`: no second codebase for a "GUI".
@@ -479,9 +481,9 @@ p.publish(app)
 2. A **builder** instead of the csCMake one: `p.repo("qt6", url="git@github.com:qt/qt5.git", ref="v6.11.1")
    .checkout(shallow=True).build_with(QtBuilder(...))`. `Builder` is a protocol (it returns the steps of configure /
    build / test / install per OS); `CsCMakeBuilder` is the default, `ScriptBuilder` takes per-OS scripts.
-3. Extra steps placed relative to the generated phases: `p.add(step, after="checkout")`, `repo.before_build(step)`,
+3. Extra steps placed relative to the generated steps: `p.add(step, after="checkout")`, `repo.before_build(step)`,
    `repo.after_install(step)` (e.g. "free disk space" on Linux runners).
-4. Low level: `p.orchestrator()` gives the phases and steps (today's model) for anything else.
+4. Low level: `p.orchestrator()` gives the steps for anything else.
 
 csqt6 and csopencvcuda keep checkout, system requirements, dependencies, publish and release from the high level and
 plug in a builder plus a few steps; third_party_base_libs, csfoundation, csoptimization and the applications become
@@ -737,7 +739,7 @@ remotes; three tiny csCMake projects (`smokeA` ← `smokeB` ← `smokeApp`); a s
 | # | Slice | Content | Smoke project | TUI / GUI | Estimate |
 |---|---|---|---|---|---|
 | R0′ | On the current code | **Done 2026-12-02**: a CHANGELOG; csorchestrator **v0.1.4**, the release archives without duplicates (each path once, symlinks kept; ~60% smaller), every project's `main` on it; the reference recipes on `next`. Dropped: the checkout quick fix (to S1, B12 amendment), the output snapshots (features, not outputs). The §7 tracker fix rides with the next release train (`TODO-org.md`) | — | — | done |
-| S0 | Skeleton | `next` branch, reference folder; domain (Step with actions, extras, effects; Plan, Profile, Event, Diagnostic, Result); executor thread-safe and cancellable (process groups); event bus, console sink, run record; guards and bug reports (B19); minimal profiles (`all`, one local); the view-model | fake steps: `Sleep`, `Shell`, `Fail`, `Raise`, `LongOutput`, one with an extra | thin shells: step tree, log pane, run / stop, extras as buttons | 2–3 weeks |
+| S0 | Skeleton | **Done 2026-12-03** (S0a-S0f, below): `next` branch, reference folder; domain (Step with actions, extras, effects; Plan, Profile, Event, Diagnostic, Result); executor thread-safe and cancellable (process groups); event bus, console sink, run record; guards and bug reports (B19); minimal profiles (`all`, one local); the view-model | fake steps: `Sleep`, `Shell`, `Fail`, `Raise`, `LongOutput`, one with an extra | thin shells: step tree, log pane, run / stop, extras as buttons | done |
 | S1 | Git | checkout with the B12 policies (`ls-remote`, parallel, plain git), extras `status` / `sync` / `reset`; `cs-workspace.local.toml` (`path`, `ref`); GitHub: the checkout step | bare repositories, a dirty one, one on a feature branch | repository state per step, `reset` confirmation | 1–2 weeks |
 | S2 | CMake, csCMake | the CMake step with actions per configuration (configure, build, test, install, fresh, clean); csCMake workspace folders (B14); the graph, topological order, `describe --graph` | `smokeA` ← `smokeB` ← `smokeApp` | per-configuration buttons, profile `build-all-debug` | 2–3 weeks |
 | S3 | Releases, local and GitHub | archives, manifest v2 (dependencies, test dependencies, provenance), sha256; ReleaseStore `LocalFolder` and `GitHubReleases`; the provider download from either; **local releases** (B20) | smoke provider releases locally → smoke consumer downloads it | store shown per provider, local-store warning | 2–3 weeks |
@@ -747,13 +749,43 @@ remotes; three tiny csCMake projects (`smokeA` ← `smokeB` ← `smokeApp`); a s
 | S7 | GitHub, migration | the `ci` profile's workflow run on GitHub (caches, quality job, release job); the consumers one at a time (csfoundation first, then csoptimization, third_party_base_libs, the applications, csqt6 / csopencvcpu / csopencvcuda with builders), each checked against its reference recipe (every feature it uses); the release train rehearsed locally (B20) before its tags; `*_config.py` dropped when every provider has a v2 release | — | used on the real projects | 4–6 weeks |
 | S8 | Beyond | the GitLab / Jenkins feasibility assessment (written), `deps outdated / bump`, `ecosystem release` (also `--local`), SBOM | — | — | as needed |
 
+### S0, as built (2026-12-03)
+
+`next`, commits S0a-S0f; tests green on Linux, Windows, macOS, Python 3.11-3.15. The layers of §4 with
+import-linter contracts (each toolkit only in its shell: Textual in `application.tui`, Qt in `application.gui`).
+
+- Domain: `Step` (id, scope `Common` / `PerVariant`, tags, `needs`, default action and extras with effects,
+  `validate()`, `claims()`), `StepKey(id, scope)` as fields, `make_plan` validating the whole recipe at once (claims
+  across steps, `Reused` for the same work, plan rules), typed profiles (`Selection`: target, actions, variants).
+  **Phases dropped**: order by `needs`, grouping by tags, conditions per step.
+- Engine: `Executor` on a worker, the backend's preflight first, every call guarded (bug reports), commands in their
+  own process group killed with their tree on a stop (the step `interrupted`); `EventBus` (a failing sink dropped and
+  told at once); the run folder per run (`record.json`, a log per action), `RunHistory` (the last 50 kept).
+- Application: `Session` (plan a profile, start a run: the CLI and the view-model alike; the run record subscribes
+  first); CLI `run`, `describe`, `runs`, `tui`, `gui`; `RunViewModel`: a snapshot the shells draw, commands returning
+  `Started` / `Done` / `Refused` / `Confirm` (the UI asks, `go()` on a yes), **wake-then-pull** (the UI is woken once,
+  then takes the coalesced changes on its own thread); `presentation` (the words and marks of both shells). The
+  extras `[tui]` and `[gui]` are also in `[dev]`: setup and CI have them, the GUI tests run offscreen (on Linux
+  runners skipped until the template installs `libegl1`, which Qt loads even offscreen).
+- Agreed for later:
+  - `Recipe.backend` is an S0 shortcut: from S1 the backends are csorchestrator's (`local`, `github`; the command
+    picks one), a project's own step kinds come as `Recipe.extensions` registering their handlers per backend (a
+    missing GitHub handler fails the preflight).
+  - Interactive steps (S5, `PRIVILEGED` / `INTERACTIVE`): under a pseudo-terminal (POSIX `pty`, Windows ConPTY),
+    output in the log pane, an input line writing to it; never in CI. Today stdin is closed.
+  - The GitHub translation (S7) goes through the executor: the GitHub backend's handlers write workflow fragments
+    into its `BackendRun`; same guards and diagnostics as a run, failing first and loud.
+  - S2: a test that every known step type has a handler in each backend supporting it; the build configuration in
+    the scope; claims and reuse per action (Ninja configures per configuration, Multi-Config once; build / test /
+    install always per configuration).
+
 ### Checks per slice
 
 Every slice: its steps run on the smoke project from the CLI, the TUI and the GUI; the generated YAML snapshot is
 reviewed; a fault injected in its handler gives a report, never a crash; coverage gate 80% (from S0).
 
 - R0′ (done): v0.1.4 released and pinned by every project; `migration/reference` on `next`.
-- S0: the GUI and the TUI run the fake steps in a worker, show live output, stop on request (no process left behind),
+- S0 (done 2026-12-03, by hand and in tests): the GUI and the TUI run the fake steps in a worker, show live output, stop on request (no process left behind),
   survive `Fail` and `Raise`; the view-model tested without a display.
 - S1: a dirty repository and a feature branch warn under `keep`, fail under `update`; `clean` asks first; a `path` / `ref` override
   builds without touching the recipe.
