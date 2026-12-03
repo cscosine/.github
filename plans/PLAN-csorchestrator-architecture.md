@@ -779,6 +779,16 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
     the scope; claims and reuse per action (Ninja configures per configuration, Multi-Config once; build / test /
     install always per configuration).
 
+### Before the 1.0 release
+
+- **Tests out of pre-commit** (user, 2026-12-03): pre-commit checks and formats; the tests are a separate step, run by
+  hand (`pytest`) and by CI, as `ctest` is apart from the C++ checks. Today csorchestrator's own hook
+  `generate-vscode-launch` (project part of `.pre-commit-config.yaml`; the template ships no test in pre-commit, no
+  other repository has it) runs `pytest --collect-only` to write `.vscode/launch.json`: every test module is imported
+  at each commit, and a test that cannot import fails the commit (seen in S0f: Qt without `libEGL` on the Linux
+  runners). Move the generator out of pre-commit (a command run by hand or by `setup.sh`), or drop it for VS Code's
+  own test discovery.
+
 ### Checks per slice
 
 Every slice: its steps run on the smoke project from the CLI, the TUI and the GUI; the generated YAML snapshot is
