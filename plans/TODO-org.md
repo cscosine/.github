@@ -52,11 +52,11 @@ Status 2026-11-29. Larger work is in the plans (`PLAN-cscosine-org.md`); this is
       removed from the csfoundation README, dropped 2026-11-16).
 - [ ] csfoundation `csfoundation_project.py`: `phase_name_suffix="csoptimization dependencies"` (copy-paste); the fix
       regenerates the workflow (a build): with the next real csfoundation change.
-- [ ] **Template, `.gitignore` of a csorchestrator project**: `cs-workspace.local.toml` (the developer's settings and
-  profiles, csorchestrator 1.0, next to the project script) in the template's `.gitignore`, only when the project uses
-  csorchestrator (the template's `csorchestrator_version` answer). Then drop the line from csorchestrator's own project
-  lines. Together with the first project moving to 1.0 (plan S7), not before. (`_csw/`, the workspace, is there
-  already.)
+- [x] **Template, `.gitignore` of a csorchestrator project** (done 2026-12-03, template `f2f2cc5`, released with the
+  next template tag): `cs-workspace.local.toml` (the developer's settings and profiles, csorchestrator 1.0, next to the
+  project script) in the template's `.gitignore` of a `project` (the kind with the `csorchestrator_version` answer);
+  earlier than planned (S7), at the user's request: harmless, the file does not exist before 1.0. csorchestrator is a
+  `tool`: it keeps its own project line (its smoke project).
 - [ ] **Release train for the smaller archives** (low priority, nothing breaks meanwhile): csorchestrator v0.1.4
       (2026-12-02) stores each path of a release archive once; 0.1.3 stored a file N folders deep N times (same
       content, about 60% smaller: third_party_base_libs Linux variants 60 → 25 MB, Qt Linux x64 323 → 92 MiB). Every
