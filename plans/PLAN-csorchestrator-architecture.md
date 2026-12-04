@@ -783,7 +783,7 @@ remotes; three tiny csCMake projects (`smokeA` ← `smokeB` ← `smokeApp`); a s
 |---|---|---|---|---|---|
 | R0′ | On the current code | **Done 2026-12-02**: a CHANGELOG; csorchestrator **v0.1.4**, the release archives without duplicates (each path once, symlinks kept; ~60% smaller), every project's `main` on it; the reference recipes on `next`. Dropped: the checkout quick fix (to S1, B12 amendment), the output snapshots (features, not outputs). The §7 tracker fix rides with the next release train (`TODO-org.md`) | — | — | done |
 | S0 | Skeleton | **Done 2026-12-03** (S0a-S0f, below): `next` branch, reference folder; domain (Step with actions, extras, effects; Plan, Profile, Event, Diagnostic, Result); executor thread-safe and cancellable (process groups); event bus, console sink, run record; guards and bug reports (B19); minimal profiles (`all`, one local); the view-model | fake steps: `Sleep`, `Shell`, `Fail`, `Raise`, `LongOutput`, one with an extra | thin shells: step tree, log pane, run / stop, extras as buttons | done |
-| S1 | Git | checkout with the B12 policies (`ls-remote`, parallel, plain git), extras `status` / `sync` / `reset`; `cs-workspace.local.toml` (`path`, `ref`); GitHub: the checkout step | bare repositories, a dirty one, one on a feature branch | repository state per step, `reset` confirmation | 1–2 weeks |
+| S1 | Git | **Done 2026-12-04** (S1a-S1i, below): checkout with the B12 policies (`ls-remote`, parallel, plain git), extras `status` / `sync` / `reset`; `cs-workspace.local.toml` (`path`, `ref`); GitHub: the checkout step | bare repositories, a dirty one, one on a feature branch | repository state per step, `reset` confirmation | done |
 | S2 | CMake, csCMake | first the sources under `src/` (B14: csCMake's `src` layout, the inner repositories and forks moved to it); the CMake step with actions per configuration (configure, build, test, install, fresh, clean); csCMake workspace folders (B14); the graph, topological order, `describe --graph` | `smokeA` ← `smokeB` ← `smokeApp` | per-configuration buttons, profile `build-all-debug` | 2–3 weeks |
 | S3 | Releases, local and GitHub | archives, manifest v2 (dependencies, test dependencies, provenance), sha256; ReleaseStore `LocalFolder` and `GitHubReleases`; the provider download from either; **local releases** (B20) | smoke provider releases locally → smoke consumer downloads it | store shown per provider, local-store warning | 2–3 weeks |
 | S4 | Configure | `plan.json` as a cache, runnable-here per variant and step, `describe` / `generate` offline; the v1 manifest reader | a variant not runnable here | not-runnable steps greyed with the reason | 1–2 weeks |
@@ -824,7 +824,7 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
 
 ### S1, as built (2026-12-04)
 
-`next`, commits S1a-S1f; the GUI and TUI tests mandatory (Linux CI installs Qt's libraries, template v1.5.0).
+`next`, commits S1a-S1i (last `845e9d5`); took one day against 1–2 weeks. The GUI and TUI tests mandatory (Linux CI installs Qt's libraries, template v1.5.0).
 
 - Foundation: plain `git` through `foundation.process` (`ls-remote`, fetch, checkout, status; URLs normalised, SSH /
   HTTPS / `file://` of Windows paths; an HTTPS token as a header from the environment, never in the URL or on disk).
@@ -884,7 +884,25 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
   shown for a past run: what a run actually used is read, not guessed.
   As built: the Profile menu also has Discard choices; Run with a typed value does not ask, because leaving the field
   to click Run applies it.
-- Then S1 is closed: this section updated, the handoff note deleted.
+- Agreed for S2: the `src` layout of csCMake first (B14); the workspace and a start screen (recent workspaces);
+  composing a selection of steps in the UIs, saved with the profile; the shells' deletes off the UI thread when the
+  build areas come (`build`, `install`).
+- **Open after S1, fixed in the next iteration** (user, 2026-12-04):
+  - **Gap, Recipe values**: it sets the recipe's ref, depth, mode and folder as choices over everything, so a saved
+    profile holds them and the step shows as changed. Expected: back to the defaults, the step not edited: its
+    choices taken out of the session and of the profile being edited, so the profile no longer names it. Decide
+    there whether the developer's file (`[repos.<id>]`) still applies under it, and whether "the recipe's values
+    over everything" is still wanted as a separate action.
+  - **Model, control, view**: the view-model holds the state and the commands, `presentation` the words and
+    marks; both shells only draw. Still in the shells, and in both of them:
+    - the choices form: which editors a selection gets (one's own folder only for one step id), whether a typed value
+      is pending, whether leaving a field applies it (compared with `chosen_ref` / `chosen_path`);
+    - the selection and Follow (`selected`, `_follow`): view state that belongs to the view-model;
+    - sentences (Retry's tooltip, the fields' placeholders, `switching to profile X`, `the N selected checkouts`),
+      which already differ between the shells.
+    The fix: a choices form computed by the view-model (each editor: its choice, options, current value,
+    placeholder, enabled, pending) and one command applying a typed value; the selection and Follow in the
+    view-model; every word in `presentation`; a test that the shells hold no sentence of their own.
 - Open: the template's mypy exclude
   misses a nested `_csw` (`(^|/)_csw/`).
 
