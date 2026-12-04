@@ -846,6 +846,13 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
 
 ### Before the 1.0 release
 
+- **Tests against a real repository** (user, 2026-12-04; with S7, when the workflows run on GitHub): the git tests
+  use local bare remotes only (`tests/smoke/remotes.py`, the layout of `cscosine/csOrchestratorTestRepo`), which
+  cover the modes and refs but not the transports. A few tests (3-5) against `cscosine/csOrchestratorTestRepo`,
+  marker `network`, skipped by default, run in one Linux CI job: SSH URL and its access error; HTTPS with the token
+  as `http.extraHeader` (`ACTIONS_ORG_ACCESS`) accepted, and a private repository refused without it; `ls-remote`,
+  a shallow tag fetch and `--unshallow` over the network. Regenerating that repository from `make_test_repo`
+  (decision 8 of the S1 handoff) goes with them.
 - **Tests out of pre-commit**: done (2026-12-04, `ad4737a`): the VS Code launch generator is dropped (VS Code finds
   the tests itself); pre-commit checks and formats, the tests are their own step.
 
