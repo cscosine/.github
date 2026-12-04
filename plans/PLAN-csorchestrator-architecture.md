@@ -853,7 +853,7 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
   details beside the mode (depth also for a group); a profile holds every `[repos]` choice; Save… and a question on
   close save the session as a new profile, appended to `cs-workspace.local.toml` (`engine.save_profile`: any
   profile, read back before writing).
-- **S1h, the UI says what it does and what is wrong** (user, 2026-12-04; the last step of S1, before S2 adds the
+- **S1h, the UI says what it does and what is wrong** (done 2026-12-04, `d5fa50c`, `232166c`; before S2 adds the
   builds' details and problems to the same frame):
   1. Origins: each checkout value says where it comes from (recipe, profile, the developer's file, chosen here);
      a changed value highlighted in the details, a marker on its step in the tree, a count on the group.
@@ -869,7 +869,9 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
      pushed), the lists in a details window (scrolling, capped, open the folder, the `diff` extra), never inline.
   Also (user): the mode and depth boxes say what their default gives and from where, and offer the recipe's value;
   Undo here and Recipe values for the selection and for every checkout.
-- **S1i, choices belong to a profile** (user, 2026-12-04): leaving a profile (another one picked, the window
+  As built: the problems come from `presentation.problems` (plan, next run, run, on disk); the second clean
+  question offers Details and Open folder, not the `diff` extra (a modal dialog hides the log).
+- **S1i, choices belong to a profile** (user, 2026-12-04; next, not started): leaving a profile (another one picked, the window
   closed) with choices not saved asks: Save (overwrite; one's own profiles only), Save as… (a new name), Discard
   (back to the profile as saved), Cancel. A Profile menu beside the picker: Save, Save as…, Duplicate…, Rename…,
   Delete (confirmed; own profiles only; a recipe's profile can be duplicated). A saved profile stands alone: no
