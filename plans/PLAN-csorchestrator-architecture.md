@@ -566,6 +566,14 @@ workflow generation) and was removed in 0.1.2.
   commit on `main` (the include of its `csCMakeProjectSetup.json`, one line); each fork a commit on its upstream tag
   and a new `-cs.N` tag (the user's call); the projects then check out into `src/`. Until then the tpbl preview checks
   out into `src/` (no build yet); if the layout waits, S2's checkouts go back beside `build/`.
+- **Opening a project or a workspace in the UIs (user, 2026-12-04; with S2's workspace work)**: as CMake opens a
+  source folder or a build folder already configured. `csorchestrator tui` / `gui` without a recipe start on a
+  screen to pick a project script (the default workspace proposed, or a folder of one's own) or an existing
+  workspace; the workspace records the recipe it was made from (`.csorchestrator/`), so opening it finds its recipe
+  again. Errors are the screen's, never a crash: a recorded recipe moved or deleted, a workspace of another recipe, a
+  folder that is no workspace. A list of recent projects and workspaces (per user, outside any project), File →
+  Recent in the GUI and the start screen of the TUI, to switch projects. The workspace location and its link (above)
+  are chosen there too: every option of the UIs, none only in a file (user).
 - **Until then** (decided 2026-11-23): each recipe writes `_csw` itself; the workspace is always a real folder in the
   project. With the links of this proposal, the template's `.gitignore` must say `/_csw` (`_csw/` does not match a
   link: git sees it as a file).
