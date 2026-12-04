@@ -903,6 +903,18 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
     The fix: a choices form computed by the view-model (each editor: its choice, options, current value,
     placeholder, enabled, pending) and one command applying a typed value; the selection and Follow in the
     view-model; every word in `presentation`; a test that the shells hold no sentence of their own.
+  - **To verify, submodules** (user, 2026-12-04): the checkout step clones without submodules. The nanobind fork
+    (`cscosine/nanobind`, `v3.1.0-cs.1`, third_party_base_libs) works around it: commit `86c5ce8` vendors
+    `ext/robin_map` (Tessil/robin-map at the pinned `4ec1bf19`) as plain files and drops `.gitmodules`, so each
+    upstream sync must copy the newly pinned files by hand. csqt6 has its own way: `qt5` at depth 1, then Qt's
+    `init-repository` script fetches the modules it needs. No other fork has submodules (tomlplusplus removed its
+    own upstream; opencv keeps its third parties in the tree). To check: a checkout option `submodules`
+    (`none` default / `all` / a list of paths), plain git (`submodule update --init --depth 1 [paths]`, the step's
+    depth and secret applied, recorded in the run record), in the modes (`update`, `reset`: submodules moved to
+    the pinned commits; `keep`: untouched; dirty submodules count as local work), and on GitHub
+    `actions/checkout`'s `submodules:`. If it holds, the nanobind fork goes back to upstream's submodule (one
+    commit less to carry, `-cs.2`, the user's call); csqt6 stays on `init-repository` (Qt's own selection of
+    modules), to be weighed at S7.
 - Open: the template's mypy exclude
   misses a nested `_csw` (`(^|/)_csw/`).
 
