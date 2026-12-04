@@ -334,6 +334,18 @@ demand.
 - `csorchestrator clean build|libs|install|deploy|all|<step-id>` from the declared outputs; dry run with paths and
   sizes; only paths inside the workspace root; never a repository with local changes; confirmation for
   `DESTRUCTIVE`.
+- **Decided 2026-12-04 (user)**: two kinds of clean, from the claims (B15: each step names the folders it owns).
+  - **A step's own folders**: an extra per claim (a checkout `delete`; a build `clean build`, `clean install`,
+    `clean all`; a download `clean`), on a step, a group or a selection; the next run makes them again.
+  - **By area**, when the workspace has csCMake's layout: `clean src|libs|install|build|deploy|all`, and one
+    configuration of an area (`install/<config>`); an area also takes what no step claims any more (a library
+    dropped from the recipe, a configuration renamed). `all` empties the workspace; the run history
+    (`.csorchestrator/`) stays unless asked.
+  - Safety: a dry run first (paths, sizes); checkouts with local changes or local commits listed and kept unless
+    confirmed one by one; a checkout of one's own (`local_path`) is outside the workspace, never touched; a
+    workspace that is a link (B14) is emptied, the link kept; each folder is renamed aside (instant, so a run can
+    start at once), then deleted: a locked file (Windows) leaves it whole and reported, never half deleted.
+  - Deleting a step's install makes its dependents stale: the graph of S2 shows it, a run rebuilds them.
 
 ### B8. Suggested, not silent
 
@@ -422,6 +434,20 @@ ref = "feature/lie-update"  # another ref than the project script's
 
 This is the development mode: edit a library in its own folder, build its consumer against it, without touching the
 project script or the generated workflow.
+
+**Amendment (2026-12-04, the user, S1f): `reset` instead of `clean`, and depth as a choice.** `clean` downloaded
+again (wipe and clone): the tpbl preview's six checkouts took 41 s cleaned against 5 s updated, eigen3 alone 103 MB
+(a plain `git clone` is as slow: the network, not our code). What one wants is "as a fresh clone", not "downloaded
+again":
+
+- Mode and extra **`reset`** (replaces `clean`): fetch the ref only when it is not there, `git checkout --force`,
+  `git reset --hard`, `git clean -xdff`: the files of a fresh clone, in seconds. Destructive, confirmed. A folder that
+  is not a git repository of the recipe's URL is cloned anew (complete or absent).
+- Extra **`delete`**: the step's folder removed (B7, from its claims); the next run clones. The slow path, when it is
+  really wanted.
+- **Depth**: a pinned tag takes `depth=1` in the recipe (eigen3: a few MB instead of 103); the developer's
+  `[repos.<id>] depth` (`0`: the full history) and the UI's choice are over it. Moving a shallow checkout to a branch
+  fetches at that depth; when `update` cannot, `reset`.
 
 ### B13. A structured project API
 
@@ -531,6 +557,15 @@ workflow generation) and was removed in 0.1.2.
   - The user's questions: an environment variable read by both csCMake and csorchestrator; several workspaces per
     project (e.g. one per set of variants). The `env` layout was rejected above (hand configures, VS Code): to weigh
     again in this discussion, not reversed here.
+- **Sources under `src/` (user, 2026-12-04; first item of S2)**: the checkouts in `<workspace>/src/<name>`, not
+  beside `build/`, `install/`, `libs/`. csorchestrator needs nothing (a checkout's folder is the recipe's); csCMake
+  does: the inner repositories and the forks use the `sibling` layout (the workspace is `${sourceParentDir}`), which
+  in `src/<name>` takes `src/` as the workspace (csCMake looked for in `src/csCMake`, builds in `src/build`). The
+  build, install and deploy folders are named by `${sourceDirName}` and need nothing. To do, in the release chain:
+  csCMake, a generated `src` layout (the workspace is `${sourceParentDir}/..`), released; each inner repository a
+  commit on `main` (the include of its `csCMakeProjectSetup.json`, one line); each fork a commit on its upstream tag
+  and a new `-cs.N` tag (the user's call); the projects then check out into `src/`. Until then the tpbl preview checks
+  out into `src/` (no build yet); if the layout waits, S2's checkouts go back beside `build/`.
 - **Until then** (decided 2026-11-23): each recipe writes `_csw` itself; the workspace is always a real folder in the
   project. With the links of this proposal, the template's `.gitignore` must say `/_csw` (`_csw/` does not match a
   link: git sees it as a file).
@@ -741,7 +776,7 @@ remotes; three tiny csCMake projects (`smokeA` ← `smokeB` ← `smokeApp`); a s
 | R0′ | On the current code | **Done 2026-12-02**: a CHANGELOG; csorchestrator **v0.1.4**, the release archives without duplicates (each path once, symlinks kept; ~60% smaller), every project's `main` on it; the reference recipes on `next`. Dropped: the checkout quick fix (to S1, B12 amendment), the output snapshots (features, not outputs). The §7 tracker fix rides with the next release train (`TODO-org.md`) | — | — | done |
 | S0 | Skeleton | **Done 2026-12-03** (S0a-S0f, below): `next` branch, reference folder; domain (Step with actions, extras, effects; Plan, Profile, Event, Diagnostic, Result); executor thread-safe and cancellable (process groups); event bus, console sink, run record; guards and bug reports (B19); minimal profiles (`all`, one local); the view-model | fake steps: `Sleep`, `Shell`, `Fail`, `Raise`, `LongOutput`, one with an extra | thin shells: step tree, log pane, run / stop, extras as buttons | done |
 | S1 | Git | checkout with the B12 policies (`ls-remote`, parallel, plain git), extras `status` / `sync` / `reset`; `cs-workspace.local.toml` (`path`, `ref`); GitHub: the checkout step | bare repositories, a dirty one, one on a feature branch | repository state per step, `reset` confirmation | 1–2 weeks |
-| S2 | CMake, csCMake | the CMake step with actions per configuration (configure, build, test, install, fresh, clean); csCMake workspace folders (B14); the graph, topological order, `describe --graph` | `smokeA` ← `smokeB` ← `smokeApp` | per-configuration buttons, profile `build-all-debug` | 2–3 weeks |
+| S2 | CMake, csCMake | first the sources under `src/` (B14: csCMake's `src` layout, the inner repositories and forks moved to it); the CMake step with actions per configuration (configure, build, test, install, fresh, clean); csCMake workspace folders (B14); the graph, topological order, `describe --graph` | `smokeA` ← `smokeB` ← `smokeApp` | per-configuration buttons, profile `build-all-debug` | 2–3 weeks |
 | S3 | Releases, local and GitHub | archives, manifest v2 (dependencies, test dependencies, provenance), sha256; ReleaseStore `LocalFolder` and `GitHubReleases`; the provider download from either; **local releases** (B20) | smoke provider releases locally → smoke consumer downloads it | store shown per provider, local-store warning | 2–3 weeks |
 | S4 | Configure | `plan.json` as a cache, runnable-here per variant and step, `describe` / `generate` offline; the v1 manifest reader | a variant not runnable here | not-runnable steps greyed with the reason | 1–2 weeks |
 | S5 | System | effects and policy, the pre-flight; system requirements in manifest v2 (packages, scripts with check and verify); `doctor`; the toolbox ported from 0.1.x (B16) | an apt / brew requirement, a script requirement | pre-flight dialog | 2 weeks |
@@ -779,15 +814,40 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
     the scope; claims and reuse per action (Ninja configures per configuration, Multi-Config once; build / test /
     install always per configuration).
 
+### S1, as built (2026-12-04)
+
+`next`, commits S1a-S1f; the GUI and TUI tests mandatory (Linux CI installs Qt's libraries, template v1.5.0).
+
+- Foundation: plain `git` through `foundation.process` (`ls-remote`, fetch, checkout, status; URLs normalised, SSH /
+  HTTPS / `file://` of Windows paths; an HTTPS token as a header from the environment, never in the URL or on disk).
+- Backends are csorchestrator's, `local` and `github` (the command picks one); a project's own step kinds come as
+  `Recipe.extensions` (handlers per backend). **Backends stay closed** (user, 2026-12-04): no plugin backends until
+  the step kinds are stable, S8 with GitLab / Jenkins; extensions can already come from any package.
+- `Checkout`: modes `update` (default; fails on dirty, other branch, local commits, no fast-forward), `keep` (as it
+  is, no network, a warning), `clean` (wipe and clone, confirmed); clones complete or absent; `depth`, `secret`;
+  extras `status`, `diff`, `clean`. GitHub: an `actions/checkout@v6` fragment, a snapshot test; the output command
+  waits for S7 (user).
+- The developer's choices replace step fields before the plan: run-wide `--mode`, then per checkout (by step id) a
+  profile's `repos` modes, `[repos.<id>]` of `cs-workspace.local.toml` (`mode`, `ref`, `path`: one's own checkout,
+  `keep`, never cloned or cleaned), the UI's session choices. `csorchestrator status`.
+- Concurrent kinds (`Step.concurrent`): consecutive ones without `needs` between them run in a pool of 6.
+- **Groups** (user, 2026-12-04): `Step.group` is a view and a selection, not an order (phases stay dropped):
+  consecutive steps of one group, more than one, under the group in the tree; Retry and shared extras on the group;
+  a profile selects `{ group = ... }`.
+- `samples/tpbl_preview/`: six third_party_base_libs checkouts, to try the slices on real repositories; it goes at S7.
+- **S1f** (user, 2026-12-04, B12 and B7 amendments): checkout `reset` instead of `clean` (no new download), `delete`
+  of a step's own folders from its claims, `clean` by area of the workspace (`src`, `all`; `build`, `install`,
+  `libs`, `deploy` come with their steps in S2 / S3), a dry run first; `depth` a developer choice, `depth=1` on the
+  tpbl preview's tags; a checkout's preview (each value with the recipe's when a choice changed it, the state on
+  disk, what the next run does; no network), in the details and `describe`. No run-wide mode in the shells (user): the bar holds the run's controls, a step kind's options
+  are in the details of the selection; `--mode` stays on the CLI.
+- Open: session choices saved as a profile (decision 7 of the S1 handoff), after S1f; the template's mypy exclude
+  misses a nested `_csw` (`(^|/)_csw/`).
+
 ### Before the 1.0 release
 
-- **Tests out of pre-commit** (user, 2026-12-03): pre-commit checks and formats; the tests are a separate step, run by
-  hand (`pytest`) and by CI, as `ctest` is apart from the C++ checks. Today csorchestrator's own hook
-  `generate-vscode-launch` (project part of `.pre-commit-config.yaml`; the template ships no test in pre-commit, no
-  other repository has it) runs `pytest --collect-only` to write `.vscode/launch.json`: every test module is imported
-  at each commit, and a test that cannot import fails the commit (seen in S0f: Qt without `libEGL` on the Linux
-  runners). Move the generator out of pre-commit (a command run by hand or by `setup.sh`), or drop it for VS Code's
-  own test discovery.
+- **Tests out of pre-commit**: done (2026-12-04, `ad4737a`): the VS Code launch generator is dropped (VS Code finds
+  the tests itself); pre-commit checks and formats, the tests are their own step.
 
 ### Checks per slice
 
