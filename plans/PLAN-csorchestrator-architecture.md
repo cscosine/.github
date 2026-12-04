@@ -871,7 +871,7 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
   Undo here and Recipe values for the selection and for every checkout.
   As built: the problems come from `presentation.problems` (plan, next run, run, on disk); the second clean
   question offers Details and Open folder, not the `diff` extra (a modal dialog hides the log).
-- **S1i, choices belong to a profile** (user, 2026-12-04; next, not started): leaving a profile (another one picked, the window
+- **S1i, choices belong to a profile** (user, 2026-12-04; done): leaving a profile (another one picked, the window
   closed) with choices not saved asks: Save (overwrite; one's own profiles only), Save as… (a new name), Discard
   (back to the profile as saved), Cancel. A Profile menu beside the picker: Save, Save as…, Duplicate…, Rename…,
   Delete (confirmed; own profiles only; a recipe's profile can be duplicated). A saved profile stands alone: no
@@ -882,6 +882,8 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
   when left, not only on Enter; a value typed and not applied is marked so, and Run with one asks first. Each run
   records the checkout values it used (ref, mode, depth, folder, and where each comes from) in its `record.json`,
   shown for a past run: what a run actually used is read, not guessed.
+  As built: the Profile menu also has Discard choices; Run with a typed value does not ask, because leaving the field
+  to click Run applies it.
 - Then S1 is closed: this section updated, the handoff note deleted.
 - Open: the template's mypy exclude
   misses a nested `_csw` (`(^|/)_csw/`).
