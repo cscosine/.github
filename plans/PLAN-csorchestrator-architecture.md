@@ -849,7 +849,35 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
   tpbl preview's tags; a checkout's preview (each value with the recipe's when a choice changed it, the state on
   disk, what the next run does; no network), in the details and `describe`. No run-wide mode in the shells (user): the bar holds the run's controls, a step kind's options
   are in the details of the selection; `--mode` stays on the CLI.
-- Open: session choices saved as a profile (decision 7 of the S1 handoff), after S1f; the template's mypy exclude
+- **S1g** (user, 2026-12-04: every option in the UIs, none only in a file): depth, ref and one's own path in the
+  details beside the mode (depth also for a group); a profile holds every `[repos]` choice; Save… and a question on
+  close save the session as a new profile, appended to `cs-workspace.local.toml` (`engine.save_profile`: any
+  profile, read back before writing).
+- **S1h, the UI says what it does and what is wrong** (user, 2026-12-04; the last step of S1, before S2 adds the
+  builds' details and problems to the same frame):
+  1. Origins: each checkout value says where it comes from (recipe, profile, the developer's file, chosen here);
+     a changed value highlighted in the details, a marker on its step in the tree, a count on the group.
+  2. The details as sections of fields (step, plan, checkout, on disk, next run, last runs, writes), not plain
+     text: the view-model gives sections and fields with a tone, each shell draws them (a form in the GUI, Rich
+     tables in the TUI).
+  3. A problems panel: every error, warning and notice (the plan; before the run, what the preview predicts, e.g.
+     `update` failing on a modified checkout; the run; changes on disk), grouped by group and step, a level filter,
+     counts in the status bar; selecting one selects its step.
+  4. The checkouts read again when the window gets the focus, and what changed since the last run.
+  5. Clean with local work: after the usual confirmation, a second and louder question for the checkouts kept, one
+     checkbox each (unchecked; "Keep them" the default), counts per checkout (modified, untracked, commits not
+     pushed), the lists in a details window (scrolling, capped, open the folder, the `diff` extra), never inline.
+  Also (user): the mode and depth boxes say what their default gives and from where, and offer the recipe's value;
+  Undo here and Recipe values for the selection and for every checkout.
+- **S1i, choices belong to a profile** (user, 2026-12-04): leaving a profile (another one picked, the window
+  closed) with choices not saved asks: Save (overwrite; one's own profiles only), Save as… (a new name), Discard
+  (back to the profile as saved), Cancel. A Profile menu beside the picker: Save, Save as…, Duplicate…, Rename…,
+  Delete (confirmed; own profiles only; a recipe's profile can be duplicated). A saved profile stands alone: no
+  description or comment naming the profile it came from. Overwrite, rename and delete edit the developer's file
+  by its tables (`[profiles.<name>]`, `[profiles.<name>.…]`, the comment above), the rest kept as it is, read back
+  before writing; a profile written another way is refused ("edit it in the file"). No new dependency.
+- Then S1 is closed: this section updated, the handoff note deleted.
+- Open: the template's mypy exclude
   misses a nested `_csw` (`(^|/)_csw/`).
 
 ### Before the 1.0 release
