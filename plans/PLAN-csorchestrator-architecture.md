@@ -878,6 +878,10 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
   description or comment naming the profile it came from. Overwrite, rename and delete edit the developer's file
   by its tables (`[profiles.<name>]`, `[profiles.<name>.…]`, the comment above), the rest kept as it is, read back
   before writing; a profile written another way is refused ("edit it in the file"). No new dependency.
+  Also (user, 2026-12-04, from a test of S1h where a typed ref was never applied): the ref and path fields apply
+  when left, not only on Enter; a value typed and not applied is marked so, and Run with one asks first. Each run
+  records the checkout values it used (ref, mode, depth, folder, and where each comes from) in its `record.json`,
+  shown for a past run: what a run actually used is read, not guessed.
 - Then S1 is closed: this section updated, the handoff note deleted.
 - Open: the template's mypy exclude
   misses a nested `_csw` (`(^|/)_csw/`).
