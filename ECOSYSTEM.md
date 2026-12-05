@@ -105,7 +105,7 @@ than 8 days (the slot did not fire last week).
 | Sun 20:00 | [cs-pre-commit-hooks](https://github.com/cscosine/cs-pre-commit-hooks) | ci | 1 m – 11 m | ✅ [30 Nov 02:00](https://github.com/cscosine/cs-pre-commit-hooks/actions/runs/46332232340) |
 | Sun 20:00 | [cs-project-template](https://github.com/cscosine/cs-project-template) | ci | 1 m – 6 m | ✅ [30 Nov 02:11](https://github.com/cscosine/cs-project-template/actions/runs/46333377111) |
 | Sun 20:15 | [csCMake](https://github.com/cscosine/csCMake) | ci | 9 m – 11 m | ✅ [30 Nov 02:20](https://github.com/cscosine/csCMake/actions/runs/46334260926) |
-| Sun 20:15 | [csorchestrator](https://github.com/cscosine/csorchestrator) | ci | 2 m – 9 m | ✅ [30 Nov 02:17](https://github.com/cscosine/csorchestrator/actions/runs/46334037557) |
+| Sun 20:15 | [csorchestrator](https://github.com/cscosine/csorchestrator) | ci | 2 m – 8 m | ✅ [30 Nov 02:17](https://github.com/cscosine/csorchestrator/actions/runs/46334037557) |
 | Sun 20:15 | [csWiki](https://github.com/cscosine/csWiki) | ci | 2 m – 45 m | ✅ [30 Nov 02:23](https://github.com/cscosine/csWiki/actions/runs/46334637944) |
 | Sun 20:50 | [csqt6](https://github.com/cscosine/csqt6) | csqt6 | 3 h 16 m – 3 h 56 m | ✅ [30 Nov 02:38](https://github.com/cscosine/csqt6/actions/runs/46336061460) |
 | Mon 01:15 | [third_party_base_libs](https://github.com/cscosine/third_party_base_libs) | third_party_base_libs | 21 m – 56 m | ⚪ [30 Nov 09:23](https://github.com/cscosine/third_party_base_libs/actions/runs/46381220456) |
@@ -114,7 +114,7 @@ than 8 days (the slot did not fire last week).
 | Mon 05:10 | [csoptimization](https://github.com/cscosine/csoptimization) | csoptimization | 8 m – 32 m | ⚪ [30 Nov 16:16](https://github.com/cscosine/csoptimization/actions/runs/46448440863) |
 | Mon 05:40 | [csImgTracker](https://github.com/cscosine/csImgTracker) | csImgTracker | 4 m – 23 m | ❌ [30 Nov 17:06](https://github.com/cscosine/csImgTracker/actions/runs/46458014242) |
 | Mon 06:10 | [csSkiTracker](https://github.com/cscosine/csSkiTracker) | csSkiTracker | 6 m – 28 m | ✅ [01 Dec 14:26](https://github.com/cscosine/csSkiTracker/actions/runs/46466361575) |
-| Daily 07:00 | [.github](https://github.com/cscosine/.github) | ecosystem | 3 m – 6 m | ⏳ [04 Dec 07:34](https://github.com/cscosine/.github/actions/runs/47282432600) |
+| Daily 07:00 | [.github](https://github.com/cscosine/.github) | ecosystem | 3 m – 6 m | ⏳ [05 Dec 15:53](https://github.com/cscosine/.github/actions/runs/47533075087) |
 
 ## Versions (outer projects)
 
