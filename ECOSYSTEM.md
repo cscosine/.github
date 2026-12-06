@@ -77,7 +77,7 @@ started (Europe/Rome; 🕰️ older than 8 days).
 | [csImgTracker](https://github.com/cscosine/csImgTracker) | ✅ [checks](https://github.com/cscosine/csImgTracker/actions/runs/46834963870) 02 Dec 08:43<br>✅ [csImgTracker](https://github.com/cscosine/csImgTracker/actions/runs/46834964341) 02 Dec 08:43 | `v0.2.6` ✅ [csImgTracker](https://github.com/cscosine/csImgTracker/actions/runs/46800644829) 02 Dec 04:10 | – |
 | [csLie](https://github.com/cscosine/csLie) | ✅ [checks](https://github.com/cscosine/csLie/actions/runs/46684180218) 01 Dec 16:51 | – | – |
 | [csNelson](https://github.com/cscosine/csNelson) | ✅ [checks](https://github.com/cscosine/csNelson/actions/runs/46644166720) 01 Dec 13:14 | – | – |
-| [csopencvcpu](https://github.com/cscosine/csopencvcpu) | ✅ [checks](https://github.com/cscosine/csopencvcpu/actions/runs/46708964336) 01 Dec 18:56<br>✅ [csopencvcpu](https://github.com/cscosine/csopencvcpu/actions/runs/46023493312) 27 Nov 16:16 | `v5.1.0-cpu.6` ✅ [csopencvcpu](https://github.com/cscosine/csopencvcpu/actions/runs/46709061144) 01 Dec 21:23 | – |
+| [csopencvcpu](https://github.com/cscosine/csopencvcpu) | ✅ [checks](https://github.com/cscosine/csopencvcpu/actions/runs/46708964336) 01 Dec 18:56<br>✅ [csopencvcpu](https://github.com/cscosine/csopencvcpu/actions/runs/46023493312) 27 Nov 16:16 🕰️ | `v5.1.0-cpu.6` ✅ [csopencvcpu](https://github.com/cscosine/csopencvcpu/actions/runs/46709061144) 01 Dec 21:23 | – |
 | [csopencvcuda](https://github.com/cscosine/csopencvcuda) | ✅ [checks](https://github.com/cscosine/csopencvcuda/actions/runs/46774196718) 02 Dec 00:54<br>✅ [csopencvcuda](https://github.com/cscosine/csopencvcuda/actions/runs/46312114063) 29 Nov 22:25 | `v5.1.0-cuda.3` ✅ [csopencvcuda](https://github.com/cscosine/csopencvcuda/actions/runs/46774261980) 02 Dec 00:55 | – |
 | [csoptimization](https://github.com/cscosine/csoptimization) | ✅ [checks](https://github.com/cscosine/csoptimization/actions/runs/46760572823) 01 Dec 23:31<br>✅ [csoptimization](https://github.com/cscosine/csoptimization/actions/runs/46796201221) 02 Dec 03:35 | `v0.2.1` ✅ [csoptimization](https://github.com/cscosine/csoptimization/actions/runs/46796252510) 02 Dec 03:35 | – |
 | [csorchestrator](https://github.com/cscosine/csorchestrator) | ✅ [checks](https://github.com/cscosine/csorchestrator/actions/runs/46887821242) 02 Dec 14:05<br>✅ [ci](https://github.com/cscosine/csorchestrator/actions/runs/46887821081) 02 Dec 14:23 | – | – |
@@ -114,7 +114,7 @@ than 8 days (the slot did not fire last week).
 | Mon 05:10 | [csoptimization](https://github.com/cscosine/csoptimization) | csoptimization | 8 m – 32 m | ⚪ [30 Nov 16:16](https://github.com/cscosine/csoptimization/actions/runs/46448440863) |
 | Mon 05:40 | [csImgTracker](https://github.com/cscosine/csImgTracker) | csImgTracker | 4 m – 23 m | ❌ [30 Nov 17:06](https://github.com/cscosine/csImgTracker/actions/runs/46458014242) |
 | Mon 06:10 | [csSkiTracker](https://github.com/cscosine/csSkiTracker) | csSkiTracker | 6 m – 28 m | ✅ [01 Dec 14:26](https://github.com/cscosine/csSkiTracker/actions/runs/46466361575) |
-| Daily 07:00 | [.github](https://github.com/cscosine/.github) | ecosystem | 3 m – 6 m | ⏳ [05 Dec 15:53](https://github.com/cscosine/.github/actions/runs/47533075087) |
+| Daily 07:00 | [.github](https://github.com/cscosine/.github) | ecosystem | 3 m – 6 m | ⏳ [06 Dec 15:53](https://github.com/cscosine/.github/actions/runs/47663511711) |
 
 ## Versions (outer projects)
 
