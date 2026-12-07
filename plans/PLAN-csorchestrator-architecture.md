@@ -566,6 +566,11 @@ workflow generation) and was removed in 0.1.2.
   commit on `main` (the include of its `csCMakeProjectSetup.json`, one line); each fork a commit on its upstream tag
   and a new `-cs.N` tag (the user's call); the projects then check out into `src/`. Until then the tpbl preview checks
   out into `src/` (no build yet); if the layout waits, S2's checkouts go back beside `build/`.
+  As built (2026-12-07): csCMake's layouts `src` / `src-short` on `feature/src-layout` (1.4.0: the workspace
+  `${sourceParentDir}/..`, csCMake in `<workspace>/csCMake`). The inner repositories switch with their outer
+  project's move to 1.0, not on `main` before (their 0.1.x builds check them out in `_csw/<name>`, where `src`
+  finds no csCMake). Later (user): `src` the default layout and `sibling` removed, once every project is on 1.0
+  (csCMake `TODO.md`, a major version).
 - **Opening a project or a workspace in the UIs (user, 2026-12-04; with S2's workspace work)**: as CMake opens a
   source folder or a build folder already configured. `csorchestrator tui` / `gui` without a recipe start on a
   screen to pick a project script (the default workspace proposed, or a folder of one's own) or an existing
@@ -887,34 +892,33 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
 - Agreed for S2: the `src` layout of csCMake first (B14); the workspace and a start screen (recent workspaces);
   composing a selection of steps in the UIs, saved with the profile; the shells' deletes off the UI thread when the
   build areas come (`build`, `install`).
-- **Open after S1, fixed in the next iteration** (user, 2026-12-04):
-  - **Gap, Recipe values**: it sets the recipe's ref, depth, mode and folder as choices over everything, so a saved
-    profile holds them and the step shows as changed. Expected: back to the defaults, the step not edited: its
-    choices taken out of the session and of the profile being edited, so the profile no longer names it. Decide
-    there whether the developer's file (`[repos.<id>]`) still applies under it, and whether "the recipe's values
-    over everything" is still wanted as a separate action.
-  - **Model, control, view**: the view-model holds the state and the commands, `presentation` the words and
-    marks; both shells only draw. Still in the shells, and in both of them:
-    - the choices form: which editors a selection gets (one's own folder only for one step id), whether a typed value
-      is pending, whether leaving a field applies it (compared with `chosen_ref` / `chosen_path`);
-    - the selection and Follow (`selected`, `_follow`): view state that belongs to the view-model;
-    - sentences (Retry's tooltip, the fields' placeholders, `switching to profile X`, `the N selected checkouts`),
-      which already differ between the shells.
-    The fix: a choices form computed by the view-model (each editor: its choice, options, current value,
-    placeholder, enabled, pending) and one command applying a typed value; the selection and Follow in the
-    view-model; every word in `presentation`; a test that the shells hold no sentence of their own.
-  - **To verify, submodules** (user, 2026-12-04): the checkout step clones without submodules. The nanobind fork
-    (`cscosine/nanobind`, `v3.1.0-cs.1`, third_party_base_libs) works around it: commit `86c5ce8` vendors
-    `ext/robin_map` (Tessil/robin-map at the pinned `4ec1bf19`) as plain files and drops `.gitmodules`, so each
-    upstream sync must copy the newly pinned files by hand. csqt6 has its own way: `qt5` at depth 1, then Qt's
-    `init-repository` script fetches the modules it needs. No other fork has submodules (tomlplusplus removed its
-    own upstream; opencv keeps its third parties in the tree). To check: a checkout option `submodules`
-    (`none` default / `all` / a list of paths), plain git (`submodule update --init --depth 1 [paths]`, the step's
-    depth and secret applied, recorded in the run record), in the modes (`update`, `reset`: submodules moved to
-    the pinned commits; `keep`: untouched; dirty submodules count as local work), and on GitHub
-    `actions/checkout`'s `submodules:`. If it holds, the nanobind fork goes back to upstream's submodule (one
-    commit less to carry, `-cs.2`, the user's call); csqt6 stays on `init-repository` (Qt's own selection of
-    modules), to be weighed at S7.
+- **Open after S1, fixed in the next iteration** (user, 2026-12-04; F1, F2 and V1 done 2026-12-07):
+  - **F1, model, control, view** (done 2026-12-07, csorchestrator `6c9f8e3`..`2e480d4`): the view-model holds the
+    state and the commands, `presentation` every word and mark, the shells only draw. F1a: the choices form
+    (`choices_form`: editors, place, values, pending; `pick_choice`, `type_choice`). F1b: the selection and Follow
+    (`select`, `set_follow`; a run follows again). F1c: every word in `presentation`, the profile actions a
+    `ProfileAction`, the resets a `Reset` (`reset_choices`); `tests/application/test_shells_draw_only.py` fails on a
+    sentence in `gui/` or `tui/`. F1d: the TUI's choices on the rows of their values, as the GUI's; the options no
+    longer repeat the row's name. Left in the shells as forwarding: which call a Clean or Profile menu entry makes.
+  - **F2, Defaults** (done 2026-12-07, `21b012b`; user): Recipe values is gone (a saved profile pinned copies of the
+    recipe's values). Defaults takes the selected checkouts' choices made here back and takes them out of the
+    profile being edited (saved with it): the recipe, then `[repos.<id>]`, which still applies. Undo here puts
+    them back in the profile. The folder row's "workspace folder" chooses the workspace's folder over one's own
+    checkout of `[repos.<id>]`: the session's only, because `[repos]` is over every profile (not unsaved; kept
+    across a Save). The mode and depth pickers keep the recipe's value, field by field.
+  - **V1, submodules** (user, 2026-12-04; done 2026-12-07, csorchestrator `1db2433` V1a, `e172a85` V1b): the
+    checkout step cloned without submodules; the nanobind fork (`cscosine/nanobind`, `v3.1.0-cs.1`,
+    third_party_base_libs) works around it with commit `86c5ce8`, `ext/robin_map` vendored as plain files and
+    `.gitmodules` dropped, so each upstream sync copies the newly pinned files by hand. Now `Checkout.submodules`:
+    `Submodules.NONE` (default), `Submodules.ALL` or paths, each recursive, at the pinned commits and the checkout's
+    depth, the secret applied. Locally: a clone brings them before it is put in place; `update` moves them to the
+    new pins; `reset` also drops their local work; `keep` leaves them; a dirty submodule is local work. On GitHub:
+    all by `actions/checkout`'s `submodules: recursive`; paths by a plain `git submodule update` step after it
+    (the action takes no paths), the secret as an extra header for that command; a private submodule there is
+    verified with S7's first real workflow. In `describe`, the details, the claims and the run record. Checked by
+    hand on the fork's upstream tag `v3.1.0` (robin_map at `4ec1bf19`, depth 1). Next for the fork (user's call,
+    suggested with third_party_base_libs' move to 1.0, S7): `86c5ce8` dropped, `v3.1.0-cs.2`, `submodules=` in the
+    recipe. csqt6 stays on `init-repository` (Qt's own selection of modules), to be weighed at S7.
 - Open: the template's mypy exclude
   misses a nested `_csw` (`(^|/)_csw/`).
 
