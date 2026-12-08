@@ -37,7 +37,7 @@ Linux, Windows and macOS.
 
 <!-- ecosystem:start -->
 
-**Status** (updated nightly): 37 item(s) need attention · every repository, versions, dependencies, forks, template: [ECOSYSTEM.md](https://github.com/cscosine/.github/blob/main/ECOSYSTEM.md)
+**Status** (updated nightly): 36 item(s) need attention · every repository, versions, dependencies, forks, template: [ECOSYSTEM.md](https://github.com/cscosine/.github/blob/main/ECOSYSTEM.md)
 
 | Project | What it is | Release | Candidate | Last build |
 |---|---|---|---|---|
@@ -49,7 +49,7 @@ Linux, Windows and macOS.
 | **Foundations** | | | | |
 | [third_party_base_libs](https://github.com/cscosine/third_party_base_libs) | Eigen, fmt, cpptrace, libassert, magic_enum, Catch2, ... built for every platform | [v0.1.3](https://github.com/cscosine/third_party_base_libs/releases/tag/v0.1.3) | – | [✅ main](https://github.com/cscosine/third_party_base_libs/actions/runs/47778183449) |
 | [csqt6](https://github.com/cscosine/csqt6) | Qt 6 (LGPL modules) built for every platform | [v6.12.0](https://github.com/cscosine/csqt6/releases/tag/v6.12.0) | – | [✅ main](https://github.com/cscosine/csqt6/actions/runs/47729351496) |
-| [csopencvcpu](https://github.com/cscosine/csopencvcpu) | OpenCV 5 (CPU) built for every platform | [v5.1.0-cpu.6](https://github.com/cscosine/csopencvcpu/releases/tag/v5.1.0-cpu.6) | – | [❌ main](https://github.com/cscosine/csopencvcpu/actions/runs/47790396909) |
+| [csopencvcpu](https://github.com/cscosine/csopencvcpu) | OpenCV 5 (CPU) built for every platform | [v5.1.0-cpu.6](https://github.com/cscosine/csopencvcpu/releases/tag/v5.1.0-cpu.6) | – | [✅ main](https://github.com/cscosine/csopencvcpu/actions/runs/47790396909) |
 | [csfoundation](https://github.com/cscosine/csfoundation) | The base C++ libraries: core, Lie groups, cameras, OpenGL visualisation | [v0.4.0](https://github.com/cscosine/csfoundation/releases/tag/v0.4.0) | – | [❌ main](https://github.com/cscosine/csfoundation/actions/runs/47838220792) |
 | [csoptimization](https://github.com/cscosine/csoptimization) | Non-linear optimisation libraries | [v0.2.1](https://github.com/cscosine/csoptimization/releases/tag/v0.2.1) | – | [❌ main](https://github.com/cscosine/csoptimization/actions/runs/47850197035) |
 | **Applications** | | | | |
