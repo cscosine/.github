@@ -922,6 +922,78 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
 - Open: the template's mypy exclude
   misses a nested `_csw` (`(^|/)_csw/`).
 
+### S2, as built (in progress)
+
+- **S2a, the `src` layout** (2026-12-07, csCMake `feature/src-layout` at `5d89bf3`, CI green): layouts `src` /
+  `src-short` (B14, "As built"), csCMake 1.4.0. Not merged or released yet (the user's call: `main`, then
+  `v1.4.0-rc1`).
+- **S2b, the graph** (2026-12-07, csorchestrator `fcacb37`, CI green): `needs` may name any step of the recipe;
+  `make_plan` orders the steps so each runs after the steps it needs, keeping the recipe's order wherever the needs
+  allow (a recipe already in order runs as before); a cycle is an error before the run, naming its steps
+  (`plan.needs.cycle`). Runs, `describe` and the UIs' tree follow that order. One layout
+  (`application.graph.layout`, `ViewState.graph`) drawn everywhere: `describe --graph` prints its layers,
+  `--graph mermaid` a Mermaid diagram (with `-p`, what the profile runs); the GUI's Graph tab a box per step coloured
+  by status and an arrow per need; the TUI the layers instead of the tree (`v`). A click on a step selects it.
+- **S2c, the CMake step: the design** (agreed with the user, 2026-12-09):
+  - csCMake's facts (`feature/src-layout`): a variant is one csv1 id (`presets/csv1/variants.json`: host, OS
+    version, architecture, compiler, generator, single or multi-config, its configurations); presets per
+    configuration `<v>-<config>` (configure; Multi-Config one `<v>` for all), `build-`, `install-`, `test-<v>-<config>`;
+    folders `build/<v>/<project>/<config>` (Ninja) or `build/<v>/<project>` (Multi-Config, shared), and
+    `install/<v>/<project>`, `deploy/<v>/<project>` shared by every configuration. **Correction to B7**: there is
+    no `install/<config>`; an install is deleted per variant only.
+  - **The configuration is an axis of the actions, not of the scope**: one `CMakeBuild` step per project and
+    variant (the shared folders would make steps per configuration conflict, Multi-Config configures once).
+    `Variant` gets typed parts (enums, spelled as csCMake: host, OS version, architecture, compiler, generator,
+    multi-config from the generator; its name the csv1 id), filtered by name or by `compilers`; `Configuration` an open set (a name); `Step.configurations()`
+    (none by default); `Selection.configurations` a filter (a step without configurations ignores it, a
+    configuration no selected step has is an error); the plan entry holds the chosen configurations, the handler
+    reads them in its context.
+  - The step: generic CMake with presets in the domain (`CMakeBuild`: its checkout by step id, the variant, the
+    configurations, the presets per configuration, the folders); csCMake's naming in `toolbox.cscmake`
+    (`cscmake.build(id, source, cscmake, variant, configurations, needs)`, the seed of S6's `CsCMakeBuilder`).
+    Its source is the chosen checkout's folder (resolved with the developer's choices); the checkout and csCMake's
+    checkout are needs. Ids: checkouts keep their names, builds `build/<name>`.
+  - Actions: `run` (default: configure, build, install, test, for each configuration selected; always configures),
+    `configure`, `fresh` (`--fresh`), `build` (configures first only without a cache), `install`, `test` (never
+    builds first), `clean` (`--target clean`, the cache kept), `delete-build`, `delete-install`, `delete` (claims,
+    destructive, a dry run). Whatever their order in a selection, they run fresh / configure, clean, build,
+    install, test (csCMake's order).
+  - Claims: the build folder per configuration (Ninja) or one (Multi-Config), the install and deploy folders; the
+    content `cmake <source> <configure preset>` (the same build twice is done once). Multi-Config configures once
+    per run. The run record keeps the source, presets, configurations and folders.
+  - csCMake in `<workspace>/csCMake`: until 1.4.0 a `Checkout` of `feature/src-layout` there; a release download
+    with S3. `check()` (selected steps only): csCMake there, `cmake` found, the presets in the project
+    (`cmake --list-presets=all`), the variant this host's (until S4's runnable-here; several matching variants all
+    run unless a profile narrows them).
+  - **A built checkout is in `<workspace>/src/<name>`**: the `src` layout finds csCMake, the workspace, `libs/`,
+    `build/` and `install/` from the project's position (`${sourceParentDir}/..`, already in the include of its
+    `csCMakeProjectSetup.json`); a preset's environment cannot be overridden. A path of one's own on a built
+    checkout is an error before the run (hint: mode `keep` in the workspace's checkout); on a checkout not built it
+    stays. A link `src/<name>` -> one's own folder was tried and rejected: `cmake --build --preset` run from Python
+    sees the real folder (it worked only with `PWD` set; Windows junctions untested). The workspace link of B14
+    is not affected (everything moves together).
+  - **A build's source, two kinds** (user, 2026-12-09): a checkout (`FromCheckout("<id>")`, the `src` layout, in
+    `<workspace>/src/<name>`: the libraries, the forks) or the project itself (`THE_PROJECT`, the `standalone`
+    layout, the workspace `<project>/_csw`: the applications, csImgTracker and csSkiTracker; S6's `self_repo()`). A
+    project build with `--workspace` elsewhere is an error (hint: the `workspace` setting of B14, which makes `_csw`
+    a link: the project folder is not behind it, so csCMake finds everything). `check()` reads the include of the
+    project's `csCMakeProjectSetup.json`: the layout must match the source (`src` for a checkout, `standalone` for
+    the project), else an error naming both (e.g. a fork still on `sibling`). The project folder is never written
+    (B14): a project build writes only under `_csw`.
+  - GitHub: a workflow step per action and configuration, a snapshot test; the matrix job per variant with S7.
+  - Commits: S2c-1 the domain (typed `Variant`, `Configuration`, the configuration filter, plan entries); S2c-2
+    the step, its claims, the local handler, `toolbox.cscmake`; S2c-3 GitHub, `describe`, the run record, the source
+    from the chosen checkout.
+  - The tpbl preview builds once its forks have a `src` layout commit and a `-cs.N` tag (the user's call); the
+    smoke projects (S2d) check the builds end to end. The recipes list their variants by hand until S6's `Project`
+    holds the matrix.
+- **S2c-1** (2026-12-09, csorchestrator): configurations (`Step.configurations()`, `Selection.configurations`,
+  `ActionRun` in the plan, `context.configurations`), `Variant.platform` of enums (`domain.platform`), variant filters
+  by name and by compiler, the developer's file (`compilers`, `configurations`; its keys enums). General rule
+  (user): enums wherever a set is known, no string literal repeated.
+- Next: S2c-2 (the step, the two kinds of source), S2c-3, then S2d the smoke projects, S2e the UIs, S2f the
+  workspace link and the start screen.
+
 ### Before the 1.0 release
 
 - **Tests against a real repository** (user, 2026-12-04; with S7, when the workflows run on GitHub): the git tests
