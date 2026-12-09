@@ -1110,7 +1110,13 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
   refused while that script exists, taken over when it is gone); `engine.recent` (per user, the last 10, in
   `config_dir()`; `$CSORCHESTRATOR_CONFIG_DIR`, the tests' own); `domain.workspace.STATE_FOLDER`. Next S2f-2b: the
   start screens (GUI, TUI) and File ▸ Recent.
-- Next: S2f-2b, S2f-3, S2h, S2g.
+- **S2f-2b** (2026-12-09, csorchestrator `b5aad20`): `application.start.StartModel` (the recent projects and their
+  state, open a recent one / a script in an optional workspace / a workspace alone, forget; problems on the screen);
+  the GUI's start dialog and File ▸ Open… / Open recent (a new window replaces the old), the TUI's start app and
+  `ctrl+o` (`run_tui` loops); `RunViewModel.may_leave` (refused while running). The CLI starts the shells without a
+  session when no project is given. The CI of `9feb221`: the link passed on Windows (3.14: `os.path.isjunction`;
+  the 3.11 fallback runs on Ubuntu only) and macOS.
+- Next: S2f-3, S2h, S2g.
 
 ### Before the 1.0 release
 
