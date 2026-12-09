@@ -5,6 +5,8 @@ edit: change the repositories, or the script.
 
 ## Needs attention
 
+- [cs-project-template](https://github.com/cscosine/cs-project-template)
+  - `main` ci failure (https://github.com/cscosine/cs-project-template/actions/runs/48342318210)
 - [csBlockMatrix](https://github.com/cscosine/csBlockMatrix)
   - template v1.4.2, latest is v1.5.0 (`copier update`)
 - [csCamera](https://github.com/cscosine/csCamera)
@@ -71,17 +73,17 @@ started (Europe/Rome; 🕰️ older than 8 days).
 
 | Repository | `main` (each workflow) | Last tag build | `stable` |
 |---|---|---|---|
-| [cs-pre-commit-hooks](https://github.com/cscosine/cs-pre-commit-hooks) | ✅ [ci](https://github.com/cscosine/cs-pre-commit-hooks/actions/runs/47725122631) 07 Dec 01:51 | `v1.1.0` ✅ [release](https://github.com/cscosine/cs-pre-commit-hooks/actions/runs/46482239640) 30 Nov 19:15 | – |
-| [cs-project-template](https://github.com/cscosine/cs-project-template) | ✅ [ci](https://github.com/cscosine/cs-project-template/actions/runs/47726414804) 07 Dec 02:03 | `v1.5.0` ✅ [ci](https://github.com/cscosine/cs-project-template/actions/runs/47131277985) 03 Dec 15:50 | – |
-| [csBlockMatrix](https://github.com/cscosine/csBlockMatrix) | ✅ [checks](https://github.com/cscosine/csBlockMatrix/actions/runs/46644177672) 01 Dec 13:14 | – | – |
-| [csCamera](https://github.com/cscosine/csCamera) | ✅ [checks](https://github.com/cscosine/csCamera/actions/runs/46684195896) 01 Dec 16:51 | – | – |
-| [csCMake](https://github.com/cscosine/csCMake) | ✅ [checks](https://github.com/cscosine/csCMake/actions/runs/46683705468) 01 Dec 16:49<br>✅ [ci](https://github.com/cscosine/csCMake/actions/runs/47727455312) 07 Dec 02:12<br>✅ [docs](https://github.com/cscosine/csCMake/actions/runs/46683705495) 01 Dec 16:49<br>✅ [smoke](https://github.com/cscosine/csCMake/actions/runs/46601636230) 01 Dec 08:50 | `v1.3.0` ✅ [release](https://github.com/cscosine/csCMake/actions/runs/46683717098) 01 Dec 17:30 | ✅ [docs](https://github.com/cscosine/csCMake/actions/runs/46846962609) 02 Dec 10:02 |
-| [csCore](https://github.com/cscosine/csCore) | ✅ [checks](https://github.com/cscosine/csCore/actions/runs/46684161058) 01 Dec 16:51 | – | – |
+| [cs-pre-commit-hooks](https://github.com/cscosine/cs-pre-commit-hooks) | ✅ [ci](https://github.com/cscosine/cs-pre-commit-hooks/actions/runs/47725122631) 07 Dec 01:51 | `v1.1.0` ✅ [release](https://github.com/cscosine/cs-pre-commit-hooks/actions/runs/46482239640) 30 Nov 19:15 🕰️ | – |
+| [cs-project-template](https://github.com/cscosine/cs-project-template) | ❌ [ci](https://github.com/cscosine/cs-project-template/actions/runs/48342318210) 09 Dec 16:54 | `v1.5.0` ✅ [ci](https://github.com/cscosine/cs-project-template/actions/runs/47131277985) 03 Dec 15:50 | – |
+| [csBlockMatrix](https://github.com/cscosine/csBlockMatrix) | ✅ [checks](https://github.com/cscosine/csBlockMatrix/actions/runs/46644177672) 01 Dec 13:14 🕰️ | – | – |
+| [csCamera](https://github.com/cscosine/csCamera) | ✅ [checks](https://github.com/cscosine/csCamera/actions/runs/46684195896) 01 Dec 16:51 🕰️ | – | – |
+| [csCMake](https://github.com/cscosine/csCMake) | ✅ [checks](https://github.com/cscosine/csCMake/actions/runs/46683705468) 01 Dec 16:49 🕰️<br>✅ [ci](https://github.com/cscosine/csCMake/actions/runs/47727455312) 07 Dec 02:12<br>✅ [docs](https://github.com/cscosine/csCMake/actions/runs/46683705495) 01 Dec 16:49 🕰️<br>✅ [smoke](https://github.com/cscosine/csCMake/actions/runs/46601636230) 01 Dec 08:50 🕰️ | `v1.3.0` ✅ [release](https://github.com/cscosine/csCMake/actions/runs/46683717098) 01 Dec 17:30 🕰️ | ✅ [docs](https://github.com/cscosine/csCMake/actions/runs/46846962609) 02 Dec 10:02 |
+| [csCore](https://github.com/cscosine/csCore) | ✅ [checks](https://github.com/cscosine/csCore/actions/runs/46684161058) 01 Dec 16:51 🕰️ | – | – |
 | [csfoundation](https://github.com/cscosine/csfoundation) | ✅ [checks](https://github.com/cscosine/csfoundation/actions/runs/46782253764) 02 Dec 01:50<br>❌ [csfoundation](https://github.com/cscosine/csfoundation/actions/runs/47838220792) 07 Dec 15:07 | `v0.4.0` ✅ [csfoundation](https://github.com/cscosine/csfoundation/actions/runs/46791750534) 02 Dec 03:00 | – |
 | [csImgTracker](https://github.com/cscosine/csImgTracker) | ✅ [checks](https://github.com/cscosine/csImgTracker/actions/runs/46834963870) 02 Dec 08:43<br>❌ [csImgTracker](https://github.com/cscosine/csImgTracker/actions/runs/47863262670) 07 Dec 17:11 | `v0.2.6` ✅ [csImgTracker](https://github.com/cscosine/csImgTracker/actions/runs/46800644829) 02 Dec 04:10 | – |
-| [csLie](https://github.com/cscosine/csLie) | ✅ [checks](https://github.com/cscosine/csLie/actions/runs/46684180218) 01 Dec 16:51 | – | – |
-| [csNelson](https://github.com/cscosine/csNelson) | ✅ [checks](https://github.com/cscosine/csNelson/actions/runs/46644166720) 01 Dec 13:14 | – | – |
-| [csopencvcpu](https://github.com/cscosine/csopencvcpu) | ✅ [checks](https://github.com/cscosine/csopencvcpu/actions/runs/46708964336) 01 Dec 18:56<br>✅ [csopencvcpu](https://github.com/cscosine/csopencvcpu/actions/runs/47790396909) 08 Dec 08:49 | `v5.1.0-cpu.6` ✅ [csopencvcpu](https://github.com/cscosine/csopencvcpu/actions/runs/46709061144) 01 Dec 21:23 | – |
+| [csLie](https://github.com/cscosine/csLie) | ✅ [checks](https://github.com/cscosine/csLie/actions/runs/46684180218) 01 Dec 16:51 🕰️ | – | – |
+| [csNelson](https://github.com/cscosine/csNelson) | ✅ [checks](https://github.com/cscosine/csNelson/actions/runs/46644166720) 01 Dec 13:14 🕰️ | – | – |
+| [csopencvcpu](https://github.com/cscosine/csopencvcpu) | ✅ [checks](https://github.com/cscosine/csopencvcpu/actions/runs/46708964336) 01 Dec 18:56 🕰️<br>✅ [csopencvcpu](https://github.com/cscosine/csopencvcpu/actions/runs/47790396909) 08 Dec 08:49 | `v5.1.0-cpu.6` ✅ [csopencvcpu](https://github.com/cscosine/csopencvcpu/actions/runs/46709061144) 01 Dec 21:23 | – |
 | [csopencvcuda](https://github.com/cscosine/csopencvcuda) | ✅ [checks](https://github.com/cscosine/csopencvcuda/actions/runs/46774196718) 02 Dec 00:54<br>✅ [csopencvcuda](https://github.com/cscosine/csopencvcuda/actions/runs/47704004624) 06 Dec 22:27 | `v5.1.0-cuda.3` ✅ [csopencvcuda](https://github.com/cscosine/csopencvcuda/actions/runs/46774261980) 02 Dec 00:55 | – |
 | [csoptimization](https://github.com/cscosine/csoptimization) | ✅ [checks](https://github.com/cscosine/csoptimization/actions/runs/46760572823) 01 Dec 23:31<br>❌ [csoptimization](https://github.com/cscosine/csoptimization/actions/runs/47850197035) 07 Dec 16:07 | `v0.2.1` ✅ [csoptimization](https://github.com/cscosine/csoptimization/actions/runs/46796252510) 02 Dec 03:35 | – |
 | [csorchestrator](https://github.com/cscosine/csorchestrator) | ✅ [checks](https://github.com/cscosine/csorchestrator/actions/runs/46887821242) 02 Dec 14:05<br>✅ [ci](https://github.com/cscosine/csorchestrator/actions/runs/47727227780) 07 Dec 02:10 | – | – |
@@ -89,10 +91,10 @@ started (Europe/Rome; 🕰️ older than 8 days).
 | [csSkiTracker](https://github.com/cscosine/csSkiTracker) | ✅ [checks](https://github.com/cscosine/csSkiTracker/actions/runs/46834973200) 02 Dec 08:43<br>❌ [csSkiTracker](https://github.com/cscosine/csSkiTracker/actions/runs/47872121137) 07 Dec 17:54 | `v0.1.4` ✅ [csSkiTracker](https://github.com/cscosine/csSkiTracker/actions/runs/46802017737) 02 Dec 04:21 | – |
 | [csVisOpenGL](https://github.com/cscosine/csVisOpenGL) | ✅ [checks](https://github.com/cscosine/csVisOpenGL/actions/runs/46787606912) 02 Dec 02:29 | – | – |
 | [csWiki](https://github.com/cscosine/csWiki) | ✅ [checks](https://github.com/cscosine/csWiki/actions/runs/45019825120) 22 Nov 12:57 🕰️<br>✅ [ci](https://github.com/cscosine/csWiki/actions/runs/47727667631) 07 Dec 02:14<br>✅ [pages-build-deployment](https://github.com/cscosine/csWiki/actions/runs/46847003581) 02 Dec 10:02 | – | – |
-| [fmt-eigen](https://github.com/cscosine/fmt-eigen) | ✅ [checks](https://github.com/cscosine/fmt-eigen/actions/runs/46682712529) 01 Dec 16:44 | – | – |
-| [NamedType](https://github.com/cscosine/NamedType) | ✅ [checks](https://github.com/cscosine/NamedType/actions/runs/46682723423) 01 Dec 16:44 | – | – |
-| [tclap](https://github.com/cscosine/tclap) | ✅ [checks](https://github.com/cscosine/tclap/actions/runs/46682734514) 01 Dec 16:44 | – | – |
-| [third_party_base_libs](https://github.com/cscosine/third_party_base_libs) | ✅ [checks](https://github.com/cscosine/third_party_base_libs/actions/runs/46867448719) 02 Dec 12:03<br>✅ [third_party_base_libs](https://github.com/cscosine/third_party_base_libs/actions/runs/47778183449) 07 Dec 09:12 | `v0.1.3` ✅ [third_party_base_libs](https://github.com/cscosine/third_party_base_libs/actions/runs/46694452444) 01 Dec 18:25 | – |
+| [fmt-eigen](https://github.com/cscosine/fmt-eigen) | ✅ [checks](https://github.com/cscosine/fmt-eigen/actions/runs/46682712529) 01 Dec 16:44 🕰️ | – | – |
+| [NamedType](https://github.com/cscosine/NamedType) | ✅ [checks](https://github.com/cscosine/NamedType/actions/runs/46682723423) 01 Dec 16:44 🕰️ | – | – |
+| [tclap](https://github.com/cscosine/tclap) | ✅ [checks](https://github.com/cscosine/tclap/actions/runs/46682734514) 01 Dec 16:44 🕰️ | – | – |
+| [third_party_base_libs](https://github.com/cscosine/third_party_base_libs) | ✅ [checks](https://github.com/cscosine/third_party_base_libs/actions/runs/46867448719) 02 Dec 12:03<br>✅ [third_party_base_libs](https://github.com/cscosine/third_party_base_libs/actions/runs/47778183449) 07 Dec 09:12 | `v0.1.3` ✅ [third_party_base_libs](https://github.com/cscosine/third_party_base_libs/actions/runs/46694452444) 01 Dec 18:25 🕰️ | – |
 
 ### Weekly queue
 
@@ -109,7 +111,7 @@ than 8 days (the slot did not fire last week).
 | Sun 20:00 | [cs-pre-commit-hooks](https://github.com/cscosine/cs-pre-commit-hooks) | ci | 1 m – 11 m | ✅ [07 Dec 01:51](https://github.com/cscosine/cs-pre-commit-hooks/actions/runs/47725122631) |
 | Sun 20:00 | [cs-project-template](https://github.com/cscosine/cs-project-template) | ci | 1 m – 6 m | ✅ [07 Dec 02:03](https://github.com/cscosine/cs-project-template/actions/runs/47726414804) |
 | Sun 20:15 | [csCMake](https://github.com/cscosine/csCMake) | ci | 9 m – 11 m | ✅ [07 Dec 02:12](https://github.com/cscosine/csCMake/actions/runs/47727455312) |
-| Sun 20:15 | [csorchestrator](https://github.com/cscosine/csorchestrator) | ci | 5 m – 13 m | ✅ [07 Dec 02:10](https://github.com/cscosine/csorchestrator/actions/runs/47727227780) |
+| Sun 20:15 | [csorchestrator](https://github.com/cscosine/csorchestrator) | ci | 8 m – 11 m | ✅ [07 Dec 02:10](https://github.com/cscosine/csorchestrator/actions/runs/47727227780) |
 | Sun 20:15 | [csWiki](https://github.com/cscosine/csWiki) | ci | 2 m – 6 m | ✅ [07 Dec 02:14](https://github.com/cscosine/csWiki/actions/runs/47727667631) |
 | Sun 20:50 | [csqt6](https://github.com/cscosine/csqt6) | csqt6 | 2 h 22 m – 3 h 27 m | ✅ [07 Dec 02:29](https://github.com/cscosine/csqt6/actions/runs/47729351496) |
 | Mon 01:15 | [third_party_base_libs](https://github.com/cscosine/third_party_base_libs) | third_party_base_libs | 21 m – 56 m | ✅ [07 Dec 09:12](https://github.com/cscosine/third_party_base_libs/actions/runs/47778183449) |
@@ -118,7 +120,7 @@ than 8 days (the slot did not fire last week).
 | Mon 05:10 | [csoptimization](https://github.com/cscosine/csoptimization) | csoptimization | 8 m – 32 m | ❌ [07 Dec 16:07](https://github.com/cscosine/csoptimization/actions/runs/47850197035) |
 | Mon 05:40 | [csImgTracker](https://github.com/cscosine/csImgTracker) | csImgTracker | 4 m – 23 m | ❌ [07 Dec 17:11](https://github.com/cscosine/csImgTracker/actions/runs/47863262670) |
 | Mon 06:10 | [csSkiTracker](https://github.com/cscosine/csSkiTracker) | csSkiTracker | 6 m – 28 m | ❌ [07 Dec 17:54](https://github.com/cscosine/csSkiTracker/actions/runs/47872121137) |
-| Daily 07:00 | [.github](https://github.com/cscosine/.github) | ecosystem | 3 m – 6 m | ⏳ [08 Dec 18:26](https://github.com/cscosine/.github/actions/runs/48118264429) |
+| Daily 07:00 | [.github](https://github.com/cscosine/.github) | ecosystem | 3 m – 4 m | ⏳ [09 Dec 20:40](https://github.com/cscosine/.github/actions/runs/48388748016) |
 
 ## Versions (outer projects)
 
