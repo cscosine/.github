@@ -1072,7 +1072,28 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
   group counts, "Only what runs" (GUI button, TUI box and `o`; a hidden selection moves to the first step shown).
   Seen: the TUI's line of a build is cut by its long variant id (`csv1-linux-ubuntu22.04-...`): a shorter name of
   a variant in the tree (the parts that differ between the recipe's variants) is a follow-up.
-- Next: S2e-4b (the profile editor), S2f, S2g.
+- **S2e-4b** (2026-12-09, csorchestrator `9e1c80b`): the profile editor (`application.profile_editor`, the GUI
+  dialog, the TUI screen); Profile ▸ Edit… / New… replace S2e-2's entries (its `_edits` gone). Changed with the
+  user: Edit… for one's own profile only (greyed out otherwise), New… a copy of the current profile (not the tree's
+  selection); the right pane draws each selection over the recipe's lines it runs, as the left; more lines picked
+  at once on the left. A tag, group or `all` selection is one entry, removed whole; narrowing a step selected in
+  more variants is the variants' checkboxes of its selection.
+- **S2h, a usability pass of the UIs** (user, 2026-12-09; after S2f, before S2g; about 2 days): the GUI and the TUI
+  used as a developer would, by scripts, to find what tests of the view-model miss (S2e-4b's jumping list and the
+  window widened by a long status were found by hand).
+  - Scenarios, each a developer's task from the start: open a project (S2f's start screen), pick a profile, run it,
+    follow a failure to its log and the problems, retry, change a checkout's mode and folder, compose a profile in
+    the editor (a tag, more lines at once, the filter), clean an area, view a past run.
+  - Driven as a person does: the GUI by mouse and keyboard events on the widgets' positions (`QTest`), not by calling
+    methods; the TUI by keys alone (`pilot.press`), every action reachable without a mouse.
+  - At sizes of real use: the GUI at 1280×720 and 1920×1080, the TUI at 100×30 and 200×60; the smoke recipe and a
+    recipe as large as tpbl's (many steps, long variant ids).
+  - Checked at each step, with a screenshot: nothing cut off or overflowing (labels, buttons, long ids), no window
+    grown by its content, the scroll and the selection kept, the focus where the next key expects it, each
+    interaction drawn within 100 ms.
+  - Output: opt-in tests (`--run=usability`) that save the screenshots to a folder, and a findings list reviewed with
+    the user; the fixes are commits of their own (S2h-1, …).
+- Next: S2f, S2h, S2g.
 
 ### Before the 1.0 release
 
