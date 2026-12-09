@@ -997,15 +997,19 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
   `ActionRun` in the plan, `context.configurations`), `Variant.platform` of enums (`domain.platform`), variant filters
   by name and by compiler, the developer's file (`compilers`, `configurations`; its keys enums). General rule
   (user): enums wherever a set is known, no string literal repeated.
-- **S2c-2** (2026-12-09, csorchestrator, unstaged): `CsCMakeBuild` (`domain.cscmake_build`; user: the name says
+- **S2c-2** (2026-12-09, csorchestrator, `cfb0b0c`): `CsCMakeBuild` (`domain.cscmake_build`; user: the name says
   csCMake, its folders, presets and layouts are csCMake's; a plain CMake build or Qt's configure script would be
   other kinds, `CMakeBuild` kept for the plain one, not needed now), its two sources, folders and claims, actions in their order, commands built once for both backends; the local handler with its check before
   the run (`Handlers.checks`, `Places`) and its checks when it runs; the GitHub fragment (moved here from S2c-3: the
   test that every built-in kind has a handler in each backend needs it); `toolbox.cscmake`. Also `Step`
   `validate_against`, `deleted_by`, `actions_in_order`; `domain.workspace` for the workspace's folder names. Tested
   with a fake `cmake` / `ctest`; a real build waits for S2d's smoke projects.
-- Next: S2c-3 (`describe` of a build, the run record, the repeated strings of `session` and `run_record` as enums),
-  then S2d the smoke projects, S2e the UIs, S2f the workspace link and the start screen.
+- **S2c-3** (2026-12-09, csorchestrator, unstaged): `describe` of a build (its settings, `BuildSetting`, and its
+  state on disk: configured per configuration, installed; `application.builds`); an action's configurations in
+  `StepStarted`, on the console and in the run record; the record's keys one enum (`RecordKey`, read back by
+  `engine.history`); a checkout's settings `CheckoutSetting`, shared by the record, the developer's file and the
+  choices.
+- Next: S2d the smoke projects, S2e the UIs, S2f the workspace link and the start screen.
 
 ### Before the 1.0 release
 
