@@ -1093,6 +1093,31 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
     interaction drawn within 100 ms.
   - Output: opt-in tests (`--run=usability`) that save the screenshots to a folder, and a findings list reviewed with
     the user; the fixes are commits of their own (S2h-1, …).
+- **S2i, open a place, open in an IDE** (user, 2026-12-10; GUI first; after S2h, before S2g, about 2–3 days; may move
+  after S2g): a quick way from the UI to the folders and to the developer's tools.
+  - S2i-1, the places (about 1 day): the view-model's `places(key)` (and of the project): `PlaceKind` (project,
+    workspace, a checkout's sources, a build's source, build folder per configuration, install, deploy), from the
+    step's own claims and `CsCMakeBuild`'s folders (`application.builds`), each with its path and whether it is
+    there. GUI: a Places row in the details (Open = the file manager, `QDesktopServices.openUrl`, as the discard
+    dialog does; Copy path) and File ▸ Open the project folder / the workspace folder. TUI: the paths shown, `c` to
+    copy one (a terminal may be remote: no file manager).
+  - S2i-2, open in a tool (about 1–2 days): `application.tools` (`Tool` enum, each `available()` and how it opens a
+    place); the view-model's `open_with(tool, place) -> Request` (refused: tool missing, place not there), started
+    detached, never part of a run.
+    - VS Code: the project's own `open-code.sh` / `open-code.ps1` (template-owned; it already writes the build's
+      `.code-workspace`, the venv, the debugger) with the build's variant as its filter: no second mechanism. A
+      checkout without the script: `code <folder>`.
+    - The generator's IDE file, from `Generator` (csCMake's preset): Visual Studio's `.sln` / `.slnx` in the build
+      folder (`msvc2022` / `msvc2026`), Xcode's `.xcodeproj` (`xcode`), opened with the system's default
+      (`os.startfile`, `open`); a Ninja build offers VS Code only. Found on disk after the configure, else greyed.
+    - A terminal in the place (user, 2026-12-10): Linux `$TERMINAL`, else `x-terminal-emulator`, `gnome-terminal`,
+      `konsole` (each its own working-directory option); macOS `open -a Terminal`; Windows `wt -d`, else `cmd`. In
+      the project folder with its `.venv` active when there is one. Later: a build's environment (MSVC's `vcvars`
+      on Windows, as the run uses), so `cmake --build` works in it as typed.
+    - Later, on demand: CLion / Qt Creator (the folder with its presets), Visual Studio in folder mode for Ninja.
+  - Tests: the places per step kind (fake builds); the openers with the launch faked (nothing started in CI); the
+    Windows / macOS defaults checked by hand once.
+  - Open: whether `vscode-tasks` (B4's Generate) joins it later, the tasks of a build run from VS Code.
 - **S2f, split** (2026-12-09): S2f-1 the workspace link (B14, "Who places it"); S2f-2 the workspace records its
   recipe, and the start screen (a project or a workspace opened, recent ones; B14, "Opening a project or a
   workspace"); S2f-3 the workspace's place chosen in the UIs (written to the developer's file, the link moved).
@@ -1116,7 +1141,16 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
   `ctrl+o` (`run_tui` loops); `RunViewModel.may_leave` (refused while running). The CLI starts the shells without a
   session when no project is given. The CI of `9feb221`: the link passed on Windows (3.14: `os.path.isjunction`;
   the 3.11 fallback runs on Ubuntu only) and macOS.
-- Next: S2f-3, S2h, S2g.
+- **S2f-3** (2026-12-10, csorchestrator `caf12a2`): `engine.move_workspace` (`plan_move` / `apply_move`, `Place`,
+  `place_of`): the workspace to another folder (empty, or new) or back in the project folder. Destructive by design
+  (user, 2026-12-10: builds hold absolute paths, nothing carried): what it holds is deleted first (`plan_clean` all
+  with the history; a checkout with local work stops it unless named), then `_csw` linked (or a folder again) and
+  the `workspace` key written or taken out of `cs-workspace.local.toml` (the rest kept, read back before writing).
+  CLI `workspace [--to <folder> | --home] [--discard PATH] [--yes]`; the view-model's `workspace_place` /
+  `move_workspace` (the plan in a `Confirm`, the kept checkouts a `Discard`: all ticked or nothing moved; done on a
+  thread, `ViewCode.MOVING` refusing every command meanwhile); the GUI's File ▸ Workspace, the TUI's `w`
+  (`tui.dialogs.WorkspaceScreen`). A `--workspace` given apart is not moved (`NOT_MOVABLE`).
+- Next: S2h (the usability pass), then S2i, S2g.
 
 ### Before the 1.0 release
 
