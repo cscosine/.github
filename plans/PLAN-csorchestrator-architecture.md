@@ -1093,7 +1093,18 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
     interaction drawn within 100 ms.
   - Output: opt-in tests (`--run=usability`) that save the screenshots to a folder, and a findings list reviewed with
     the user; the fixes are commits of their own (S2h-1, …).
-- Next: S2f, S2h, S2g.
+- **S2f, split** (2026-12-09): S2f-1 the workspace link (B14, "Who places it"); S2f-2 the workspace records its
+  recipe, and the start screen (a project or a workspace opened, recent ones; B14, "Opening a project or a
+  workspace"); S2f-3 the workspace's place chosen in the UIs (written to the developer's file, the link moved).
+- **S2f-1** (2026-12-09, csorchestrator `9feb221`): `workspace = "<folder>"` in `cs-workspace.local.toml`
+  (`LocalKey.WORKSPACE`; relative to the project folder, `~` expanded) -> `<project>/_csw` a link to it
+  (`engine.workspace_link`: a symlink; on Windows a junction by `_winapi.CreateJunction`, no admin rights, local
+  volumes only), made by the CLI before any command (also for `tui` / `gui`; set in the file only until S2f-3);
+  the logical path is the workspace everywhere (never resolved). A link elsewhere is moved (an info, the old folder
+  kept), an empty folder replaced, a folder with content refused; a target in or around the project refused.
+  `clean all` empties the target, the link stays. The template's `.gitignore`: `/_csw` (committed there; its tag and
+  the projects' `copier update` are the user's call).
+- Next: S2f-2, S2f-3, S2h, S2g.
 
 ### Before the 1.0 release
 
