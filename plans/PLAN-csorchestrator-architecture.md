@@ -791,7 +791,7 @@ remotes; three tiny csCMake projects (`smokeA` ← `smokeB` ← `smokeApp`); a s
 | S1 | Git | **Done 2026-12-04** (S1a-S1i, below): checkout with the B12 policies (`ls-remote`, parallel, plain git), extras `status` / `sync` / `reset`; `cs-workspace.local.toml` (`path`, `ref`); GitHub: the checkout step | bare repositories, a dirty one, one on a feature branch | repository state per step, `reset` confirmation | done |
 | S2 | CMake, csCMake | first the sources under `src/` (B14: csCMake's `src` layout, the inner repositories and forks moved to it); the CMake step with actions per configuration (configure, build, test, install, fresh, clean); csCMake workspace folders (B14); the graph, topological order, `describe --graph` | `smokeA` ← `smokeB` ← `smokeApp` | per-configuration buttons, profile `build-all-debug` | 2–3 weeks |
 | S3 | Releases, local and GitHub | archives, manifest v2 (dependencies, test dependencies, provenance), sha256; ReleaseStore `LocalFolder` and `GitHubReleases`; the provider download from either; **local releases** (B20) | smoke provider releases locally → smoke consumer downloads it | store shown per provider, local-store warning | 2–3 weeks |
-| S4 | Configure | `plan.json` as a cache, runnable-here per variant and step, `describe` / `generate` offline; the v1 manifest reader | a variant not runnable here | not-runnable steps greyed with the reason | 1–2 weeks |
+| S4 | Configure | `plan.json` as a cache, runnable-here per variant and step, `describe` / `generate` offline; the v1 manifest reader; choosing variants: `--variant` in the CLI (by name or compiler), variant toggles in the GUI / TUI like the configurations' (S2e-1: off for the session, retry and the selection's actions run on the variants on); the smoke recipe lists every variant of the host's OS (gcc and clang on Linux) instead of guessing one | a variant not runnable here; two compilers on one host | not-runnable steps greyed with the reason; variant toggles | 1–2 weeks |
 | S5 | System | effects and policy, the pre-flight; system requirements in manifest v2 (packages, scripts with check and verify); `doctor`; the toolbox ported from 0.1.x (B16) | an apt / brew requirement, a script requirement | pre-flight dialog | 2 weeks |
 | S6 | Project API, reports | B13 (`Project`, `Repo`, `Provider`, `Builder`) compiling to the slices' steps; the default profiles complete; Markdown report (B10); `generate vscode-tasks` | the smoke recipes rewritten with the API | profile picker | 2–3 weeks |
 | S7 | GitHub, migration | the `ci` profile's workflow run on GitHub (caches, quality job, release job); the consumers one at a time (csfoundation first, then csoptimization, third_party_base_libs, the applications, csqt6 / csopencvcpu / csopencvcuda with builders), each checked against its reference recipe (every feature it uses); the release train rehearsed locally (B20) before its tags; `*_config.py` dropped when every provider has a v2 release | — | used on the real projects | 4–6 weeks |
@@ -919,8 +919,8 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
     hand on the fork's upstream tag `v3.1.0` (robin_map at `4ec1bf19`, depth 1). Next for the fork (user's call,
     suggested with third_party_base_libs' move to 1.0, S7): `86c5ce8` dropped, `v3.1.0-cs.2`, `submodules=` in the
     recipe. csqt6 stays on `init-repository` (Qt's own selection of modules), to be weighed at S7.
-- Open: the template's mypy exclude
-  misses a nested `_csw` (`(^|/)_csw/`).
+- Open: the template's mypy exclude misses a nested `_csw` (`(^|/)_csw/`): `cs-project-template/TODO.md`
+  (2026-12-09; csorchestrator ignores `tests.smoke._csw.*` meanwhile).
 
 ### S2, as built (in progress)
 
@@ -1016,7 +1016,26 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
   by hand: the order of the needs, the debug filter (no release folder), a changed source rebuilt and its failing
   test skipping the dependants; by a test (`slow`, `git`, Linux: the installed `smokeApp` prints `app(b(a))`). The
   whole chain builds in about 8 s. The standalone source (`THE_PROJECT`) is still tested with a fake `cmake` only.
-- Next: S2e the UIs, S2f the workspace link and the start screen.
+- **S2e design** (agreed 2026-12-09):
+  - Configurations: when the selection has builds, the view-model offers a toggle per configuration they have (all
+    on by default, for the session, never changing a profile); retry and the extras run on the toggled ones
+    (`Selection.configurations`). A build's details show its state on disk (configured per configuration,
+    installed).
+  - Composing: "save as profile" from the selected rows (each its default action, the toggled configurations, the
+    checkout choices); add / remove on the developer's own profiles (the recipe's are read only: duplicate first);
+    removing a step selected by a tag is refused with a hint (never expanded to a list). Unsaved like a choice.
+  - Deletes: the step deletes already run in the executor; the workspace clean gets the areas `build`, `install`,
+    `deploy` (CLI too; `libs` with S3), moved aside at once, deleted in the background, a failure a notice.
+  - The tree stays in run order and shows a break where the run order has one (user): a recipe that wants its
+    checkouts together lists them first (the smoke recipe: checkouts, then builds).
+  - Commits: S2e-1 configurations and build details; S2e-2 composing; S2e-3 the clean areas off the UI thread.
+- **S2e-1** (2026-12-09, csorchestrator, unstaged): the configuration toggles (`configurations_form`,
+  `set_configuration`) on their own line above the actions in both shells; a build's settings and state on disk in
+  its details; the TUI's actions in a grid (a build's ten no longer overflow); `StepRow.fresh()` (a plan or a past run
+  had dropped the new row fields); the smoke recipe's checkouts before its builds. Also (user, 2026-12-09): a
+  multi-config build's `delete-build` on some configurations is refused by the plan (`Step.validate_run`; one folder
+  holds them all; `clean` is per configuration); the confirmation names the configurations and the folders deleted.
+- Next: S2e-2 (composing a selection), S2e-3 (the clean areas off the UI thread), then S2f.
 
 ### Before the 1.0 release
 
@@ -1044,7 +1063,8 @@ reviewed; a fault injected in its handler gives a report, never a crash; coverag
   builds one configuration.
 - S3: a smoke release in the local store has the same layout and manifest as a GitHub one; the consumer downloads it;
   a corrupted archive is refused; the `ci` profile refuses a local store; inconsistent local chains stop at configure.
-- S4: `describe` / `generate` offline after one `configure`; not-runnable variants listed with the reason.
+- S4: `describe` / `generate` offline after one `configure`; not-runnable variants listed with the reason; a host with
+  gcc and clang builds the smoke projects in both, side by side, or in one when the other is toggled off.
 - S5: the pre-flight asks once and nothing privileged runs without consent; the CUDA requirement of csopencvcuda
   expressible as v2 data.
 - S6: the smoke project in the API gives the same plan as its low-level form; the Markdown report from the run record.
