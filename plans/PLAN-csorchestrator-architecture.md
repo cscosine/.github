@@ -1068,7 +1068,11 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
 - **S2e-3** (2026-12-09, csorchestrator): `clean build | install | deploy` (CLI, the UIs' Clean menu);
   checkouts looked for in `src` and `all` only; the UIs move the places aside at once and delete them on a thread
   (`move_aside_plan`, `delete_aside`), a failure a notice, the leftover deleted by the next clean of the area.
-- Next: S2e-4 (what runs, the profile editor), S2f, S2g.
+- **S2e-4a** (2026-12-09, csorchestrator `9d9f3ec`): the tree's runs column (`plan_text`), dimmed rows not run,
+  group counts, "Only what runs" (GUI button, TUI box and `o`; a hidden selection moves to the first step shown).
+  Seen: the TUI's line of a build is cut by its long variant id (`csv1-linux-ubuntu22.04-...`): a shorter name of
+  a variant in the tree (the parts that differ between the recipe's variants) is a follow-up.
+- Next: S2e-4b (the profile editor), S2f, S2g.
 
 ### Before the 1.0 release
 
