@@ -941,14 +941,14 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
     folders `build/<v>/<project>/<config>` (Ninja) or `build/<v>/<project>` (Multi-Config, shared), and
     `install/<v>/<project>`, `deploy/<v>/<project>` shared by every configuration. **Correction to B7**: there is
     no `install/<config>`; an install is deleted per variant only.
-  - **The configuration is an axis of the actions, not of the scope**: one `CMakeBuild` step per project and
+  - **The configuration is an axis of the actions, not of the scope**: one `CsCMakeBuild` step per project and
     variant (the shared folders would make steps per configuration conflict, Multi-Config configures once).
     `Variant` gets typed parts (enums, spelled as csCMake: host, OS version, architecture, compiler, generator,
     multi-config from the generator; its name the csv1 id), filtered by name or by `compilers`; `Configuration` an open set (a name); `Step.configurations()`
     (none by default); `Selection.configurations` a filter (a step without configurations ignores it, a
     configuration no selected step has is an error); the plan entry holds the chosen configurations, the handler
     reads them in its context.
-  - The step: generic CMake with presets in the domain (`CMakeBuild`: its checkout by step id, the variant, the
+  - The step: csCMake's build in the domain (`CsCMakeBuild`: its checkout by step id, the variant, the
     configurations, the presets per configuration, the folders); csCMake's naming in `toolbox.cscmake`
     (`cscmake.build(id, source, cscmake, variant, configurations, needs)`, the seed of S6's `CsCMakeBuilder`).
     Its source is the chosen checkout's folder (resolved with the developer's choices); the checkout and csCMake's
@@ -981,6 +981,12 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
     the project), else an error naming both (e.g. a fork still on `sibling`). The project folder is never written
     (B14): a project build writes only under `_csw`.
   - GitHub: a workflow step per action and configuration, a snapshot test; the matrix job per variant with S7.
+  - **No workflow presets** (user, 2026-12-09): 1.0 runs the configure / build / install / test presets one command
+    each (actions alone, Multi-Config configured once, each command seen and checked). csCMake's workflow presets
+    (`workflow-<variant>-<configs>`, the `-ALL` files, the quality checks' `workflow-<variant>-<check>`) are used by
+    0.1.x only: removed from csCMake with `sibling`, in the major version once every project is on 1.0 (S7); the
+    quality checks move to their own configure / build / test presets with S7's quality job. Only the layouts `src`
+    and `standalone` are supported by the build (`Layout`); another one included is an error naming it.
   - Commits: S2c-1 the domain (typed `Variant`, `Configuration`, the configuration filter, plan entries); S2c-2
     the step, its claims, the local handler, `toolbox.cscmake`; S2c-3 GitHub, `describe`, the run record, the source
     from the chosen checkout.
@@ -991,8 +997,15 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
   `ActionRun` in the plan, `context.configurations`), `Variant.platform` of enums (`domain.platform`), variant filters
   by name and by compiler, the developer's file (`compilers`, `configurations`; its keys enums). General rule
   (user): enums wherever a set is known, no string literal repeated.
-- Next: S2c-2 (the step, the two kinds of source), S2c-3, then S2d the smoke projects, S2e the UIs, S2f the
-  workspace link and the start screen.
+- **S2c-2** (2026-12-09, csorchestrator, unstaged): `CsCMakeBuild` (`domain.cscmake_build`; user: the name says
+  csCMake, its folders, presets and layouts are csCMake's; a plain CMake build or Qt's configure script would be
+  other kinds, `CMakeBuild` kept for the plain one, not needed now), its two sources, folders and claims, actions in their order, commands built once for both backends; the local handler with its check before
+  the run (`Handlers.checks`, `Places`) and its checks when it runs; the GitHub fragment (moved here from S2c-3: the
+  test that every built-in kind has a handler in each backend needs it); `toolbox.cscmake`. Also `Step`
+  `validate_against`, `deleted_by`, `actions_in_order`; `domain.workspace` for the workspace's folder names. Tested
+  with a fake `cmake` / `ctest`; a real build waits for S2d's smoke projects.
+- Next: S2c-3 (`describe` of a build, the run record, the repeated strings of `session` and `run_record` as enums),
+  then S2d the smoke projects, S2e the UIs, S2f the workspace link and the start screen.
 
 ### Before the 1.0 release
 
