@@ -37,8 +37,10 @@ Decided with the user (details in §3b, §5, §6):
   live output and interruption, a Textual TUI for terminals (B18).
 - **Robust by construction** (B19): expected failures are results; every boundary catches the unexpected and reports
   it as a probable bug with what a developer needs.
-- **Generated workflows stay a translation**: one backend step per csorchestrator step; only the step body becomes a
-  `csorchestrator exec` call (B5 amended).
+- **Generated workflows stay a translation, native first** (B5 amended 2026-12-09): one or more native backend
+  steps per csorchestrator step (actions, `run:` of the tool's own command); `csorchestrator exec` only for a step
+  whose body is our own logic (release download and sha256 check, manifests, packaging), declared by its handler. A
+  workflow without such a step never installs csorchestrator.
 - **Distribution**: git tags, pip from the tag; a wheel only if install time matters in CI; no PyPI.
 - **Backends**: GitHub only; a written feasibility assessment of GitLab and Jenkins; local containers parked
   (development and builds stay native).
@@ -59,7 +61,7 @@ Decided with the user (details in §3b, §5, §6):
 | Dependencies | Downloaded while `create_orchestrator()` runs; release tags typed by hand in every consumer | `configure` stage: the resolved plan (a cache, runnable-here per variant and step), no lock file (§3b); `create_orchestrator()` pure |
 | Running | Everything, on every host-compatible variant | Profiles (default and local): steps, their actions and extras, variant and configuration filters, dependency awareness (B15) |
 | Privileges | `sudo apt install` runs locally unless the script remembered to skip it | Steps declare effects; policy `print / ask / apply / skip`; one pre-flight before the run |
-| Backends | GitHub Actions (YAML with inline Python) | Thin backends that call `csorchestrator exec` on the runner; local containers; GitLab if needed |
+| Backends | GitHub Actions (YAML with inline Python) | Native translation, `csorchestrator exec` only for our own logic (B5); local containers; GitLab if needed |
 | Interfaces | CLI (`run`, `describe`, `generate-github-workflow`) | CLI + Textual TUI + PySide6 GUI (live output, interruption) + generated VS Code tasks |
 | Checkout | A temporary clone per repository and per run to check it; a dirty repository or another branch stops the run | `git ls-remote` / one fetch, in parallel; a policy per repository (`auto`, `keep`, `update`, `strict`, `reset`); local overrides (`path`, `ref`) in a workspace file |
 | Project API | Functions with up to ~26 parameters, parallel dicts keyed by name, split between `<name>_project.py` and `<name>_config.py`; build order = dict order | Objects: `Project`, `Repo`, `Provider`, `depends_on`, `build`, `publish`; build order from the graph; manifests generated from it, `*_config.py` no longer needed; low-level steps as the escape hatch |
@@ -301,10 +303,11 @@ Common prerequisites: B1 (handlers), B3 (neutral values), a variant → runner t
 abstraction (GitHub Releases, local folder; later GitLab packages, S3 / Artifactory) replacing the GitHub-specific
 `ManifestGithub` / `github_release_download`.
 
-**Runner exec mode**: instead of inline Python in the YAML, the runner installs the pinned csorchestrator and runs
-`csorchestrator exec --plan plan.json --variant $V --phase <phase>`. Backends generate only the skeleton (matrix,
-jobs, checkout, toolchain setup, cache, upload, release); the code that runs is the same locally and in CI. Native
-steps stay where the platform does it better (checkout, `setup-msvc`, upload-artifact). Removes `csorchestratorsdk/`.
+**Runner exec mode** (amended 2026-12-09, native first; see B5 in §4): a step translates to native backend steps
+whenever it can (checkout, toolchain setup, every cmake / ctest command, `setup-msvc`, upload-artifact, cache). Only a
+step whose body is our own logic (release download and sha256 check, manifests, packaging, values known on the
+runner only) runs `csorchestrator exec --step <id> --variant <v>` after a pinned `pip install`, instead of inline
+Python and the vendored `csorchestratorsdk/` (removed). The generated workflow's snapshot shows every `exec`.
 
 Order: abstractions (they simplify GitHub too) → local containers → GitLab when a real user needs it → Jenkins on
 demand.
@@ -610,9 +613,11 @@ workflow generation) and was removed in 0.1.2.
   Placeholders (versions, the Ubuntu release) are resolved when the provider publishes: each per-variant manifest
   carries the final script. Reference case: csopencvcuda's CUDA and cuDNN install (today `_INSTALL_CUDA_SCRIPT_LINUX`
   and `_VERIFY_CUDA_SCRIPT_LINUX` in its `*_config.py`, already idempotent shell).
-- **B5**: generated workflows stay a translation: one backend step per csorchestrator step, named after it, with the
-  backend's own conditions, jobs, matrix, artifacts, caches and release; only the body becomes
-  `csorchestrator exec --step <id> --variant <v>`. Never one opaque call running everything. Other backends: a
+- **B5**: generated workflows stay a translation: native backend steps per csorchestrator step, named after it, with the
+  backend's own conditions, jobs, matrix, artifacts, caches and release. **Native first** (amended 2026-12-09): the
+  body is the tool's own command (`actions/checkout`, `cmake --preset …`); `csorchestrator exec --step <id> --variant
+  <v>` only for a step whose body is our own logic, which its handler declares. Never one opaque call running
+  everything. Other backends: a
   written feasibility assessment only (GitLab, Jenkins); local containers parked.
 - **B6, B7**: become B15 (selection = profiles; actions and extras declared by the steps).
 - **B9**: Textual TUI (terminals, machines without a display) and a PySide6 desktop GUI, both front ends of the same
@@ -1028,14 +1033,39 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
     `deploy` (CLI too; `libs` with S3), moved aside at once, deleted in the background, a failure a notice.
   - The tree stays in run order and shows a break where the run order has one (user): a recipe that wants its
     checkouts together lists them first (the smoke recipe: checkouts, then builds).
-  - Commits: S2e-1 configurations and build details; S2e-2 composing; S2e-3 the clean areas off the UI thread.
-- **S2e-1** (2026-12-09, csorchestrator, unstaged): the configuration toggles (`configurations_form`,
+  - Commits: S2e-1 configurations and build details; S2e-2 composing; S2e-3 the clean areas off the UI thread;
+    S2e-4 the tree's visibility and the profile editor.
+- **S2e-4, what runs and the profile editor** (user, 2026-12-09, after S2e-2: the menu's Add / Remove work but edit
+  a profile without showing it, and `+` / `-` in the tree is too faint):
+  - The tree: a row that runs drawn plainly with what it runs (`build, install · debug, release`); one that does not,
+    dimmed with its reason; a group line counts (`checkout  11 steps · 4 run`); a filter "only what runs".
+  - A profile editor window (Profile ▸ Edit… / New…; the TUI a modal screen, two panes, `a` / `r`): left the recipe
+    (grouped, a text filter, a mark on each step the profile runs, "(tag)" when a tag picks it); right the profile's
+    selections as the file has them (a tag selection one entry, removed whole, never expanded; picking one
+    highlights its steps on the left); Add / Remove between them (a tag picked on the left adds `tag …`); the picked
+    selection's actions, configurations and variants as checkboxes. Save or Cancel: nothing half-saved, so the step
+    edits leave the main window's unsaved state (the checkout choices stay there). A recipe's profile opens read
+    only, with Save as…. New… starts from the tree's selection.
+  - It replaces the menu's Add / Remove / Save the selection as… (S2e-2); their view-model rules (a tag refused,
+    the variants narrowed) move to the editor's right pane.
+- **S2g, the tpbl preview on GitHub** (user, 2026-12-09; after S2f, about 3–4 days): the pipeline checked on real
+  runners, no release:
+  - the forks on the `src` layout: a commit each on `feature/csorchestrator-1.0` (no `-cs.N` tag), first `fmt`,
+    `eigen3`, `fmt-eigen`, then `zstd` <- `cpptrace` <- `libassert`;
+  - `generate` writes a whole workflow: a job per variant (Linux first, then macOS, Windows; a variant -> runner
+    table), toolchain setup, csCMake's checkout; native steps only (B5), nothing needs `exec` (no downloads);
+  - run on demand from `feature/csorchestrator-1.0` of third_party_base_libs, `main` untouched.
+- **S2e-1** (2026-12-09, csorchestrator, `991a3d2`): the configuration toggles (`configurations_form`,
   `set_configuration`) on their own line above the actions in both shells; a build's settings and state on disk in
   its details; the TUI's actions in a grid (a build's ten no longer overflow); `StepRow.fresh()` (a plan or a past run
   had dropped the new row fields); the smoke recipe's checkouts before its builds. Also (user, 2026-12-09): a
   multi-config build's `delete-build` on some configurations is refused by the plan (`Step.validate_run`; one folder
   holds them all; `clean` is per configuration); the confirmation names the configurations and the folders deleted.
-- Next: S2e-2 (composing a selection), S2e-3 (the clean areas off the UI thread), then S2f.
+- **S2e-2** (2026-12-09, csorchestrator): the Profile menu's Save the selection as…, Add the selection,
+  Remove the selection (one's own profile; the entries follow the selection). Added or removed steps are unsaved
+  like a choice. A step selected by tag, group or `all` is refused, never expanded; one selected by its id in more
+  variants is narrowed to the others (`variants = [...]`); a profile of nothing is refused.
+- Next: S2e-3 (the clean areas off the UI thread), S2e-4 (what runs, the profile editor), S2f, S2g.
 
 ### Before the 1.0 release
 
@@ -1088,7 +1118,7 @@ reviewed; a fault injected in its handler gives a report, never a crash; coverag
 | # | Question | Decided |
 |---|---|---|
 | Q1 | Explicit configure stage? | Yes: the project script pure, `plan.json` a cache with runnable-here per variant and step; **no lock file** (exact tags, sha256 from the providers' manifests, provenance in the release manifest) |
-| Q2 | Runner exec mode? | Yes, as a translation: one backend step per csorchestrator step, its body `csorchestrator exec` |
+| Q2 | Runner exec mode? | As a translation, native first (2026-12-09): native steps per csorchestrator step; `csorchestrator exec` only for our own logic (release download, manifests, packaging) |
 | Q3 | Distribution | Git tags (pip from the tag); a wheel per release only if CI install time matters; no PyPI |
 | Q4 | TUI / GUI | Textual TUI and PySide6 GUI on the same engine |
 | Q5 | Backends after GitHub | None built; a GitLab / Jenkins feasibility assessment; local containers parked (native development and builds) |
