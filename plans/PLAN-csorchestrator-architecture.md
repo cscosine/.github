@@ -1004,12 +1004,19 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
   test that every built-in kind has a handler in each backend needs it); `toolbox.cscmake`. Also `Step`
   `validate_against`, `deleted_by`, `actions_in_order`; `domain.workspace` for the workspace's folder names. Tested
   with a fake `cmake` / `ctest`; a real build waits for S2d's smoke projects.
-- **S2c-3** (2026-12-09, csorchestrator, unstaged): `describe` of a build (its settings, `BuildSetting`, and its
+- **S2c-3** (2026-12-09, csorchestrator, `c261d15`): `describe` of a build (its settings, `BuildSetting`, and its
   state on disk: configured per configuration, installed; `application.builds`); an action's configurations in
   `StepStarted`, on the console and in the run record; the record's keys one enum (`RecordKey`, read back by
   `engine.history`); a checkout's settings `CheckoutSetting`, shared by the record, the developer's file and the
   choices.
-- Next: S2d the smoke projects, S2e the UIs, S2f the workspace link and the start screen.
+- **S2d** (2026-12-09, csorchestrator, `f0ca4cd`): the smoke projects `smokeA` <- `smokeB` <- `smokeApp` (flat csCMake
+  projects in `tests/smoke/projects`, layout `src`), published to bare repositories by a smoke step (a changed file
+  is a commit on top: the checkouts update), checked out with csCMake (GitHub, `feature/src-layout` until 1.4.0) and
+  built in the host's variant (guessed by the smoke recipe until S4); profiles `builds` and `build-all-debug`. Checked
+  by hand: the order of the needs, the debug filter (no release folder), a changed source rebuilt and its failing
+  test skipping the dependants; by a test (`slow`, `git`, Linux: the installed `smokeApp` prints `app(b(a))`). The
+  whole chain builds in about 8 s. The standalone source (`THE_PROJECT`) is still tested with a fake `cmake` only.
+- Next: S2e the UIs, S2f the workspace link and the start screen.
 
 ### Before the 1.0 release
 
