@@ -1065,7 +1065,10 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
   Remove the selection (one's own profile; the entries follow the selection). Added or removed steps are unsaved
   like a choice. A step selected by tag, group or `all` is refused, never expanded; one selected by its id in more
   variants is narrowed to the others (`variants = [...]`); a profile of nothing is refused.
-- Next: S2e-3 (the clean areas off the UI thread), S2e-4 (what runs, the profile editor), S2f, S2g.
+- **S2e-3** (2026-12-09, csorchestrator): `clean build | install | deploy` (CLI, the UIs' Clean menu);
+  checkouts looked for in `src` and `all` only; the UIs move the places aside at once and delete them on a thread
+  (`move_aside_plan`, `delete_aside`), a failure a notice, the leftover deleted by the next clean of the area.
+- Next: S2e-4 (what runs, the profile editor), S2f, S2g.
 
 ### Before the 1.0 release
 
