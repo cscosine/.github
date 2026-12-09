@@ -1104,7 +1104,13 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
   kept), an empty folder replaced, a folder with content refused; a target in or around the project refused.
   `clean all` empties the target, the link stays. The template's `.gitignore`: `/_csw` (committed there; its tag and
   the projects' `copier update` are the user's call).
-- Next: S2f-2, S2f-3, S2h, S2g.
+- **S2f-2a** (2026-12-09, csorchestrator `54ca07e`): `application.opening` (the CLI's and the start screens' one
+  way to open a project: the script or a workspace's record, the workspace placed and linked, created, its recipe
+  recorded, the session); `engine.workspace_record` (`.csorchestrator/recipe.json`: a workspace of another project
+  refused while that script exists, taken over when it is gone); `engine.recent` (per user, the last 10, in
+  `config_dir()`; `$CSORCHESTRATOR_CONFIG_DIR`, the tests' own); `domain.workspace.STATE_FOLDER`. Next S2f-2b: the
+  start screens (GUI, TUI) and File ▸ Recent.
+- Next: S2f-2b, S2f-3, S2h, S2g.
 
 ### Before the 1.0 release
 
