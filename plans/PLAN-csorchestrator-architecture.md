@@ -1118,6 +1118,13 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
   - Tests: the places per step kind (fake builds); the openers with the launch faked (nothing started in CI); the
     Windows / macOS defaults checked by hand once.
   - Open: whether `vscode-tasks` (B4's Generate) joins it later, the tasks of a build run from VS Code.
+  - As built (2026-12-10, S2i-1 and S2i-2 together): `toolbox.opener` (`Tool`: folder, terminal, vscode, ide;
+    `launch_for(tool, folder, project=, source=, variant=) -> Launch | None`, `ide_file`), started by
+    `foundation.process.start_detached`; the view-model's `project_places()`, `places(key)` (`Place`: kind, path,
+    there, the tools found, configuration, source, variant) and `open_place(tool, place) -> Request` (refused:
+    `PLACE_MISSING`, `TOOL_MISSING`). GUI: File ▸ Open a folder, a step's Open ▾ (a submenu per place: its tools,
+    Copy the path). TUI: `y` (yank), a list of the places, the one picked copied.
+    A folder not there yet offers only its path. Not done: a build's environment in the terminal (`vcvars`).
 - **S2f, split** (2026-12-09): S2f-1 the workspace link (B14, "Who places it"); S2f-2 the workspace records its
   recipe, and the start screen (a project or a workspace opened, recent ones; B14, "Opening a project or a
   workspace"); S2f-3 the workspace's place chosen in the UIs (written to the developer's file, the link moved).
@@ -1150,7 +1157,26 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
   `move_workspace` (the plan in a `Confirm`, the kept checkouts a `Discard`: all ticked or nothing moved; done on a
   thread, `ViewCode.MOVING` refusing every command meanwhile); the GUI's File ▸ Workspace, the TUI's `w`
   (`tui.dialogs.WorkspaceScreen`). A `--workspace` given apart is not moved (`NOT_MOVABLE`).
-- Next: S2h (the usability pass), then S2i, S2g.
+- **S2h** (2026-12-10, csorchestrator, local): `tests/usability` (marker `usability`, manual: `--run=usability`, not
+  `--run-all`; screenshots to `$CSORCHESTRATOR_SHOTS`), a tpbl-sized recipe (`large_recipe`: csCMake, 16 libraries,
+  3 variants, 65 steps), the GUI by `QTest` clicks and keys at 1280×720 / 1920×1080, the TUI by keys at 100×30 /
+  200×60. Findings, fixed in the same commit:
+  1. the variants' csv1 ids filled the trees and the editor (all alike when cut): `application.variant_names`
+     (the parts that differ, defaults out), `StepRow.name` / `variant` (`label` kept: the history's key),
+     `EditorState.variant_names`; the full id stays in the details;
+  2. GUI: a build's ten actions overflowed the side (`gui.flow.FlowLayout`: they wrap); the editor opened wider than
+     1280 (its checkboxes wrap too); the steps column cut while the next ones had room (resized to its content);
+  3. TUI: the focus started on the profile picker (the first ↓ opened it): now on the steps; at 100×30 the bar was
+     cut and the problems took 40% (a compact bar, 20% problems, compact buttons in as many columns as fit); the
+     footer hid `w` / `ctrl+o` (shorter words; `o`, `g` only in the palette); after a run the focus was lost (a
+     disabled picker gives it away: given back); `p` hid the problems at its first press (now: into them, again:
+     hidden);
+  4. an untouched New… editor asked "drop the new profile?" on closing;
+  5. the plan of a large recipe took 0.48 s in the claims check (`Folder.covers` by `path.parents`): by parts, the
+     window opens in 0.33 s instead of 0.75 s.
+  Left: at 100 columns a long variant name still ends in "…" (the TUI tree, the editor); a smoke recipe mixing
+  `debug` / `release` with a csv1 variant keeps the csv1 id whole.
+- Next: S2g (the tpbl preview on GitHub; needs csCMake 1.4.0-rc1, the user's call).
 
 ### Before the 1.0 release
 
