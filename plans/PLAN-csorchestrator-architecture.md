@@ -1094,6 +1094,17 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
     executor runs independent steps at once: found by a flaky snapshot). The recipe's `Triggers` (push branches,
     paths, schedule; always `workflow_dispatch`). `--check` exits 3 when the file was out of date. Not yet: caches,
     a `ci-ok` job, pull-request triggers (S7).
+  - S2g-2c, a step per command and the build's order (user, 2026-12-10; after S2g-2): the build, install and test of a
+    configuration are no longer one workflow step: a step per command (`build/fmt: build debug`, `install debug`,
+    `test debug`), so GitHub's view says which failed and how long each took (the YAML longer, the smoke's 136 -> 156
+    lines: the matrix keeps it from growing with the variants). The order of a build's `run` on several
+    configurations is the build's (`CsCMakeBuild.order`, `BuildOrder`), in `domain.cscmake_build.commands`, so the
+    local run and the workflow follow it alike: `BY_PHASE` by default (every configuration configured, built,
+    installed, then tested: every compile error before the time of the tests, OpenCV's case), `BY_CONFIGURATION` (one
+    finished before the next) chosen per build (`cscmake.build(order=)`; the project API's `.build(..., order=)` with
+    S2g-3). Shown among the build's settings. Kept as an option, not done: the test steps under
+    `if: ${{ !cancelled() }}`, so a failing test of one configuration does not hide the others' (the job still red);
+    to decide when a real project's workflow shows the need (S2g-4 or S7).
   - S2g-2b, the GitHub smoke (user, 2026-12-10; with S2g-2): `tests/github_smoke/github_smoke.py` (csCMake
     `v1.4.0-rc1`, eigen3, fmt, fmt-eigen on the forks' `src` branch; Linux Ninja, macOS Ninja Multi-Config, Windows
     Visual Studio 2022, Windows Ninja MSVC 2026: one job, 136 lines) generates `.github/workflows/smoke-github.yml`,
@@ -1227,7 +1238,7 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
      window opens in 0.33 s instead of 0.75 s.
   Left: at 100 columns a long variant name still ends in "…" (the TUI tree, the editor); a smoke recipe mixing
   `debug` / `release` with a csv1 variant keeps the csv1 id whole.
-- Next: S2g-3 (the project API's first part), then S2g-4 (tpbl on GitHub).
+- Next: S2g-3 (the project API's first part, its `.build` with the order), then S2g-4 (tpbl on GitHub).
 
 ### Before the 1.0 release
 
