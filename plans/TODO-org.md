@@ -66,15 +66,17 @@ Status 2026-11-29. Larger work is in the plans (`PLAN-cscosine-org.md`); this is
       With it, the small fixes waiting for a real change of these projects: csfoundation `phase_name_suffix` (below),
       csImgTracker and csSkiTracker creating the orchestrator twice (`create_orchestrator_factory_all_supported_cases`
       then `create_default_orchestrator`), and the applications' README download links moved to the new tags.
-- [ ] Drop tl-optional and tclap from third_party_base_libs, after their consumers move:
+- [ ] tl-optional and tclap dropped from third_party_base_libs with 0.2.0 (its move to csorchestrator 1.0, branch
+      `feature/csorchestrator-1.0`, S2g-4, user 2026-12-10): the consumers stay on 0.1.x until they move, and each
+      move to 0.2.0 comes with its change below:
       - tl-optional: csCore (`language/Optional.hpp`, its tests `language/tests/optional`) moves to `std::optional`
         (check for `optional<T&>` and the monadic functions `map` / `and_then` / `or_else` in csCore and its
         consumers; with `PLAN-libraries.md` LB1), `tl-optional` out of csCore's CMake and of
         `csfoundation_config.py`, released through csfoundation.
       - tclap: csSkiTracker (`skiTrackerApp/CommandLineOptions.cpp`, its CMake, `csSkiTracker_config.py`) moves to
         CLI11 (in third_party_base_libs from 0.1.1).
-      - Then both dropped in third_party_base_libs (the consumers pin a release of it, so the order is safe).
-- [ ] Platform matrix: when to drop Ubuntu 22.04; macOS 15 for as long as GitHub provides the runner. CI cost of
+- [ ] Platform matrix: when to drop Ubuntu 22.04 (not while an application targets the Jetson Orin: JetPack 6 is
+      Ubuntu 22.04, its `orin` builds fall back to the 22.04 arm64 packages); macOS 15 for as long as GitHub provides the runner. CI cost of
       third_party_base_libs (20 jobs; per job, first run: Xcode ~16 min, macOS Ninja Multi-Config ~10, Ubuntu 26.04
       5-10): one generator per macOS version if needed.
 - [ ] third_party_base_libs, optional: the Tracy viewer and `tracy-capture` built from the `tracy` fork. The upstream

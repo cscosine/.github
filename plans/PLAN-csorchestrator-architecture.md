@@ -610,7 +610,7 @@ workflow generation) and was removed in 0.1.2.
   consumer's release manifest (§7b). The plan also records, per variant and per step, **runnable here or not, and
   why** (other OS, compiler or tool missing): the developer selects among the runnable ones; the GUI shows the rest
   greyed with the reason.
-- **B4, manifest schema v2, system requirements** (Q7): data, with an escape hatch that is a script, never Python
+- **B4, the manifest's system requirements** (Q7; 1.0's schema, the only one read): data, with an escape hatch that is a script, never Python
   bound to csorchestrator:
 
   | Kind | Content |
@@ -804,11 +804,11 @@ remotes; three tiny csCMake projects (`smokeA` ← `smokeB` ← `smokeApp`); a s
 | S0 | Skeleton | **Done 2026-12-03** (S0a-S0f, below): `next` branch, reference folder; domain (Step with actions, extras, effects; Plan, Profile, Event, Diagnostic, Result); executor thread-safe and cancellable (process groups); event bus, console sink, run record; guards and bug reports (B19); minimal profiles (`all`, one local); the view-model | fake steps: `Sleep`, `Shell`, `Fail`, `Raise`, `LongOutput`, one with an extra | thin shells: step tree, log pane, run / stop, extras as buttons | done |
 | S1 | Git | **Done 2026-12-04** (S1a-S1i, below): checkout with the B12 policies (`ls-remote`, parallel, plain git), extras `status` / `sync` / `reset`; `cs-workspace.local.toml` (`path`, `ref`); GitHub: the checkout step | bare repositories, a dirty one, one on a feature branch | repository state per step, `reset` confirmation | done |
 | S2 | CMake, csCMake | first the sources under `src/` (B14: csCMake's `src` layout, the inner repositories and forks moved to it); the CMake step with actions per configuration (configure, build, test, install, fresh, clean); csCMake workspace folders (B14); the graph, topological order, `describe --graph` | `smokeA` ← `smokeB` ← `smokeApp` | per-configuration buttons, profile `build-all-debug` | 2–3 weeks |
-| S3 | Releases, local and GitHub | archives, manifest v2 (dependencies, test dependencies, provenance), sha256; ReleaseStore `LocalFolder` and `GitHubReleases`; the provider download from either; **local releases** (B20) | smoke provider releases locally → smoke consumer downloads it | store shown per provider, local-store warning | 2–3 weeks |
-| S4 | Configure | `plan.json` as a cache, runnable-here per variant and step, `describe` / `generate` offline; the v1 manifest reader; choosing variants: `--variant` in the CLI (by name or compiler), variant toggles in the GUI / TUI like the configurations' (S2e-1: off for the session, retry and the selection's actions run on the variants on); the smoke recipe lists every variant of the host's OS (gcc and clang on Linux) instead of guessing one | a variant not runnable here; two compilers on one host | not-runnable steps greyed with the reason; variant toggles | 1–2 weeks |
-| S5 | System | effects and policy, the pre-flight; system requirements in manifest v2 (packages, scripts with check and verify); `doctor`; the toolbox ported from 0.1.x (B16) | an apt / brew requirement, a script requirement | pre-flight dialog | 2 weeks |
+| S3 | Releases, local and GitHub | archives, the manifest (one format, 1.0's: dependencies, test dependencies, provenance; no reader of 0.1.x's, user 2026-12-10: every library is released anew on 1.0), sha256; ReleaseStore `LocalFolder` and `GitHubReleases`; the provider download from either; **local releases** (B20) | smoke provider releases locally → smoke consumer downloads it | store shown per provider, local-store warning | 2–3 weeks |
+| S4 | Configure | `plan.json` as a cache, runnable-here per variant and step, `describe` / `generate` offline; choosing variants: `--variant` in the CLI (by name or compiler), variant toggles in the GUI / TUI like the configurations' (S2e-1: off for the session, retry and the selection's actions run on the variants on); the smoke recipe lists every variant of the host's OS (gcc and clang on Linux) instead of guessing one | a variant not runnable here; two compilers on one host | not-runnable steps greyed with the reason; variant toggles | 1–2 weeks |
+| S5 | System | effects and policy, the pre-flight; system requirements in the manifest (packages, scripts with check and verify); `doctor`; the toolbox ported from 0.1.x (B16) | an apt / brew requirement, a script requirement | pre-flight dialog | 2 weeks |
 | S6 | Project API, reports | B13 (`Project`, `Repo`, `Provider`, `Builder`) compiling to the slices' steps; the default profiles complete; Markdown report (B10); `generate vscode-tasks` | the smoke recipes rewritten with the API | profile picker | 2–3 weeks |
-| S7 | GitHub, migration | the `ci` profile's workflow run on GitHub (caches, quality job, release job); the consumers one at a time (csfoundation first, then csoptimization, third_party_base_libs, the applications, csqt6 / csopencvcpu / csopencvcuda with builders), each checked against its reference recipe (every feature it uses); the release train rehearsed locally (B20) before its tags; `*_config.py` dropped when every provider has a v2 release | — | used on the real projects | 4–6 weeks |
+| S7 | GitHub, migration | the `ci` profile's workflow run on GitHub (caches, quality job, release job); the consumers one at a time (csfoundation first, then csoptimization, third_party_base_libs, the applications, csqt6 / csopencvcpu / csopencvcuda with builders), each checked against its reference recipe (every feature it uses); the release train rehearsed locally (B20) before its tags; `*_config.py` dropped with each project's move (its providers released anew on 1.0) | — | used on the real projects | 4–6 weeks |
 | S8 | Beyond | the GitLab / Jenkins feasibility assessment (written), `deps outdated / bump`, `ecosystem release` (also `--local`), SBOM | — | — | as needed |
 
 ### S0, as built (2026-12-03)
@@ -1094,6 +1094,18 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
     executor runs independent steps at once: found by a flaky snapshot). The recipe's `Triggers` (push branches,
     paths, schedule; always `workflow_dispatch`). `--check` exits 3 when the file was out of date. Not yet: caches,
     a `ci-ok` job, pull-request triggers (S7).
+  - S2g-4 as built (2026-12-10; with the user: every library and every variant). S2g-4a: the src-layout commit
+    (S2g-1's) on the 17 other libraries, on `feature/csorchestrator-1.0` from the tag tpbl used; 15 pushed, tclap and
+    tl-optional dropped from tpbl with 0.2.0 (user: the major move is the moment; `TODO-org.md`), their commits kept
+    local. The 23 built locally first, in the host's two variants, from the local clones (a wrapper recipe: S4's
+    reason): 70 steps, 663 s, green. S2g-4b: third_party_base_libs `feature/csorchestrator-1.0` (`9f77d1f`): the 1.0
+    recipe (21 libraries, the 20 variants of 0.1.x), its generated workflow (one matrix job, 828 lines), a pre-commit
+    hook regenerating it, csorchestrator `next` by the template answer, the 0.1.x files out (`*_config.py`,
+    `csorchestratorsdk/`), version 0.2.0. Its first run on GitHub: the 20 jobs green, 38 min (the longest: Windows
+    Visual Studio 2026, 38 min; Xcode 31); 0.1.x's weekly run: 44 min. tl-expected declares Catch2 (its tests find
+    it; the commit message's reason, concurrent builds, is wrong: builds run one at a time). Found: `describe | head`
+    an internal error (fixed, exit 141, `eba1c76`). Left for S7: the template's blocks still show 0.1.x's commands
+    for a project on csorchestrator `next` (README, AGENTS.md, `setup.sh`'s closing message).
   - S2g-3 as built (2026-12-10): `api.project`: `Project(name, variants=, git=, depth=)`, `p.repo(name, ref=, url=,
     folder=, depth=)`, `p.self_repo()`, `Repo.build(builder)`, `.depends_on(*repos)`, `.publish(Package)`;
     `p.recipe(steps=, profiles=, ...)`. Changed with the user while built: the builder is named, not implied
@@ -1249,7 +1261,47 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
      window opens in 0.33 s instead of 0.75 s.
   Left: at 100 columns a long variant name still ends in "…" (the TUI tree, the editor); a smoke recipe mixing
   `debug` / `release` with a csv1 variant keeps the csv1 id whole.
-- Next: S2g-4 (tpbl's `feature/csorchestrator-1.0`: a 1.0 recipe with the project API, its workflow on GitHub).
+- S2 done with S2g-4. Next: S4's variant part (S4a-S4d, below).
+
+### S4, the variant part (planned 2026-12-10, with the user)
+
+First S4 (the rest, `plan.json`, later; no 0.1.x manifest reader: every library is released anew on 1.0, user 2026-12-10): which variants of a recipe run on this host,
+chosen by the developer; found with third_party_base_libs (20 variants, 2 runnable here: a wrapper recipe with a
+profile by name was the only way).
+
+**One rule, the most specific match, the generic as fallback.** Two variants that differ only in their architecture
+variant are one family (OS, version, architecture, compiler, compiler version, generator). For a target: the variant
+of its architecture variant (exact), else the `generic` one (fallback: baseline code runs on every machine of the
+architecture), else none. Per family: a recipe with `generic-gcc` and `orin-clang` runs both on an Orin. Used twice:
+
+- A. the host is the target: the recipe's variants that run here (on the user's Jetson Orin Nano Super, JetPack 6,
+  Ubuntu 22.04: the `orin` ones when the recipe has them, else the `generic` arm64 ones);
+- B. a consumer's variant is the target (S3, the provider download): an `orin` build of an application takes
+  third_party_base_libs' `orin` package when there is one, else its `generic` one of the same family; a provider's
+  own mapping only for real exceptions (B13's escape hatch), not as 0.1.x's `opencv_mapping` per provider.
+
+The Jetson variant is `orin` (csCMake's name; the whole Orin family has one CPU, Cortex-A78AE, and one GPU, `sm_87`),
+not `nano` (the original Nano: JetPack 4, Ubuntu 18.04, out of reach).
+
+- **S4a** domain: `ArchitectureVariant.ORIN`; `Platform.family`; the match (exact, fallback); `domain.host`: a host's
+  platform (OS, version, architecture, architecture variant, compilers, compiler versions, generators), each
+  variant runnable here or why not (`Unrunnable`: another host, OS version, architecture, architecture variant, no
+  compiler, no generator, a more specific variant of its family runs here); tests with fake hosts (an Orin, a
+  Raspberry Pi, x64 with gcc only, macOS without Xcode).
+- **S4b** the probe of this host (toolbox): `/etc/os-release`, the machine, the Jetson model
+  (`/proc/device-tree/model`, `/etc/nv_tegra_release`), compilers and Ninja on PATH; macOS `xcode-select`; Windows
+  `vswhere`.
+- **S4c** the run: a local run keeps the variants that run here (the others shown, greyed, with the reason, in
+  `describe` and the UIs; never an error); `--variant <name or compiler>`; variant toggles in the GUI / TUI as the
+  configurations'. `generate github` does not look at the host.
+- **S4d** the recipes: the smoke recipe lists every variant of the host's OS; third_party_base_libs runs locally
+  without a wrapper; `host_variant()` of the tpbl preview goes.
+
+Elsewhere: csCMake's presets for `orin` (its registry names it; the presets and their flags, e.g.
+`-mcpu=cortex-a78ae`, a csCMake release); GitHub has no Jetson runner: the workflow's profile leaves `orin` out by its
+variant filter, later the board as a self-hosted runner, or JetPack containers on arm64 runners (csopencvcuda C4);
+rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at 22.04: third_party_base_libs keeps
+22.04 arm64 while an Orin application needs it (`TODO-org.md`, Ubuntu 22.04).
 
 ### Before the 1.0 release
 
@@ -1280,7 +1332,7 @@ reviewed; a fault injected in its handler gives a report, never a crash; coverag
 - S4: `describe` / `generate` offline after one `configure`; not-runnable variants listed with the reason; a host with
   gcc and clang builds the smoke projects in both, side by side, or in one when the other is toggled off.
 - S5: the pre-flight asks once and nothing privileged runs without consent; the CUDA requirement of csopencvcuda
-  expressible as v2 data.
+  expressible as manifest data.
 - S6: the smoke project in the API gives the same plan as its low-level form; the Markdown report from the run record.
 - S7: every consumer does everything its reference recipe does (outputs may differ); the generated workflow of the
   first migrated project green on every variant, a release made with it; one train rehearsed locally end to end.
@@ -1307,11 +1359,11 @@ reviewed; a fault injected in its handler gives a report, never a crash; coverag
 | Q4 | TUI / GUI | Textual TUI and PySide6 GUI on the same engine |
 | Q5 | Backends after GitHub | None built; a GitLab / Jenkins feasibility assessment; local containers parked (native development and builds) |
 | Q6 | Variant → runner mapping as data in csCMake | Yes (proposal kept; to confirm at S7) |
-| Q7 | Manifests declarative (schema v2) | Yes, system requirements as packages or scripts (install, check, verify), with scope and effects; the reader keeps v1 |
+| Q7 | Manifests declarative (1.0's schema) | Yes, system requirements as packages or scripts (install, check, verify), with scope and effects; no reader of 0.1.x's manifests (2026-12-10: every library released anew on 1.0) |
 | Q8 | Default local checkout policy | ~~`auto`~~ revised 2026-12-02: three modes `clean` / `update` / `keep` (B12 amendment), the default decided in S1 (proposed `update`) |
 | Q9 | `cs-workspace.local.toml` | Yes: `path`, `ref`, `workspace`, and the developer's profiles |
 | Q10 | Names of the project API | As proposed (B13) |
-| Q11 | Drop `<name>_config.py` | Yes, once every provider has a v2 release |
+| Q11 | Drop `<name>_config.py` | Yes, with each project's move to 1.0 (2026-12-10: no backward compatibility, every provider released anew) |
 | Q12 | Project API before the core | No: on the new core (S6) |
 | Q13 | Refactor in place or a new core? | A new core (1.0); knowledge ported; 0.1.x frozen after the quality job |
 | Q14 | Organising concept | Steps with actions and extras, profiles (default and local), the plan decided before the run (B15) |
@@ -1379,6 +1431,12 @@ Why this rather than building a provider library from source inside the consumer
 (build configuration, options, variants) unchanged, and it is the same mechanism as a real release, only stored
 locally. It also gives the shortest loop for a project + library change (`PLAN-cscosine-org.md` §4.7). Until then that
 loop is the release chain (rc of the provider), or a manual `CMAKE_PREFIX_PATH` to a local install.
+
+**Independent builds at the same time** (added 2026-12-10, user: low priority, not really important). Builds run one
+after the other (only checkouts are concurrent, `Step.concurrent`); each build is already parallel inside (Ninja on
+every core), so what is serial is configure, install and tests, noticeable on many small libraries (third_party_base_libs
+locally: 70 steps, 663 s). If done: builds without a need between them at once, with a job budget shared by them (two
+Ninjas must not each take every core: `CMAKE_BUILD_PARALLEL_LEVEL` / `-j` split), output kept per step as today.
 
 **A `main` channel of providers** (added 2026-12-02; an idea, undecided: it may add more noise than value). Today a
 consumer's `main` pins a release of each provider, so a change of csCore reaches csImgTracker's `main` only through an
