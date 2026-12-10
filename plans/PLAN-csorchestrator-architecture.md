@@ -1094,6 +1094,17 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
     executor runs independent steps at once: found by a flaky snapshot). The recipe's `Triggers` (push branches,
     paths, schedule; always `workflow_dispatch`). `--check` exits 3 when the file was out of date. Not yet: caches,
     a `ci-ok` job, pull-request triggers (S7).
+  - S2g-3 as built (2026-12-10): `api.project`: `Project(name, variants=, git=, depth=)`, `p.repo(name, ref=, url=,
+    folder=, depth=)`, `p.self_repo()`, `Repo.build(builder)`, `.depends_on(*repos)`, `.publish(Package)`;
+    `p.recipe(steps=, profiles=, ...)`. Changed with the user while built: the builder is named, not implied
+    (`.build(CsCMake(DEBUG, RELEASE, order=))`; `Builder` a protocol: its `name`, the workspace folders it `requires`,
+    its `step`), so other build kinds come in without touching the project; csCMake is not a parameter of the project
+    but a repository like any other, checked out in `csCMake/` (`folder=cscmake.FOLDER`), a need of each build because
+    `CsCMake` requires that folder (later a release download writing it serves alike). `ProjectError` when a mistake
+    is made or at compile (a dependency not built, a cycle, a required folder no repository is in). `Package`
+    (`BINARIES`, `HEADERS`) and `Published` in `domain.package`, recorded as `Recipe.published` (the release store,
+    S6). The steps tagged `checkout` / `build` (`ProjectTag`). The tpbl preview and the GitHub smoke written with it:
+    the smoke's workflow unchanged but the checkouts' names (with their ref); the preview builds green locally.
   - S2g-2c, a step per command and the build's order (user, 2026-12-10; after S2g-2): the build, install and test of a
     configuration are no longer one workflow step: a step per command (`build/fmt: build debug`, `install debug`,
     `test debug`), so GitHub's view says which failed and how long each took (the YAML longer, the smoke's 136 -> 156
@@ -1238,7 +1249,7 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
      window opens in 0.33 s instead of 0.75 s.
   Left: at 100 columns a long variant name still ends in "…" (the TUI tree, the editor); a smoke recipe mixing
   `debug` / `release` with a csv1 variant keeps the csv1 id whole.
-- Next: S2g-3 (the project API's first part, its `.build` with the order), then S2g-4 (tpbl on GitHub).
+- Next: S2g-4 (tpbl's `feature/csorchestrator-1.0`: a 1.0 recipe with the project API, its workflow on GitHub).
 
 ### Before the 1.0 release
 
