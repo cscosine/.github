@@ -466,25 +466,34 @@ p = Project("csfoundation", version="0.1.0", cscmake="1.0.0-rc5")
 tpl = p.provider("third_party_base_libs", tag="v0.1.0-rc7")       # version and libraries from its manifest
 qt  = p.provider("csqt6", tag="v6.11.1-rc4", mapping="qt6_mapping")
 
-core = p.repo("csCore", ref="dev").build(C.ALL)
+core = p.repo("csCore", ref="dev").build(C.ALL).publish()
 core.depends_on(tpl["eigen3", "fmt", "fmt-eigen", "libassert", "NamedType", "tl-expected", "tl-optional", "Catch2"])
 
-lie = p.repo("csLie", ref="dev").build(C.ALL).depends_on(core, tpl["eigen3"]).test_depends_on(tpl["Catch2"])
-cam = p.repo("csCamera", ref="dev").build(C.ALL).depends_on(core, tpl["eigen3"]).test_depends_on(tpl["Catch2"])
+lie = p.repo("csLie", ref="dev").build(C.ALL).depends_on(core, tpl["eigen3"]).test_depends_on(tpl["Catch2"]).publish()
+cam = p.repo("csCamera", ref="dev").build(C.ALL).depends_on(core, tpl["eigen3"]).test_depends_on(tpl["Catch2"]).publish()
 vis = (p.repo("csVisOpenGL", ref="dev").build(C.ALL)
        .depends_on(core, tpl["eigen3"], qt["qt6"]).test_depends_on(tpl["Catch2"])
-       .system(apt=["libgl1-mesa-dev", "libopengl-dev", "mesa-common-dev"], when=Linux))
+       .system(apt=["libgl1-mesa-dev", "libopengl-dev", "mesa-common-dev"], when=Linux)
+       .publish())
+```
 
-p.publish(core, lie, cam, vis)        # versions, archives, manifest, release on tag
+Publishing is a property of the repo, said once where it is declared (user, 2026-12-10: no project-level list that
+repeats the repos): `.publish()` puts its package in the project's release (versions, archives, manifest, release on
+tag), `.publish(Package.HEADERS)` a headers-only one (`Package`: `BINARIES` by default, `HEADERS`); a repo without
+`.publish()` is built and used, not released (e.g. a test helper). Third-party forks:
+
+```python
+eigen = p.repo("eigen3", ref="v5.0.1-cs.2").build(C.RELEASE).publish(Package.HEADERS)
+fmt = p.repo("fmt", ref="v12.2.1-cs.2").build(C.DEBUG, C.RELEASE).publish()
+p.repo("fmt-eigen", ref="v1.0.1").build(C.RELEASE).depends_on(eigen, fmt).publish(Package.HEADERS)
 ```
 
 An application:
 
 ```python
 fnd = p.provider("csfoundation", tag="v0.1.0-rc9")
-app = p.self_repo().build(C.ALL).depends_on(fnd["csCore", "csVisOpenGL"], ocv["opencv"])
+app = p.self_repo().build(C.ALL).depends_on(fnd["csCore", "csVisOpenGL"], ocv["opencv"]).publish()
 app.deployment("app").gui_smoke(["{folder}/bin/csImgTracker", "--smoke"])     # D6 recipe
-p.publish(app)
 ```
 
 **What the high level does with the graph** (compiled into the plan at configure, B4):
@@ -506,7 +515,7 @@ p.publish(app)
 **Escape hatches** (in this order, the first that fits):
 
 1. Options of the high level: `.build(C.ALL, cmake_options={...})`, `.checkout(shallow=True)`,
-   `.publish_mode(HEADERS_ONLY)`, `.system(script=..., when=Windows)` (e.g. the CUDA install of csopencvcuda).
+   `.system(script=..., when=Windows)` (e.g. the CUDA install of csopencvcuda).
 2. A **builder** instead of the csCMake one: `p.repo("qt6", url="git@github.com:qt/qt5.git", ref="v6.11.1")
    .checkout(shallow=True).build_with(QtBuilder(...))`. `Builder` is a protocol (it returns the steps of configure /
    build / test / install per OS); `CsCMakeBuilder` is the default, `ScriptBuilder` takes per-OS scripts.
@@ -1055,6 +1064,23 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
   - `generate` writes a whole workflow: a job per variant (Linux first, then macOS, Windows; a variant -> runner
     table), toolchain setup, csCMake's checkout; native steps only (B5), nothing needs `exec` (no downloads);
   - run on demand from `feature/csorchestrator-1.0` of third_party_base_libs, `main` untouched.
+  - Split (2026-12-10): S2g-1 the forks on `src` built locally by the 1.0 engine; S2g-2 `generate github` (the
+    whole workflow from the backend's fragments); S2g-3 the first part of the project API (B13); S2g-4
+    third_party_base_libs' `feature/csorchestrator-1.0` (a 1.0 recipe written with it, its generated workflow) run
+    on GitHub.
+  - S2g-3, the project API's first part (user, 2026-12-10; about 1 day; before S2g-4, so tpbl's 1.0 recipe is written
+    once in the form it keeps): `Project` (the recipe: name, csCMake ref, variants), `p.repo(name, ref=, url=)`
+    (a checkout in `src/<name>`), `.build(*configurations)` (a `CsCMakeBuild` per variant), `.depends_on(*repos)` (the
+    builds' needs), compiled to the steps there are (`Checkout`, `CsCMakeBuild`) and mixable with them; a cycle or a
+    dependency on a repo of another project an error before the run. `.publish()` / `.publish(Package.HEADERS)`
+    recorded and checked, its effect (the release store) with S6; providers, `system`, `test_depends_on` with S6.
+    The tpbl preview rewritten with it.
+  - S2g-1 as built (2026-12-10): csCMake `feature/src-layout` merged into `main` (fast-forward), `v1.4.0-rc1`. The
+    six forks (zstd, cpptrace, libassert, eigen3, fmt, fmt-eigen) a commit each on `feature/csorchestrator-1.0`:
+    csCMake's includes and `CSCMAKE_WORKSPACE_ROOT` one folder up (`${sourceParentDir}/..`); the forks define
+    `cscmake-project-setup` themselves (their options), so the engine reads a layout defined in place by its
+    workspace root (`read_layout`), as well as an included one. `samples/tpbl_preview` checks them out with
+    csCMake and builds both chains in the host's variant: on Linux (gcc, Ninja) about 100 s, every build green.
 - **S2e-1** (2026-12-09, csorchestrator, `991a3d2`): the configuration toggles (`configurations_form`,
   `set_configuration`) on their own line above the actions in both shells; a build's settings and state on disk in
   its details; the TUI's actions in a grid (a build's ten no longer overflow); `StepRow.fresh()` (a plan or a past run
@@ -1176,7 +1202,7 @@ import-linter contracts (each toolkit only in its shell: Textual in `application
      window opens in 0.33 s instead of 0.75 s.
   Left: at 100 columns a long variant name still ends in "…" (the TUI tree, the editor); a smoke recipe mixing
   `debug` / `release` with a csv1 variant keeps the csv1 id whole.
-- Next: S2g (the tpbl preview on GitHub; needs csCMake 1.4.0-rc1, the user's call).
+- Next: S2g-2 (`generate github`), then S2g-3 (the project API's first part), S2g-4 (tpbl on GitHub).
 
 ### Before the 1.0 release
 
