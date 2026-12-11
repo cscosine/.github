@@ -1353,6 +1353,14 @@ the manifest and its record merged again. A consumer reads the manifest, takes i
   mapping functions, csqt6) is a condition, not a use: with S3d / S7, when csqt6 moves. The graph does not yet draw a
   test-only dependency apart (the steps' needs do not say it).
 - **S3b** the archives and the record of a variant (a packaging step per published repository).
+  As built (2026-12-11) `08eb75f`, in `<workspace>/release/<variant>`, steps tagged `release`: `package/<repo>` per
+  published repository (group `package`), after its build: its install folder as a deterministic tar.gz, its version
+  from the installed CMake version file or the recipe's (`publish(version=)`, user: 0.1.x's `repos_version_list` of
+  csopencv* and csqt6; its `repos_config_file_list` unused, not carried), every declared configuration installed, and
+  `<archive>.csOrchestratorPackage` (`csorchestrator-package/1`) beside it; a headers package once per system, by its
+  first variant (`Expected.headers_from`). `release-manifest` (user's name; bold in the tree, not in the graph): the
+  variant's record, `<project>-<version>-<variant>.csOrchestratorManifestPart`. `Project(version=)` needed to
+  publish. The GitHub handlers write nothing until S3f. Tried locally on the tpbl preview (user).
 - **S3c** the release step and the local store (`~/.cs/releases/<project>/<version>/`, `releases = "…"`,
   `--version`); tried locally on tpbl.
 - **S3d** providers in the recipe (`p.provider(name, version=)`, `depends_on(provider.package(...))`) and their
