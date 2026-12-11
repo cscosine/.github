@@ -1367,6 +1367,10 @@ the manifest and its record merged again. A consumer reads the manifest, takes i
   variants not built a warning (a partial release), on GitHub (S3f) an error. No `--version` (the recipe's; a tag's
   with S7); no merge into an existing release yet (a board's variant added later: an extra when needed). Tried
   locally on tpbl.
+  As built (2026-12-11) `17e22b8`: `ReleaseStep` (`release`, common, `in_graph = False`), its local handler; a common
+  step needing an id of the variants' steps runs after every one of them (`plan.resolve_needs`); a project whose
+  `<project>-<version>` is a variant's name refused (user). The tpbl preview's profiles `checkout`, `checkout-build`,
+  `build`, `release` (user: a run split in parts, as a sample). On tpbl: 2 of 20 variants, 10 archives, 14 s.
 - **S3d** providers in the recipe (`p.provider(name, version=)`, `depends_on(provider.package(...))`) and their
   download (best match, sha256, unpacked into `<workspace>/install/<variant>/<repo>`; the configuration check).
 - **S3e** local releases in use (B20: `[providers.X] folder = "…"`, the warning, `ci` refuses, the chain checked);
