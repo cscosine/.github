@@ -1408,6 +1408,12 @@ the manifest and its record merged again. A consumer reads the manifest, takes i
   - A summary in the GUI / TUI of what was picked when not the exact variant (per variant: the provider, the variant
     taken, its differences or the recipe's choice, the trail), not only in the step's log: the view-model decides it
     from the provide step's result (data, not parsed text), the shells draw it.
+- csCMake in `<workspace>/src/csCMake` (user, 2026-12-11), done: csCMake v1.4.0-rc3 (`3c444b9`; the `src` layout finds
+  csCMake beside the project, `standalone` in `<project>/_csw/src/csCMake`, `sibling` removed, kept 1.4.0 by the user),
+  csorchestrator `d0adb2c` (csCMake a checkout as any other, no `folder=`), the 21 forks' `feature/csorchestrator-1.0`
+  and third_party_base_libs `7c92dce` (also its release version). Follow-up: the template's `open-code.sh` /
+  `open-code.ps1` find the workspace from csCMake's place, now wrong for `src` and `standalone` (csCMake in
+  `<workspace>/src`): fixed in cs-project-template, then `copier update`.
 - **S3f** GitHub before S7 (user, 2026-12-11: not waiting for S7): the generated workflow uploads each variant's
   archives and record as artifacts, a last job merges the manifest (an artifact too); the GitHub smoke runs it, tpbl
   as a dry run on demand. S7 adds only the release created on a tag (rehearsed with a `-test` pre-release).
