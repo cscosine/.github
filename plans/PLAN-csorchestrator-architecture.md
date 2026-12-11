@@ -1373,12 +1373,24 @@ the manifest and its record merged again. A consumer reads the manifest, takes i
   `build`, `release` (user: a run split in parts, as a sample). On tpbl: 2 of 20 variants, 10 archives, 14 s.
 - **S3d** providers in the recipe (`p.provider(name, version=)`, `depends_on(provider.package(...))`) and their
   download (best match, sha256, unpacked into `<workspace>/install/<variant>/<repo>`; the configuration check).
+  As built (2026-12-11) `27dcf00`, with S3e's folder (user): `p.provider(name, version=)`, its packages
+  `tpl["fmt", "eigen3"]` or `tpl.package(...)` (user: both) in `depends_on`; per variant `provide/<provider>` (user: one
+  step, its inner work visible: a line per package, every problem at once naming its package), the packages named and
+  theirs into `<workspace>/libs/<variant>/<package>` (csCMake's `CMAKE_PREFIX_PATH`), the variant exact else its
+  generic twin, headers of its system, the multi-config configurations checked, sha256; `[providers.<name>] folder`
+  in `cs-workspace.local.toml` (a warning in every run, never in a generated workflow). Direct providers only: the
+  chain (a provider's providers), version clashes, one download per package and the variant mapping beyond the
+  generic twin: the user's question of 2026-12-11, next.
 - **S3e** local releases in use (B20: `[providers.X] folder = "…"`, the warning, `ci` refuses, the chain checked);
   the smoke releases locally and a consumer downloads it.
 - **S3f** GitHub before S7 (user, 2026-12-11: not waiting for S7): the generated workflow uploads each variant's
   archives and record as artifacts, a last job merges the manifest (an artifact too); the GitHub smoke runs it, tpbl
   as a dry run on demand. S7 adds only the release created on a tag (rehearsed with a `-test` pre-release).
 - **S3g** the download from GitHub Releases.
+- Later, from the user (2026-12-11), small: a repository's own `git=` (a base URL, the name appended as the project's:
+  several repositories of another organisation; `url=` stays for one), the same for a provider's GitHub release (its
+  organisation, S3g); `api.project.standard_profiles()` (checkout, checkout-build, build, release: the project API's
+  tags, not csCMake's), `p.recipe(profiles=standard_profiles())`, the tpbl preview using it.
 
 Elsewhere: csCMake's presets for `orin` (its registry names it; the presets and their flags, e.g.
 `-mcpu=cortex-a78ae`, a csCMake release); GitHub has no Jetson runner: the workflow's profile leaves `orin` out by its
