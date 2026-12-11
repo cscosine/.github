@@ -1407,7 +1407,9 @@ the manifest and its record merged again. A consumer reads the manifest, takes i
     the user may want the compiler first (a recipe or developer setting, the order of `Difference`).
   - A summary in the GUI / TUI of what was picked when not the exact variant (per variant: the provider, the variant
     taken, its differences or the recipe's choice, the trail), not only in the step's log: the view-model decides it
-    from the provide step's result (data, not parsed text), the shells draw it.
+    from the provide step's result (data, not parsed text), the shells draw it. Done (`bc7db05`): the GUI's
+    Providers tab (`Providers [N]`: variant, why, taken, from), the TUI's panel (`n`); the parts read back from the
+    `provide.picked` note by `providing.read_picked`, beside `Picked.describe` (a recorded run keeps text only).
 - csCMake in `<workspace>/src/csCMake` (user, 2026-12-11), done: csCMake v1.4.0-rc3 (`3c444b9`; the `src` layout finds
   csCMake beside the project, `standalone` in `<project>/_csw/src/csCMake`, `sibling` removed, kept 1.4.0 by the user),
   csorchestrator `d0adb2c` (csCMake a checkout as any other, no `folder=`), the 21 forks' `feature/csorchestrator-1.0`
@@ -1420,8 +1422,9 @@ the manifest and its record merged again. A consumer reads the manifest, takes i
 - **S3g** the download from GitHub Releases.
 - Later, from the user (2026-12-11), small: a repository's own `git=` (a base URL, the name appended as the project's:
   several repositories of another organisation; `url=` stays for one), the same for a provider's GitHub release (its
-  organisation, S3g); `api.project.standard_profiles()` (checkout, checkout-build, build, release: the project API's
-  tags, not csCMake's), `p.recipe(profiles=standard_profiles())`, the tpbl preview using it.
+  organisation, S3g). `api.project.standard_profiles()` done (`95f064c`): checkout, checkout-build, build, release
+  (`StandardProfile`), by the project API's tags; checkout-build and build take the providers too; the tpbl preview
+  uses it.
 
 Elsewhere: csCMake's presets for `orin` (its registry names it; the presets and their flags, e.g.
 `-mcpu=cortex-a78ae`, a csCMake release); GitHub has no Jetson runner: the workflow's profile leaves `orin` out by its
