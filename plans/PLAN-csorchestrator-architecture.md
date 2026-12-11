@@ -1320,6 +1320,42 @@ not `nano` (the original Nano: JetPack 4, Ubuntu 18.04, out of reach).
   3. `generate github`: an `orin` variant on `ubuntu-22.04-arm`; CUDA in the `l4t-jetpack` r36 container, built
      without its GPU tests (a switch per variant: build only). Covered by csorchestrator's GitHub smoke workflow
      (the generator's runner, container and switch), no outside project.
+  As built (2026-12-11): csCMake `85762fd` (`feature/orin`, then `main`), `v1.4.0-rc2` (its smoke: the 8 `orin`
+  variants, Ubuntu 22.04 / 24.04, built and tested on the arm64 runners; `-mcpu=cortex-a78`: clang 14 / 18 do not
+  know `cortex-a78ae`); csorchestrator `b650a6a` (`orin_variants()`; `OffByDefault.MORE_SPECIFIC`, a generic twin
+  runs when chosen, `SkipReason.OFF_BY_DEFAULT`) and `20b4927` (the generator already sends an arm64 variant to the
+  arm64 image: no build-only switch needed; the GitHub smoke builds an `orin` variant). The CUDA container (the
+  `l4t-jetpack` images) comes with csopencvcuda (S7).
+- Later, another board (user, 2026-12-11): one `ArchitectureVariant`, one probe line, a `cscmake.<board>_variants()`
+  and csCMake's preset; a Raspberry Pi on Ubuntu is that; on Raspberry Pi OS (Debian) it needs a Debian OS version
+  (csCMake, csorchestrator, the probe) and a Debian container on GitHub. A board GitHub cannot build: a "local only"
+  mark that leaves it out of the workflow.
+
+### S3, planned (2026-12-11, with the user)
+
+The release format: **one manifest per release** (`<project>-<version>.csOrchestratorManifest`, JSON,
+`csorchestrator-release/1`): what the recipe expects (`packages`: kind, depends, test_depends; `expected_variants`),
+and `variants`: each variant's **record**, as written by its build (`csorchestrator-record/1`: built where / when /
+with which csorchestrator and csCMake; `sources`: ref, commit, local changes per repository; `packages`: version
+from the installed CMake version file, configurations, archive, sha256). The records are intermediate (workspace
+files locally, artifacts in CI); the release step merges them into the manifest only when every check passes (same
+project and version; every expected variant present, else the missing named; every package in every variant; one
+version per package across variants; archives present and matching). A variant added later (a board built locally):
+the manifest and its record merged again. A consumer reads the manifest, takes its variant's section (best match:
+`orin`, else its generic twin), checks the configurations its multi-config build declares. No 0.1.x reader.
+
+- **S3a** the data (domain): expected contents from the recipe, the record, the manifest, the merge and its checks.
+- **S3b** the archives and the record of a variant (a packaging step per published repository).
+- **S3c** the release step and the local store (`~/.cs/releases/<project>/<version>/`, `releases = "…"`,
+  `--version`); tried locally on tpbl.
+- **S3d** providers in the recipe (`p.provider(name, version=)`, `depends_on(provider.package(...))`) and their
+  download (best match, sha256, unpacked into `<workspace>/install/<variant>/<repo>`; the configuration check).
+- **S3e** local releases in use (B20: `[providers.X] store = "local"`, the warning, `ci` refuses, the chain checked);
+  the smoke releases locally and a consumer downloads it.
+- **S3f** GitHub before S7 (user, 2026-12-11: not waiting for S7): the generated workflow uploads each variant's
+  archives and record as artifacts, a last job merges the manifest (an artifact too); the GitHub smoke runs it, tpbl
+  as a dry run on demand. S7 adds only the release created on a tag (rehearsed with a `-test` pre-release).
+- **S3g** the download from GitHub Releases.
 
 Elsewhere: csCMake's presets for `orin` (its registry names it; the presets and their flags, e.g.
 `-mcpu=cortex-a78ae`, a csCMake release); GitHub has no Jetson runner: the workflow's profile leaves `orin` out by its
