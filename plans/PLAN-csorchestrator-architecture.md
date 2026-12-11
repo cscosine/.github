@@ -1381,8 +1381,22 @@ the manifest and its record merged again. A consumer reads the manifest, takes i
   in `cs-workspace.local.toml` (a warning in every run, never in a generated workflow). Direct providers only: the
   chain (a provider's providers), version clashes, one download per package and the variant mapping beyond the
   generic twin: the user's question of 2026-12-11, next.
-- **S3e** local releases in use (B20: `[providers.X] folder = "…"`, the warning, `ci` refuses, the chain checked);
-  the smoke releases locally and a consumer downloads it.
+- **S3e** provider chains (user, 2026-12-11; replaces "local releases in use": the folder came with S3d). 0.1.x's
+  features, kept: a provider's own providers reached recursively; two versions of one provider refused; a package
+  reached by several paths unpacked once; the variant mapping (csqt6's `qt6_mapping`) at every level.
+  - A manifest records its providers (name, version) and per package the provider packages it is built against
+    (`Use.BUILD`), and each variant's platform (the variants are data, not names to parse).
+  - One `provide` step per variant (instead of one per provider: the graph is resolved whole): every provider of the
+    chain, its version checked against every path to it and against the recipe's, each package once, a package name
+    of two providers refused; everything checked before anything is unpacked, every problem at once.
+  - The variant, one rule instead of mapping functions: the consumer's exact variant, else the most compatible one:
+    same OS, version, architecture; its architecture variant else generic; any generator (the configuration check
+    stays); a compatible compiler (gcc / clang on Linux: libstdc++; MSVC / clang-cl, an older MSVC for a newer one).
+    Escape hatch in the consumer's recipe: `p.provider(..., variant=function)`, the provider's variants for a
+    consumer's, best first; declaring a provider reached only through the chain sets its version and mapping there.
+  - Visibility (user): per provider the variant picked and why (exact; automatic, with each difference; the recipe's
+    function) and the trail that brought it (the recipe → csfoundation 0.1.0 (csVisOpenGL) → csqt6 6.11.1 (qt6)).
+  - Each provider of the chain needs its `[providers.X] folder` until S3g (a missing one named, with its trail).
 - **S3f** GitHub before S7 (user, 2026-12-11: not waiting for S7): the generated workflow uploads each variant's
   archives and record as artifacts, a last job merges the manifest (an artifact too); the GitHub smoke runs it, tpbl
   as a dry run on demand. S7 adds only the release created on a tag (rehearsed with a `-test` pre-release).
