@@ -1299,13 +1299,27 @@ not `nano` (the original Nano: JetPack 4, Ubuntu 18.04, out of reach).
   the variants that are on, a step id over its variants collapsed under a summing line). A recipe of tpbl's size
   showed quadratic paths (claim check, need lookup, the shells' group lines): fixed, a 3150-step test guards them.
   S4c-3: a Variants tab (next to Steps and Graph; the TUI's panel on `a`) instead of the toolbar row: every variant,
-  on / off, why not here, its steps and its run's progress. Low priority, later: a click on a variant's row filters
-  the Steps tree to it (what is shown, not what runs), worth it on hosts with several variants (Windows, macOS).
+  on / off, why not here, its steps and its run's progress. (A click on a variant's row filtering the Steps tree:
+  dropped, user 2026-12-11, not a real use case.)
   S4c-3 `b90bb50`. S4c-4 `9f97026`: the Graph tab is a dependency graph of repositories (a build and its checkout
   one node, the needs as arrows, transitively reduced; what every other node depends on, csCMake, one `*` note; the
   standalone nodes apart, hidden by "Only dependencies" / `describe --dependencies-only`); Mermaid the same graph.
 - **S4d** the recipes: the smoke recipe lists every variant of the host's OS; third_party_base_libs runs locally
   without a wrapper; `host_variant()` of the tpbl preview goes.
+  As built (2026-12-11) `3aeb6d3`: `cscmake.default_variants(host=None)` (the 20; those of one OS); the smoke recipe
+  builds in the default variants of its OS, in every configuration of its projects (a multi-config build configures
+  every configuration of the project: its needs installed in each; to check on a real tpbl build, whose libraries are
+  built in debug and release only). Later: tpbl's `_variants()` becomes `cscmake.default_variants()`.
+- **S4e** Orin (user, 2026-12-11):
+  1. csCMake: the `orin` variants (Ubuntu 22.04 arm64, gcc and clang, Ninja; `-mcpu=cortex-a78ae`, CUDA `sm_87`) in
+     `variants.json`, the presets regenerated, an rc; its CI builds and tests them on `ubuntu-22.04-arm` (the flags,
+     the presets, the binaries run on a Neoverse runner).
+  2. csorchestrator: `cscmake.orin_variants()` (AGX, NX, Nano alike: one CPU, one GPU); a generic variant whose
+     family has one made for this machine runs here, off by default (a toggle / `--variant` turns it on: generic and
+     orin side by side, e.g. to compare performance), instead of not running.
+  3. `generate github`: an `orin` variant on `ubuntu-22.04-arm`; CUDA in the `l4t-jetpack` r36 container, built
+     without its GPU tests (a switch per variant: build only). Covered by csorchestrator's GitHub smoke workflow
+     (the generator's runner, container and switch), no outside project.
 
 Elsewhere: csCMake's presets for `orin` (its registry names it; the presets and their flags, e.g.
 `-mcpu=cortex-a78ae`, a csCMake release); GitHub has no Jetson runner: the workflow's profile leaves `orin` out by its
