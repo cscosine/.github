@@ -1397,6 +1397,17 @@ the manifest and its record merged again. A consumer reads the manifest, takes i
   - Visibility (user): per provider the variant picked and why (exact; automatic, with each difference; the recipe's
     function) and the trail that brought it (the recipe → csfoundation 0.1.0 (csVisOpenGL) → csqt6 6.11.1 (qt6)).
   - Each provider of the chain needs its `[providers.X] folder` until S3g (a missing one named, with its trail).
+
+  As built (2026-12-11) `2ece2a1`: `domain.providing.resolve` (breadth first, the shortest trail; manifests and
+  archive checks through the store's functions), `platform.compatible` / `most_compatible`, `Picked.describe` (`csqt6
+  6.11.1: <variant> (the most compatible: another compiler), from the recipe -> csfoundation 0.1.0 (csVisOpenGL)`);
+  a declared provider nothing reaches and a folder no provider reaches: warnings. Follow-ups (user, 2026-12-11):
+  - The weight of the differences personalisable by the user: by default the architecture variant before the
+    compiler (an `orin` clang consumer takes the `orin` gcc package before the generic clang one, both libstdc++);
+    the user may want the compiler first (a recipe or developer setting, the order of `Difference`).
+  - A summary in the GUI / TUI of what was picked when not the exact variant (per variant: the provider, the variant
+    taken, its differences or the recipe's choice, the trail), not only in the step's log: the view-model decides it
+    from the provide step's result (data, not parsed text), the shells draw it.
 - **S3f** GitHub before S7 (user, 2026-12-11: not waiting for S7): the generated workflow uploads each variant's
   archives and record as artifacts, a last job merges the manifest (an artifact too); the GitHub smoke runs it, tpbl
   as a dry run on demand. S7 adds only the release created on a tag (rehearsed with a `-test` pre-release).
