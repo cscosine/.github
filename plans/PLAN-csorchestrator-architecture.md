@@ -1294,6 +1294,12 @@ not `nano` (the original Nano: JetPack 4, Ubuntu 18.04, out of reach).
 - **S4c** the run: a local run keeps the variants that run here (the others shown, greyed, with the reason, in
   `describe` and the UIs; never an error); `--variant <name or compiler>`; variant toggles in the GUI / TUI as the
   configurations'. `generate github` does not look at the host.
+  As built (2026-12-11): S4a, S4b `ffab31a`; S4c-1 `954c26d` (the probe in the CLI, `SkipReason.NOT_HERE` /
+  `NOT_CHOSEN`, `--variant`, describe's lines); S4c-2 `f7ee069` (a toggle row in the GUI / TUI; the tree draws only
+  the variants that are on, a step id over its variants collapsed under a summing line). A recipe of tpbl's size
+  showed quadratic paths (claim check, need lookup, the shells' group lines): fixed, a 3150-step test guards them.
+  S4c-3: a Variants tab (next to Steps and Graph) instead of the toolbar row: every variant, on / off, why not here,
+  its steps and its run's progress.
 - **S4d** the recipes: the smoke recipe lists every variant of the host's OS; third_party_base_libs runs locally
   without a wrapper; `host_variant()` of the tpbl preview goes.
 
