@@ -1345,6 +1345,13 @@ the manifest and its record merged again. A consumer reads the manifest, takes i
 `orin`, else its generic twin), checks the configurations its multi-config build declares. No 0.1.x reader.
 
 - **S3a** the data (domain): expected contents from the recipe, the record, the manifest, the merge and its checks.
+  As built (2026-12-11) `a4bc46c`: `domain.release` (`Expected`, `Record`, `Manifest`, `merge` and its checks, the
+  JSON data both ways); `Repo.depends_on(..., use=Use.TEST)` (user: one call per use; `Published.test_depends`).
+  Kinds of dependency for later, each a value of `Use` when a project needs it: `PRIVATE` (a static library inside
+  another: its consumers need nothing; shared, still at run time), `TOOL` (run by the build: the build machine's
+  variant, cross-compiling only), `RUNTIME` (plugins: with deployment). A dependency in some variants only (0.1.x's
+  mapping functions, csqt6) is a condition, not a use: with S3d / S7, when csqt6 moves. The graph does not yet draw a
+  test-only dependency apart (the steps' needs do not say it).
 - **S3b** the archives and the record of a variant (a packaging step per published repository).
 - **S3c** the release step and the local store (`~/.cs/releases/<project>/<version>/`, `releases = "…"`,
   `--version`); tried locally on tpbl.
