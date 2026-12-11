@@ -47,8 +47,8 @@ Decided with the user (details in §3b, §5, §6):
 - **Built in vertical slices** (§5): each slice adds one kind of step end to end (domain, local handler, GitHub
   translation, TUI and GUI) and runs it on an offline smoke project; the real projects move after the slices. The TUI
   and GUI exist from S0 as thin front ends over a shared view-model; the recipes of 0.1.x are kept as reference.
-- **Local releases** (B20): a project releases to a local folder with the same layout and manifest as a GitHub
-  release, and a consumer takes a provider from there: the release train can be rehearsed locally (e.g. a local
+- **Local releases** (B20): a project releases into its workspace (`_csw/release/<project>-<version>/`), the same
+  files and manifest as a GitHub release, and a consumer takes a provider from such a folder: the release train can be rehearsed locally (e.g. a local
   third_party_base_libs → csfoundation) before any tag. Releases are the last difference between a local run and CI.
 
 ## 0. Summary
@@ -730,15 +730,15 @@ What runs is decided by the profile and what is on disk (are the inputs there?);
 A local run and a GitHub run already do the same checkout, download and build; only the release is GitHub's. Make it
 a step like the others, with a **ReleaseStore** as its target (B5):
 
-- **Publish locally**: the `release` step of a local profile writes to `LocalFolder`
-  (`~/.cs/releases/<project>/<version>/` by default, `releases = "…"` in `cs-workspace.local.toml`): the per-variant
-  archives, the manifest, the bundle, sha256 of each, **the same layout and manifest as a GitHub release**. Version:
-  the recipe's, or one given on the command line (`--version 0.2.0-rc1`); a local release may be overwritten.
+- **Publish locally**: the `release` step writes into the workspace, `<workspace>/release/<project>-<version>/`
+  (user, 2026-12-11: no hidden folder, no store outside the workspace): the manifest and the archives, flat, **the
+  same files as a GitHub release's assets** (S3f's workflow makes the same folder, S7 uploads it as it is). Copying
+  it elsewhere is the developer's. Version: the recipe's (a tag's with S7); a local release is made again whole.
 - **Provenance**: the manifest records `store = local`, and for every repository built its ref, commit and whether
   it had local changes (allowed locally, recorded).
-- **Consume locally**: a provider takes its store from `cs-workspace.local.toml`
-  (`[providers.third_party_base_libs] store = "local"`, optionally `version = "…"`); the download step is the same
-  code with another store (sha256 checked the same way). Every run shows the warning; the `ci` profile and a tag
+- **Consume locally**: a provider takes a release folder from `cs-workspace.local.toml`
+  (`[providers.third_party_base_libs] folder = "../third_party_base_libs/_csw/release/tpbl-1.0.0"`, as a checkout's
+  `path`); read as a downloaded release is (sha256 checked the same way). Every run shows the warning; the `ci` profile and a tag
   build refuse a local store.
 - **Consistency at configure**: a chain of local releases must agree: if csfoundation was released locally against a
   local third_party_base_libs, its consumer uses that one too (from the manifests' provenance), else configure stops
@@ -1361,11 +1361,15 @@ the manifest and its record merged again. A consumer reads the manifest, takes i
   first variant (`Expected.headers_from`). `release-manifest` (user's name; bold in the tree, not in the graph): the
   variant's record, `<project>-<version>-<variant>.csOrchestratorManifestPart`. `Project(version=)` needed to
   publish. The GitHub handlers write nothing until S3f. Tried locally on the tpbl preview (user).
-- **S3c** the release step and the local store (`~/.cs/releases/<project>/<version>/`, `releases = "…"`,
-  `--version`); tried locally on tpbl.
+- **S3c** the release step (user, 2026-12-11: in the workspace, no store outside it): `release`, common, after
+  every variant's `release-manifest`, merges the parts in the workspace into
+  `<workspace>/release/<project>-<version>/` (manifest and archives, flat, as a GitHub release's assets); locally the
+  variants not built a warning (a partial release), on GitHub (S3f) an error. No `--version` (the recipe's; a tag's
+  with S7); no merge into an existing release yet (a board's variant added later: an extra when needed). Tried
+  locally on tpbl.
 - **S3d** providers in the recipe (`p.provider(name, version=)`, `depends_on(provider.package(...))`) and their
   download (best match, sha256, unpacked into `<workspace>/install/<variant>/<repo>`; the configuration check).
-- **S3e** local releases in use (B20: `[providers.X] store = "local"`, the warning, `ci` refuses, the chain checked);
+- **S3e** local releases in use (B20: `[providers.X] folder = "…"`, the warning, `ci` refuses, the chain checked);
   the smoke releases locally and a consumer downloads it.
 - **S3f** GitHub before S7 (user, 2026-12-11: not waiting for S7): the generated workflow uploads each variant's
   archives and record as artifacts, a last job merges the manifest (an artifact too); the GitHub smoke runs it, tpbl
