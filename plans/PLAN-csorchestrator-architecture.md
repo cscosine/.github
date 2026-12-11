@@ -1301,6 +1301,9 @@ not `nano` (the original Nano: JetPack 4, Ubuntu 18.04, out of reach).
   S4c-3: a Variants tab (next to Steps and Graph; the TUI's panel on `a`) instead of the toolbar row: every variant,
   on / off, why not here, its steps and its run's progress. Low priority, later: a click on a variant's row filters
   the Steps tree to it (what is shown, not what runs), worth it on hosts with several variants (Windows, macOS).
+  S4c-3 `b90bb50`. S4c-4 `9f97026`: the Graph tab is a dependency graph of repositories (a build and its checkout
+  one node, the needs as arrows, transitively reduced; what every other node depends on, csCMake, one `*` note; the
+  standalone nodes apart, hidden by "Only dependencies" / `describe --dependencies-only`); Mermaid the same graph.
 - **S4d** the recipes: the smoke recipe lists every variant of the host's OS; third_party_base_libs runs locally
   without a wrapper; `host_variant()` of the tpbl preview goes.
 
