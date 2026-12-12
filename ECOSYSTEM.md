@@ -6,65 +6,65 @@ edit: change the repositories, or the script.
 ## Needs attention
 
 - [csBlockMatrix](https://github.com/cscosine/csBlockMatrix)
-  - template v1.4.2, latest is v1.5.0 (`copier update`)
+  - template v1.4.2, latest is v1.5.1 (`copier update`)
 - [csCamera](https://github.com/cscosine/csCamera)
-  - template v1.4.2, latest is v1.5.0 (`copier update`)
+  - template v1.4.2, latest is v1.5.1 (`copier update`)
 - [csCMake](https://github.com/cscosine/csCMake)
-  - template v1.4.2, latest is v1.5.0 (`copier update`)
+  - template v1.4.2, latest is v1.5.1 (`copier update`)
 - [csCore](https://github.com/cscosine/csCore)
-  - template v1.4.2, latest is v1.5.0 (`copier update`)
+  - template v1.4.2, latest is v1.5.1 (`copier update`)
 - [csfoundation](https://github.com/cscosine/csfoundation)
-  - csCMake 1.3.0, latest is v1.4.0-rc2
-  - template v1.4.2, latest is v1.5.0 (`copier update`)
+  - csCMake 1.3.0, latest is v1.4.0-rc3
+  - template v1.4.2, latest is v1.5.1 (`copier update`)
   - csorchestrator v0.1.4, latest is v0.1.5 (answer `csorchestrator_version`, then `copier update`)
   - `main` csfoundation failure (https://github.com/cscosine/csfoundation/actions/runs/47838220792)
 - [csImgTracker](https://github.com/cscosine/csImgTracker)
-  - csCMake 1.3.0, latest is v1.4.0-rc2
-  - template v1.4.2, latest is v1.5.0 (`copier update`)
+  - csCMake 1.3.0, latest is v1.4.0-rc3
+  - template v1.4.2, latest is v1.5.1 (`copier update`)
   - csorchestrator v0.1.4, latest is v0.1.5 (answer `csorchestrator_version`, then `copier update`)
   - `main` csImgTracker failure (https://github.com/cscosine/csImgTracker/actions/runs/47863262670)
 - [csLie](https://github.com/cscosine/csLie)
-  - template v1.4.2, latest is v1.5.0 (`copier update`)
+  - template v1.4.2, latest is v1.5.1 (`copier update`)
 - [csNelson](https://github.com/cscosine/csNelson)
-  - template v1.4.2, latest is v1.5.0 (`copier update`)
+  - template v1.4.2, latest is v1.5.1 (`copier update`)
 - [csopencvcpu](https://github.com/cscosine/csopencvcpu)
-  - csCMake 1.3.0, latest is v1.4.0-rc2
-  - template v1.4.2, latest is v1.5.0 (`copier update`)
+  - csCMake 1.3.0, latest is v1.4.0-rc3
+  - template v1.4.2, latest is v1.5.1 (`copier update`)
   - csorchestrator v0.1.4, latest is v0.1.5 (answer `csorchestrator_version`, then `copier update`)
 - [csopencvcuda](https://github.com/cscosine/csopencvcuda)
-  - csCMake 1.3.0, latest is v1.4.0-rc2
-  - template v1.4.2, latest is v1.5.0 (`copier update`)
+  - csCMake 1.3.0, latest is v1.4.0-rc3
+  - template v1.4.2, latest is v1.5.1 (`copier update`)
   - csorchestrator v0.1.4, latest is v0.1.5 (answer `csorchestrator_version`, then `copier update`)
 - [csoptimization](https://github.com/cscosine/csoptimization)
-  - csCMake 1.3.0, latest is v1.4.0-rc2
-  - template v1.4.2, latest is v1.5.0 (`copier update`)
+  - csCMake 1.3.0, latest is v1.4.0-rc3
+  - template v1.4.2, latest is v1.5.1 (`copier update`)
   - csorchestrator v0.1.4, latest is v0.1.5 (answer `csorchestrator_version`, then `copier update`)
   - `main` csoptimization failure (https://github.com/cscosine/csoptimization/actions/runs/47850197035)
 - [csorchestrator](https://github.com/cscosine/csorchestrator)
-  - template v1.4.2, latest is v1.5.0 (`copier update`)
+  - template v1.4.2, latest is v1.5.1 (`copier update`)
 - [csqt6](https://github.com/cscosine/csqt6)
-  - template v1.4.2, latest is v1.5.0 (`copier update`)
+  - template v1.4.2, latest is v1.5.1 (`copier update`)
   - csorchestrator v0.1.4, latest is v0.1.5 (answer `csorchestrator_version`, then `copier update`)
 - [csSkiTracker](https://github.com/cscosine/csSkiTracker)
-  - csCMake 1.3.0, latest is v1.4.0-rc2
-  - template v1.4.2, latest is v1.5.0 (`copier update`)
+  - csCMake 1.3.0, latest is v1.4.0-rc3
+  - template v1.4.2, latest is v1.5.1 (`copier update`)
   - csorchestrator v0.1.4, latest is v0.1.5 (answer `csorchestrator_version`, then `copier update`)
   - `main` csSkiTracker failure (https://github.com/cscosine/csSkiTracker/actions/runs/47872121137)
 - [csVisOpenGL](https://github.com/cscosine/csVisOpenGL)
-  - template v1.4.2, latest is v1.5.0 (`copier update`)
+  - template v1.4.2, latest is v1.5.1 (`copier update`)
 - [csWiki](https://github.com/cscosine/csWiki)
-  - template v1.4.2, latest is v1.5.0 (`copier update`)
+  - template v1.4.2, latest is v1.5.1 (`copier update`)
 - [fmt-eigen](https://github.com/cscosine/fmt-eigen)
-  - template v1.4.2, latest is v1.5.0 (`copier update`)
+  - template v1.4.2, latest is v1.5.1 (`copier update`)
   - 1 commit(s) on `main` since v1.0.1, version still 1.0.1 (bump it: CONTRIBUTING.md, Versions)
 - [NamedType](https://github.com/cscosine/NamedType)
-  - template v1.4.2, latest is v1.5.0 (`copier update`)
+  - template v1.4.2, latest is v1.5.1 (`copier update`)
 - [tclap](https://github.com/cscosine/tclap)
-  - template v1.4.2, latest is v1.5.0 (`copier update`)
+  - template v1.4.2, latest is v1.5.1 (`copier update`)
   - 1 commit(s) on `main` since v1.0.1, version still 1.0.1 (bump it: CONTRIBUTING.md, Versions)
 - [third_party_base_libs](https://github.com/cscosine/third_party_base_libs)
-  - csCMake 1.3.0, latest is v1.4.0-rc2
-  - template v1.4.2, latest is v1.5.0 (`copier update`)
+  - csCMake 1.3.0, latest is v1.4.0-rc3
+  - template v1.4.2, latest is v1.5.1 (`copier update`)
   - csorchestrator v0.1.4, latest is v0.1.5 (answer `csorchestrator_version`, then `copier update`)
 - [unordered_dense](https://github.com/cscosine/unordered_dense)
   - upstream has v5.4.0 (we are on v5.3.3)
@@ -78,10 +78,10 @@ started (Europe/Rome; 🕰️ older than 8 days).
 | Repository | `main` (each workflow) | Last tag build | `stable` |
 |---|---|---|---|
 | [cs-pre-commit-hooks](https://github.com/cscosine/cs-pre-commit-hooks) | ✅ [ci](https://github.com/cscosine/cs-pre-commit-hooks/actions/runs/47725122631) 07 Dec 01:51 | `v1.1.0` ✅ [release](https://github.com/cscosine/cs-pre-commit-hooks/actions/runs/46482239640) 30 Nov 19:15 🕰️ | – |
-| [cs-project-template](https://github.com/cscosine/cs-project-template) | ✅ [ci](https://github.com/cscosine/cs-project-template/actions/runs/48423750045) 09 Dec 23:46 | `v1.5.0` ✅ [ci](https://github.com/cscosine/cs-project-template/actions/runs/47131277985) 03 Dec 15:50 🕰️ | – |
+| [cs-project-template](https://github.com/cscosine/cs-project-template) | ✅ [ci](https://github.com/cscosine/cs-project-template/actions/runs/48893966730) 11 Dec 23:59 | `v1.5.1` ✅ [ci](https://github.com/cscosine/cs-project-template/actions/runs/48896565454) 12 Dec 00:17 | – |
 | [csBlockMatrix](https://github.com/cscosine/csBlockMatrix) | ✅ [checks](https://github.com/cscosine/csBlockMatrix/actions/runs/46644177672) 01 Dec 13:14 🕰️ | – | – |
 | [csCamera](https://github.com/cscosine/csCamera) | ✅ [checks](https://github.com/cscosine/csCamera/actions/runs/46684195896) 01 Dec 16:51 🕰️ | – | – |
-| [csCMake](https://github.com/cscosine/csCMake) | ✅ [checks](https://github.com/cscosine/csCMake/actions/runs/48800335265) 11 Dec 15:15<br>✅ [ci](https://github.com/cscosine/csCMake/actions/runs/48800335560) 11 Dec 15:15<br>✅ [docs](https://github.com/cscosine/csCMake/actions/runs/48800335482) 11 Dec 15:15<br>✅ [smoke](https://github.com/cscosine/csCMake/actions/runs/48800335701) 11 Dec 15:15 | `v1.4.0-rc2` ✅ [release](https://github.com/cscosine/csCMake/actions/runs/48802689684) 11 Dec 15:55 | ✅ [docs](https://github.com/cscosine/csCMake/actions/runs/46846962609) 02 Dec 10:02 🕰️ |
+| [csCMake](https://github.com/cscosine/csCMake) | ✅ [checks](https://github.com/cscosine/csCMake/actions/runs/48892081220) 11 Dec 23:46<br>✅ [ci](https://github.com/cscosine/csCMake/actions/runs/48892080684) 11 Dec 23:46<br>✅ [docs](https://github.com/cscosine/csCMake/actions/runs/48892080712) 11 Dec 23:46<br>✅ [smoke](https://github.com/cscosine/csCMake/actions/runs/48892080742) 11 Dec 23:46 | `v1.4.0-rc3` ✅ [release](https://github.com/cscosine/csCMake/actions/runs/48892086692) 11 Dec 23:46 | ✅ [docs](https://github.com/cscosine/csCMake/actions/runs/46846962609) 02 Dec 10:02 🕰️ |
 | [csCore](https://github.com/cscosine/csCore) | ✅ [checks](https://github.com/cscosine/csCore/actions/runs/46684161058) 01 Dec 16:51 🕰️ | – | – |
 | [csfoundation](https://github.com/cscosine/csfoundation) | ✅ [checks](https://github.com/cscosine/csfoundation/actions/runs/46782253764) 02 Dec 01:50 🕰️<br>❌ [csfoundation](https://github.com/cscosine/csfoundation/actions/runs/47838220792) 07 Dec 15:07 | `v0.4.0` ✅ [csfoundation](https://github.com/cscosine/csfoundation/actions/runs/46791750534) 02 Dec 03:00 🕰️ | – |
 | [csImgTracker](https://github.com/cscosine/csImgTracker) | ✅ [checks](https://github.com/cscosine/csImgTracker/actions/runs/46834963870) 02 Dec 08:43 🕰️<br>❌ [csImgTracker](https://github.com/cscosine/csImgTracker/actions/runs/47863262670) 07 Dec 17:11 | `v0.2.6` ✅ [csImgTracker](https://github.com/cscosine/csImgTracker/actions/runs/46800644829) 02 Dec 04:10 🕰️ | – |
@@ -113,7 +113,7 @@ than 8 days (the slot did not fire last week).
 |---|---|---|---|---|
 | Sun 14:30 | [csopencvcuda](https://github.com/cscosine/csopencvcuda) | csopencvcuda | 2 h 40 m – 4 h 28 m | ✅ [06 Dec 22:27](https://github.com/cscosine/csopencvcuda/actions/runs/47704004624) |
 | Sun 20:00 | [cs-pre-commit-hooks](https://github.com/cscosine/cs-pre-commit-hooks) | ci | 1 m – 11 m | ✅ [07 Dec 01:51](https://github.com/cscosine/cs-pre-commit-hooks/actions/runs/47725122631) |
-| Sun 20:00 | [cs-project-template](https://github.com/cscosine/cs-project-template) | ci | 1 m – 6 m | ✅ [07 Dec 02:03](https://github.com/cscosine/cs-project-template/actions/runs/47726414804) |
+| Sun 20:00 | [cs-project-template](https://github.com/cscosine/cs-project-template) | ci | 3 m – 12 m | ✅ [07 Dec 02:03](https://github.com/cscosine/cs-project-template/actions/runs/47726414804) |
 | Sun 20:15 | [csCMake](https://github.com/cscosine/csCMake) | ci | 9 m – 12 m | ✅ [07 Dec 02:12](https://github.com/cscosine/csCMake/actions/runs/47727455312) |
 | Sun 20:15 | [csorchestrator](https://github.com/cscosine/csorchestrator) | ci | 7 m – 11 m | ✅ [07 Dec 02:10](https://github.com/cscosine/csorchestrator/actions/runs/47727227780) |
 | Sun 20:15 | [csWiki](https://github.com/cscosine/csWiki) | ci | 2 m – 6 m | ✅ [07 Dec 02:14](https://github.com/cscosine/csWiki/actions/runs/47727667631) |
@@ -124,7 +124,7 @@ than 8 days (the slot did not fire last week).
 | Mon 05:10 | [csoptimization](https://github.com/cscosine/csoptimization) | csoptimization | 8 m – 32 m | ❌ [07 Dec 16:07](https://github.com/cscosine/csoptimization/actions/runs/47850197035) |
 | Mon 05:40 | [csImgTracker](https://github.com/cscosine/csImgTracker) | csImgTracker | 4 m – 23 m | ❌ [07 Dec 17:11](https://github.com/cscosine/csImgTracker/actions/runs/47863262670) |
 | Mon 06:10 | [csSkiTracker](https://github.com/cscosine/csSkiTracker) | csSkiTracker | 6 m – 28 m | ❌ [07 Dec 17:54](https://github.com/cscosine/csSkiTracker/actions/runs/47872121137) |
-| Daily 07:00 | [.github](https://github.com/cscosine/.github) | ecosystem | 3 m – 5 m | ⏳ [11 Dec 23:40](https://github.com/cscosine/.github/actions/runs/48891094745) |
+| Daily 07:00 | [.github](https://github.com/cscosine/.github) | ecosystem | 4 m – 5 m | ⏳ [12 Dec 22:15](https://github.com/cscosine/.github/actions/runs/49027230089) |
 
 ## Versions (outer projects)
 
@@ -132,7 +132,7 @@ than 8 days (the slot did not fire last week).
 |---|---|---|---|---|
 | [cs-pre-commit-hooks](https://github.com/cscosine/cs-pre-commit-hooks) | v1.1.0 | – | 0 | at the last final |
 | [cs-project-template](https://github.com/cscosine/cs-project-template) | – | – | – | – |
-| [csCMake](https://github.com/cscosine/csCMake) | v1.3.0 | v1.4.0-rc2 | 0 | at the last final |
+| [csCMake](https://github.com/cscosine/csCMake) | v1.3.0 | v1.4.0-rc3 | 0 | at the last final |
 | [csfoundation](https://github.com/cscosine/csfoundation) | v0.4.0 | – | 1 | at the last final |
 | [csImgTracker](https://github.com/cscosine/csImgTracker) | v0.2.6 | – | 3 | at the last final |
 | [csopencvcpu](https://github.com/cscosine/csopencvcpu) | v5.1.0-cpu.6 | – | 1 | at the last final |
@@ -209,7 +209,7 @@ flowchart LR
 
 ## Project template
 
-Latest template: v1.5.0
+Latest template: v1.5.1
 
 | Repository | Kind | Template | Answers |
 |---|---|---|---|

@@ -42,9 +42,9 @@ Linux, Windows and macOS.
 | Project | What it is | Release | Candidate | Last build |
 |---|---|---|---|---|
 | **Tooling** | | | | |
-| [csCMake](https://github.com/cscosine/csCMake) | CMake for families of C++ projects: targets, packages, presets for every platform | [v1.3.0](https://github.com/cscosine/csCMake/releases/tag/v1.3.0) | [v1.4.0-rc2](https://github.com/cscosine/csCMake/releases/tag/v1.4.0-rc2) | [✅ main](https://github.com/cscosine/csCMake/actions/runs/48800335560) |
+| [csCMake](https://github.com/cscosine/csCMake) | CMake for families of C++ projects: targets, packages, presets for every platform | [v1.3.0](https://github.com/cscosine/csCMake/releases/tag/v1.3.0) | [v1.4.0-rc3](https://github.com/cscosine/csCMake/releases/tag/v1.4.0-rc3) | [✅ main](https://github.com/cscosine/csCMake/actions/runs/48892080684) |
 | [csorchestrator](https://github.com/cscosine/csorchestrator) | One Python script per project: run locally or as a generated CI, releases as binary packages | – | – | [✅ main](https://github.com/cscosine/csorchestrator/actions/runs/47727227780) |
-| [cs-project-template](https://github.com/cscosine/cs-project-template) | Copier template: the shared files and rules of every repository, created and kept up to date | – | – | [✅ main](https://github.com/cscosine/cs-project-template/actions/runs/48423750045) |
+| [cs-project-template](https://github.com/cscosine/cs-project-template) | Copier template: the shared files and rules of every repository, created and kept up to date | – | – | [✅ v1.5.1](https://github.com/cscosine/cs-project-template/actions/runs/48896565454) |
 | [cs-pre-commit-hooks](https://github.com/cscosine/cs-pre-commit-hooks) | pre-commit hooks of every repository: gersemi with the csCMake signatures, cscmake-lint | [v1.1.0](https://github.com/cscosine/cs-pre-commit-hooks/releases/tag/v1.1.0) | – | [✅ main](https://github.com/cscosine/cs-pre-commit-hooks/actions/runs/47725122631) |
 | **Foundations** | | | | |
 | [third_party_base_libs](https://github.com/cscosine/third_party_base_libs) | Eigen, fmt, cpptrace, libassert, magic_enum, Catch2, ... built for every platform | [v0.1.3](https://github.com/cscosine/third_party_base_libs/releases/tag/v0.1.3) | – | [✅ main](https://github.com/cscosine/third_party_base_libs/actions/runs/47778183449) |
