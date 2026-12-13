@@ -1432,6 +1432,16 @@ the manifest and its record merged again. A consumer reads the manifest, takes i
   limit), refused today: the build folder is csCMake's short variant id (`CSCMAKE_CSV1_SUB_DIR_SHORT`), no matrix
   field needed. csqt6's own builder: a short build folder on Windows (0.1.x: `build-<execution id>`).
   Done (2026-12-13, csorchestrator `be28946`): `CsCMake(..., folders=BuildFolders.SHORT)`.
+- **S3g, as built** (2026-12-13, csorchestrator `c07940b`, `62f9c6d`): a provider's release is the GitHub release of
+  its tag `v<version>`, public, in `<git>/<name>`; downloaded into `<workspace>/downloads/`, the packages needed only,
+  each checked against the manifest's sha256. On a runner one step for every variant, `csorchestrator-ci provide`,
+  what each takes written in the step (no matrix fields); the same code as on a developer's machine.
+  - The release published by its tag comes with it (moved here from S7, user: a download needs a release something
+    published): pushing `v<version>` runs the workflow, its last job `publish` makes the GitHub release (`gh`), the
+    only job with write permission; `Triggers(release_tag=False)` leaves it out.
+  - The version is the recipe's: an rc and its final are two commits (a version bump, a build each). Left for S7: the
+    version from the tag, so that a final can be the commit of its last rc, as the organisation's rules say.
+  - First use: third_party_base_libs `v0.2.0-rc1` (`6bfe614`, on `feature/csorchestrator-1.0`), then csfoundation.
 - **csfoundation, first part** (2026-12-13, branch `feature/csorchestrator-1.0`, `813e974`): csCore (`std::optional`,
   `src-short`), csLie, csCamera (`src`) against third_party_base_libs 0.2.0 from its GitHub run's artifact; built and
   tested locally, gcc and clang on Ubuntu 22.04. Left: its workflow (S3g), clang's `libomp-dev` on the runners (S5),
