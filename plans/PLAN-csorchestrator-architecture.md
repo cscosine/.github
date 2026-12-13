@@ -1459,6 +1459,20 @@ the manifest and its record merged again. A consumer reads the manifest, takes i
   - In a generated workflow: installed after the providers' download, before the builds.
   - Left of S5: scripts with check and verify (CUDA, cuDNN; `On` is their condition too), the fixes of the runners (disk
     space, libunwind), `doctor`, brew / winget (no recipe has such a list today).
+- **csfoundation `v0.5.0-rc1`** (2026-12-13, `e4ea0d2`): published by its tag, 20 variants, 60 archives; built without
+  the quality checks (below), added after it (`c947c50`).
+- **csoptimization** (2026-12-13, branch `feature/csorchestrator-1.0`, `b5016a8`): csBlockMatrix, csNelson, version
+  0.3.0-rc1, against third_party_base_libs 0.2.0-rc1 and csfoundation 0.5.0-rc1; built and tested locally, gcc and
+  clang on Ubuntu 22.04. First run on GitHub: 49176939941 (`8e6a721`, with the quality checks). Not tagged.
+- **The quality checks** (2026-12-14, csorchestrator `be7994b`): `CsCMake(..., checks=(Check.TIDY, Check.COVERAGE,
+  Check.SANITIZE))`, on Linux, Clang, Ninja Multi-Config.
+  - A check named must run: one the project's build does not have is an error (0.1.x: "not enabled", green); one it has
+    and the recipe does not name is a warning (user).
+  - On GitHub in one job (Ubuntu 24.04 x64), last; a failed check fails the job, so the release. Locally only with
+    `run -p quality` (user: out of the normal runs).
+  - csCMake's build and test presets of the checks, not its workflow presets; no change of csCMake.
+  - Ubuntu 22.04's Clang 14: its AddressSanitizer crashes at random at the start (address randomisation; not under
+    `setarch -R`), and it counts fewer lines covered than 24.04's: csBlockMatrix is below its minimum there only.
 - **Deployments and their smoke tests** (user, 2026-12-13: every case 0.1.x supports), before csVisOpenGL, csImgTracker
   and csSkiTracker move: the deployments of `cs-deployments.json` archived, uploaded and released; a run of one,
   extracted from its archive in a temporary folder with a clean environment, in every configuration it lists; the
