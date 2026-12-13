@@ -1431,6 +1431,20 @@ the manifest and its record merged again. A consumer reads the manifest, takes i
 - **Before csfoundation moves** (S7): builds of projects on csCMake's `-short` layouts (csCore: the Windows path
   limit), refused today: the build folder is csCMake's short variant id (`CSCMAKE_CSV1_SUB_DIR_SHORT`), no matrix
   field needed. csqt6's own builder: a short build folder on Windows (0.1.x: `build-<execution id>`).
+  Done (2026-12-13, csorchestrator `be28946`): `CsCMake(..., folders=BuildFolders.SHORT)`.
+- **csfoundation, first part** (2026-12-13, branch `feature/csorchestrator-1.0`, `813e974`): csCore (`std::optional`,
+  `src-short`), csLie, csCamera (`src`) against third_party_base_libs 0.2.0 from its GitHub run's artifact; built and
+  tested locally, gcc and clang on Ubuntu 22.04. Left: its workflow (S3g), clang's `libomp-dev` on the runners (S5),
+  csVisOpenGL (csqt6 on 1.0, the deployments below). The provide step no longer checks configurations (`d82a4f8`,
+  user): the fallback is each csCMake project's (`MAPPED_TO`, `BASED_ON`).
+- **Deployments and their smoke tests** (user, 2026-12-13: every case 0.1.x supports), before csVisOpenGL, csImgTracker
+  and csSkiTracker move: the deployments of `cs-deployments.json` archived, uploaded and released; a run of one,
+  extracted from its archive in a temporary folder with a clean environment, in every configuration it lists; the
+  check an exit code (or any) and / or an assessor function of the project on the output; arguments with `{folder}`
+  (csSkiTracker's data file), a command per system, extra environment, a timeout; on a failure the output and the
+  files shipped, no error dialog on Windows. GUI ones on runners: `xvfb-run` on Linux, Mesa's llvmpipe on Windows
+  (pinned, sha256), the session on macOS; the deployment's `system-requirements.txt` installed first; nothing
+  installed on a developer's machine. API: `app.deployment("app").gui_smoke([...])` (B13).
 - Later, from the user (2026-12-11), small: a repository's own `git=` (a base URL, the name appended as the project's:
   several repositories of another organisation; `url=` stays for one), the same for a provider's GitHub release (its
   organisation, S3g). `api.project.standard_profiles()` done (`95f064c`): checkout, checkout-build, build, release
