@@ -38,9 +38,10 @@ Decided with the user (details in §3b, §5, §6):
 - **Robust by construction** (B19): expected failures are results; every boundary catches the unexpected and reports
   it as a probable bug with what a developer needs.
 - **Generated workflows stay a translation, native first** (B5 amended 2026-12-09): one or more native backend
-  steps per csorchestrator step (actions, `run:` of the tool's own command); `csorchestrator exec` only for a step
-  whose body is our own logic (release download and sha256 check, manifests, packaging), declared by its handler. A
-  workflow without such a step never installs csorchestrator.
+  steps per csorchestrator step (actions, `run:` of the tool's own command); `csorchestrator-ci` only for a step
+  whose body is our own logic (release download and sha256 check, manifests, packaging), declared by its handler, every
+  value on its line: the recipe is never read on the runner (user, 2026-12-13). A workflow without such a step never
+  installs csorchestrator.
 - **Distribution**: git tags, pip from the tag; a wheel only if install time matters in CI; no PyPI.
 - **Backends**: GitHub only; a written feasibility assessment of GitLab and Jenkins; local containers parked
   (development and builds stay native).
@@ -61,7 +62,7 @@ Decided with the user (details in §3b, §5, §6):
 | Dependencies | Downloaded while `create_orchestrator()` runs; release tags typed by hand in every consumer | `configure` stage: the resolved plan (a cache, runnable-here per variant and step), no lock file (§3b); `create_orchestrator()` pure |
 | Running | Everything, on every host-compatible variant | Profiles (default and local): steps, their actions and extras, variant and configuration filters, dependency awareness (B15) |
 | Privileges | `sudo apt install` runs locally unless the script remembered to skip it | Steps declare effects; policy `print / ask / apply / skip`; one pre-flight before the run |
-| Backends | GitHub Actions (YAML with inline Python) | Native translation, `csorchestrator exec` only for our own logic (B5); local containers; GitLab if needed |
+| Backends | GitHub Actions (YAML with inline Python) | Native translation, `csorchestrator-ci` only for our own logic (B5); local containers; GitLab if needed |
 | Interfaces | CLI (`run`, `describe`, `generate-github-workflow`) | CLI + Textual TUI + PySide6 GUI (live output, interruption) + generated VS Code tasks |
 | Checkout | A temporary clone per repository and per run to check it; a dirty repository or another branch stops the run | `git ls-remote` / one fetch, in parallel; a policy per repository (`auto`, `keep`, `update`, `strict`, `reset`); local overrides (`path`, `ref`) in a workspace file |
 | Project API | Functions with up to ~26 parameters, parallel dicts keyed by name, split between `<name>_project.py` and `<name>_config.py`; build order = dict order | Objects: `Project`, `Repo`, `Provider`, `depends_on`, `build`, `publish`; build order from the graph; manifests generated from it, `*_config.py` no longer needed; low-level steps as the escape hatch |
@@ -303,11 +304,11 @@ Common prerequisites: B1 (handlers), B3 (neutral values), a variant → runner t
 abstraction (GitHub Releases, local folder; later GitLab packages, S3 / Artifactory) replacing the GitHub-specific
 `ManifestGithub` / `github_release_download`.
 
-**Runner exec mode** (amended 2026-12-09, native first; see B5 in §4): a step translates to native backend steps
+**Our own logic on a runner** (amended 2026-12-09, native first, and 2026-12-13, no recipe there; see B5 in §4): a step translates to native backend steps
 whenever it can (checkout, toolchain setup, every cmake / ctest command, `setup-msvc`, upload-artifact, cache). Only a
 step whose body is our own logic (release download and sha256 check, manifests, packaging, values known on the
-runner only) runs `csorchestrator exec --step <id> --variant <v>` after a pinned `pip install`, instead of inline
-Python and the vendored `csorchestratorsdk/` (removed). The generated workflow's snapshot shows every `exec`.
+runner only) runs a `csorchestrator-ci` command, every value on its line, after a pinned `pip install`, instead of
+inline Python and the vendored `csorchestratorsdk/` (removed). The generated workflow's snapshot shows every one.
 
 Order: abstractions (they simplify GitHub too) → local containers → GitLab when a real user needs it → Jenkins on
 demand.
@@ -624,9 +625,10 @@ workflow generation) and was removed in 0.1.2.
   and `_VERIFY_CUDA_SCRIPT_LINUX` in its `*_config.py`, already idempotent shell).
 - **B5**: generated workflows stay a translation: native backend steps per csorchestrator step, named after it, with the
   backend's own conditions, jobs, matrix, artifacts, caches and release. **Native first** (amended 2026-12-09): the
-  body is the tool's own command (`actions/checkout`, `cmake --preset …`); `csorchestrator exec --step <id> --variant
-  <v>` only for a step whose body is our own logic, which its handler declares. Never one opaque call running
-  everything. Other backends: a
+  body is the tool's own command (`actions/checkout`, `cmake --preset …`); `csorchestrator-ci <command> <values>`
+  only for a step whose body is our own logic, which its handler declares. Never one opaque call running everything.
+  Not `csorchestrator exec --step <id>` (amended 2026-12-13, user): the workflow is the recipe fully translated,
+  independent of it on the runner, and only a minimal isolated part of csorchestrator (the layer `ci`) runs there. Other backends: a
   written feasibility assessment only (GitLab, Jenkins); local containers parked.
 - **B6, B7**: become B15 (selection = profiles; actions and extras declared by the steps).
 - **B9**: Textual TUI (terminals, machines without a display) and a PySide6 desktop GUI, both front ends of the same
@@ -1419,7 +1421,16 @@ the manifest and its record merged again. A consumer reads the manifest, takes i
 - **S3f** GitHub before S7 (user, 2026-12-11: not waiting for S7): the generated workflow uploads each variant's
   archives and record as artifacts, a last job merges the manifest (an artifact too); the GitHub smoke runs it, tpbl
   as a dry run on demand. S7 adds only the release created on a tag (rehearsed with a `-test` pre-release).
-- **S3g** the download from GitHub Releases.
+  As built (2026-12-13, csorchestrator `5c5b89f`): `csorchestrator-ci package | record | release` (the layer
+  `csorchestrator.ci`, the local steps run it too); one matrix job, then the `release` job (strict: every variant, no
+  local changes), `<project>-<version>` an artifact; `p.recipe(csorchestrator=FromGit(...))` while csorchestrator is
+  not released; the workspace `_csw` on the runner; a headers package one step (`matrix.headers`, a field its
+  fragment brings).
+- **S3g** the download from GitHub Releases, by `csorchestrator-ci` too; the matrix fields the providers need (the
+  system, for a headers archive).
+- **Before csfoundation moves** (S7): builds of projects on csCMake's `-short` layouts (csCore: the Windows path
+  limit), refused today: the build folder is csCMake's short variant id (`CSCMAKE_CSV1_SUB_DIR_SHORT`), no matrix
+  field needed. csqt6's own builder: a short build folder on Windows (0.1.x: `build-<execution id>`).
 - Later, from the user (2026-12-11), small: a repository's own `git=` (a base URL, the name appended as the project's:
   several repositories of another organisation; `url=` stays for one), the same for a provider's GitHub release (its
   organisation, S3g). `api.project.standard_profiles()` done (`95f064c`): checkout, checkout-build, build, release
@@ -1483,7 +1494,7 @@ reviewed; a fault injected in its handler gives a report, never a crash; coverag
 | # | Question | Decided |
 |---|---|---|
 | Q1 | Explicit configure stage? | Yes: the project script pure, `plan.json` a cache with runnable-here per variant and step; **no lock file** (exact tags, sha256 from the providers' manifests, provenance in the release manifest) |
-| Q2 | Runner exec mode? | As a translation, native first (2026-12-09): native steps per csorchestrator step; `csorchestrator exec` only for our own logic (release download, manifests, packaging) |
+| Q2 | Runner exec mode? | As a translation, native first (2026-12-09): native steps per csorchestrator step; `csorchestrator-ci` only for our own logic (release download, manifests, packaging), without the recipe (2026-12-13) |
 | Q3 | Distribution | Git tags (pip from the tag); a wheel per release only if CI install time matters; no PyPI |
 | Q4 | TUI / GUI | Textual TUI and PySide6 GUI on the same engine |
 | Q5 | Backends after GitHub | None built; a GitLab / Jenkins feasibility assessment; local containers parked (native development and builds) |
