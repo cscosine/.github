@@ -1447,6 +1447,18 @@ the manifest and its record merged again. A consumer reads the manifest, takes i
   tested locally, gcc and clang on Ubuntu 22.04. Left: its workflow (S3g), clang's `libomp-dev` on the runners (S5),
   csVisOpenGL (csqt6 on 1.0, the deployments below). The provide step no longer checks configurations (`d82a4f8`,
   user): the fallback is each csCMake project's (`MAPPED_TO`, `BASED_ON`).
+  On GitHub with `v0.2.0-rc1` (`289686f`): green on the 20 variants, its release complete, not published (its tag).
+- **S5, first part: system packages** (2026-12-13, csorchestrator `019c2eb`; pulled forward, before a second project
+  moves): `repo.system(apt=[...], when=On(...), use=...)`, in the release manifest, followed through the chain of
+  providers for the packages taken.
+  - `On`: compiler, Ubuntu version, architecture and its variant; every field said, each one value or several; either of
+    two conditions: two calls. Matched against the consumer's variant, not the package's.
+  - Passed on to the consumers by default; `Use.BUILD_ONLY` (also in `depends_on`) and `Use.TEST` are not (user).
+  - On a developer's machine: looked for, never installed, one command to copy (user; instead of B3's dialog). The
+    first step of the run, before any checkout (user): the providers' manifests are enough.
+  - In a generated workflow: installed after the providers' download, before the builds.
+  - Left of S5: scripts with check and verify (CUDA, cuDNN; `On` is their condition too), the fixes of the runners (disk
+    space, libunwind), `doctor`, brew / winget (no recipe has such a list today).
 - **Deployments and their smoke tests** (user, 2026-12-13: every case 0.1.x supports), before csVisOpenGL, csImgTracker
   and csSkiTracker move: the deployments of `cs-deployments.json` archived, uploaded and released; a run of one,
   extracted from its archive in a temporary folder with a clean environment, in every configuration it lists; the
