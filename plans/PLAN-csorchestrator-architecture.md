@@ -1440,8 +1440,8 @@ the manifest and its record merged again. A consumer reads the manifest, takes i
   - The release published by its tag comes with it (moved here from S7, user: a download needs a release something
     published): pushing `v<version>` runs the workflow, its last job `publish` makes the GitHub release (`gh`), the
     only job with write permission; `Triggers(release_tag=False)` leaves it out.
-  - The version is the recipe's: an rc and its final are two commits (a version bump, a build each). Left for S7: the
-    version from the tag, so that a final can be the commit of its last rc, as the organisation's rules say.
+  - The version is the recipe's: an rc and its final are two commits (a version bump, a build each). To change: a
+    final is its last rc, promoted ("Before the 1.0 release").
   - First use: third_party_base_libs `v0.2.0-rc1` (`6bfe614`, on `feature/csorchestrator-1.0`), then csfoundation.
 - **csfoundation, first part** (2026-12-13, branch `feature/csorchestrator-1.0`, `813e974`): csCore (`std::optional`,
   `src-short`), csLie, csCamera (`src`) against third_party_base_libs 0.2.0 from its GitHub run's artifact; built and
@@ -1533,8 +1533,8 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
   the tests itself); pre-commit checks and formats, the tests are their own step.
 
 - **csqt6 on 1.0** (started 2026-12-14, branch `feature/csorchestrator-1.0`): `toolbox.commands` (B13's `ScriptBuilder`, as
-  commands and not scripts), `free_disk_space` (B16), csorchestrator `a5c408f`; csqt6 `87fe88b`. Its branch run 49270875748: eight of
-  the nine variants green, macOS 26 run again (GitHub had no runner for it), then the release assembled. Next, with the
+  commands and not scripts), `free_disk_space` (B16), csorchestrator `a5c408f`; csqt6 `87fe88b`. Its branch run 49270875748 green:
+  nine variants, the release assembled. Next, with the
   user's word: the tag `v6.12.0-cs.1-rc1`, the first release by the fork-like tag rule; then csVisOpenGL in csfoundation,
   then csImgTracker (the first real `qt_gui()` deployment on GitHub).
 - **What 0.1.x has and 1.0 does not yet** (2026-12-14):
@@ -1548,10 +1548,33 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
 - **Visual identity** (user, 2026-12-14): an icon in black and white, a conductor with the baton and a score, with the
   `cs` and the curve of the cscosine logo; a palette from it, defined once for the GUI and the TUI. Used by the GUI's
   windows, the README, the documentation and GitHub's social preview. Its csCMake counterpart: `PLAN-cscmake-adoption.md`,
-  AD8.
-- **A final on the commit of its last rc** (S3g, "Left for S7"): to design with the user before the first final on 1.0.
-  Today `publish` runs only for the tag of the recipe's version, so a final is another commit and another build (Qt:
-  about two hours).
+  AD8. Done: the icon (csorchestrator `45276da`), the palette (`eedc0af`), the social preview.
+- **A final is its last rc, promoted** (designed with the user, 2026-12-14; to build before the first final on 1.0). A
+  final never builds: it publishes the files of an rc, already published and tried. Today `publish` runs only for the tag
+  of the recipe's version, so a final is another commit and another build (Qt: more than two hours).
+  - The recipe says the final version only (`0.5.0`); the tag says which rc it is. The generated workflow runs for
+    `v0.5.0` and `v0.5.0-rcN`, no other tag.
+
+    | Tag | What it does |
+    |---|---|
+    | `v0.5.0-rcN` | builds, tests and publishes a pre-release; the version of its files is the tag's |
+    | `v0.5.0` | promotes the latest published rc of that version on the same commit; none: stops, and says what to do |
+
+  - `csorchestrator-ci promote`, the only job of a final's run, internal to the workflow: the rc's files downloaded and
+    checked against its manifest (sha256), the archives renamed, the manifest of the final written with the rc it comes
+    from, published. The archives do not change: in five packages of csfoundation `0.5.0-rc1` and csoptimization
+    `0.3.0-rc1` the rc is in no file. To check with the first deployment on 1.0: an application may show its version.
+  - Providers follow their own promotion (user): csfoundation `0.5.0-rc1`, built with third_party_base_libs `0.2.0-rc1`,
+    names `0.2.0` in its final's manifest when that final was promoted from that rc (the same files). Not published, or
+    from another rc: the promotion stops and names it.
+  - Final tags are never moved or deleted, and no mistake wastes one: the rc missing on the commit is tagged there, built,
+    then the final's job is run again. A quick fix too goes through an rc: still one build.
+  - A release train is then two rounds in the chain's order: the rcs (edit the version of the providers, regenerate, tag;
+    each builds), then the finals (tags only, minutes each). The script of the train for 1.0 does both, and places the
+    final's tag on its rc.
+  - With it: each recipe's version without `-rcN`; the organisation's rules (`cs-project-template`: "Releases and tags", a
+    release "in one build" without an rc) and CONTRIBUTING.md when the projects are on 1.0. Tried first on a small test
+    release.
 - **Named options of a package** (user, 2026-12-14; when a second project needs one): a provider's system packages for an
   optional part, e.g. Qt's ODBC driver, named by the provider and chosen by the consumer (`qt["qt6"].using("odbc")`). Until
   then the application that ships the plugin says its packages; csqt6 says the xcb plugin's, checked in its CI.
