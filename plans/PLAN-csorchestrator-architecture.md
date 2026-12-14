@@ -1529,6 +1529,11 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
 - **Tests out of pre-commit**: done (2026-12-04, `ad4737a`): the VS Code launch generator is dropped (VS Code finds
   the tests itself); pre-commit checks and formats, the tests are their own step.
 
+- **csqt6 on 1.0** (started 2026-12-14, branch `feature/csorchestrator-1.0`): `toolbox.commands` (B13's `ScriptBuilder`, as
+  commands and not scripts), `free_disk_space` (B16). Its `6.12.0-cs.1-rc1` is the first release by the fork-like tag rule.
+- **Named options of a package** (user, 2026-12-14; when a second project needs one): a provider's system packages for an
+  optional part, e.g. Qt's ODBC driver, named by the provider and chosen by the consumer (`qt["qt6"].using("odbc")`). Until
+  then the application that ships the plugin says its packages; csqt6 says the xcb plugin's, checked in its CI.
 - **A sample of everything, and "Behind the scenes"** (user, 2026-12-14): one small sample that covers every kind of
   step (checkout, a provider's precompiled packages, system packages, build, install, quality, package, deployment,
   smoke test, record, release), shown twice: in the project API, and as the steps that API makes. It is a section of the
