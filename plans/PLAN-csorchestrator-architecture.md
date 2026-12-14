@@ -1545,20 +1545,25 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
 - **VS Code, the minimum** (user, 2026-12-14): four fixed tasks in the project template, the same in every project, that
   run csorchestrator with the standard profiles: check out everything, check out and build (with the prebuilt
   libraries), build, open the GUI. With the template's move to 1.0.
+- **The workflow's hook in the template** (user, 2026-12-14): the pre-commit hook that regenerates the workflow, for every
+  csorchestrator project, run at every commit (no list of files: third_party_base_libs's missed `pyproject.toml`, where its
+  version is). With the template's move to 1.0. Where a project writes its version stays its own choice.
 - **Visual identity** (user, 2026-12-14): an icon in black and white, a conductor with the baton and a score, with the
   `cs` and the curve of the cscosine logo; a palette from it, defined once for the GUI and the TUI. Used by the GUI's
   windows, the README, the documentation and GitHub's social preview. Its csCMake counterpart: `PLAN-cscmake-adoption.md`,
   AD8. Done: the icon (csorchestrator `45276da`), the palette (`eedc0af`), the social preview.
-- **A final is its last rc, promoted** (designed with the user, 2026-12-14; to build before the first final on 1.0). A
-  final never builds: it publishes the files of an rc, already published and tried. Today `publish` runs only for the tag
-  of the recipe's version, so a final is another commit and another build (Qt: more than two hours).
+- **A final is its last rc, promoted** (designed with the user, 2026-12-14). Built: csorchestrator `bfce9d6`; on GitHub, a
+  candidate first with csqt6 `v6.12.0-cs.1-rc1`, no final promoted yet. A
+  final never builds: it publishes the files of an rc, already published and tried. Before, `publish` ran only for the tag
+  of the recipe's version, so a final was another commit and another build (Qt: more than two hours).
   - The recipe says the final version only (`0.5.0`); the tag says which rc it is. The generated workflow runs for
-    `v0.5.0` and `v0.5.0-rcN`, no other tag.
+    every `v*` tag: one that is not of the recipe's version fails in seconds, saying both (user: not silently nothing).
 
     | Tag | What it does |
     |---|---|
     | `v0.5.0-rcN` | builds, tests and publishes a pre-release; the version of its files is the tag's |
     | `v0.5.0` | promotes the latest published rc of that version on the same commit; none: stops, and says what to do |
+    | another `v*` | fails at once: "tag v0.6.0, the project's version is 0.5.0"; nothing is built or published |
 
   - `csorchestrator-ci promote`, the only job of a final's run, internal to the workflow: the rc's files downloaded and
     checked against its manifest (sha256), the archives renamed, the manifest of the final written with the rc it comes
@@ -1575,6 +1580,17 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
   - With it: each recipe's version without `-rcN`; the organisation's rules (`cs-project-template`: "Releases and tags", a
     release "in one build" without an rc) and CONTRIBUTING.md when the projects are on 1.0. Tried first on a small test
     release.
+- **A job GitHub gives no runner** (user, 2026-12-14; not built). macOS jobs are lost for lack of runners ("The job was not
+  acquired by Runner of type hosted", after about 17 minutes: conclusion `cancelled`, no runner name, no steps), and GitHub
+  runs a job again only once its whole run has ended.
+  - Short runs: a retry workflow on GitHub (`on: workflow_run`, completed; `actions: write`, no secret) that runs again
+    the failed jobs of a run only when one was lost that way, at most 5 attempts; a failed test stays red. It must be on
+    `main`, and covers every branch and tag from there. To test: whether a run it started again starts it again; if not,
+    a schedule besides. First csorchestrator and csqt6, then the template.
+  - Long builds (Qt), proposed, to decide: each macOS variant a run of its own, of the same generated workflow, started by
+    the main run; a job there waits for them, runs a lost one again at once and takes their parts, then the release as
+    today. To check: the 6 hours a job lasts, `workflow_dispatch` needing the file on `main`, finding the run started.
+    The alternative: a second macOS job in the same run, of the variants lost in the first.
 - **Named options of a package** (user, 2026-12-14; when a second project needs one): a provider's system packages for an
   optional part, e.g. Qt's ODBC driver, named by the provider and chosen by the consumer (`qt["qt6"].using("odbc")`). Until
   then the application that ships the plugin says its packages; csqt6 says the xcb plugin's, checked in its CI.
