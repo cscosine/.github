@@ -107,7 +107,7 @@ The workspace layout stays the recommended setup for an organisation; the docs s
 | AD5 | Consumption without the workspace: FetchContent / CPM and installed csCMake, with a smoke test each; docs | csCMake (code, tests, docs, CHANGELOG) | todo |
 | AD6 | A starter template for any organisation: a slim variant of cs-project-template without the cscosine parts (csorchestrator, release chain), pinning a csCMake release (csCMake TODO "Project template") | cs-project-template | todo |
 | AD7 | Slides: the deck (§1.3), built and published with the docs, linked from the homepage | csCMake `docs/slides/` | todo |
-| AD8 | Visual identity: logo, favicon, Furo colours, GitHub social preview, repository description and topics | csCMake, GitHub settings (user) | todo |
+| AD8 | Visual identity, of the cscosine family (user, 2026-12-14: recalling cscosine and CMake; an own drawing, never CMake's logo or a change of it): logo, favicon, Furo colours, GitHub social preview, repository description and topics | csCMake, GitHub settings (user) | todo |
 | AD9 | Outreach after v1.0.0 (the user's decision, case by case): announcement (CMake Discourse, r/cpp), a talk | the user | todo |
 
 Order: AD0, then AD1–AD4 (docs only, can go in a 1.0 rc or right after 1.0.0), AD5 (an API / packaging change: a
