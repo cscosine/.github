@@ -1580,13 +1580,33 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
   - With it: each recipe's version without `-rcN`; the organisation's rules (`cs-project-template`: "Releases and tags", a
     release "in one build" without an rc) and CONTRIBUTING.md when the projects are on 1.0. Tried first on a small test
     release.
-- **A job GitHub gives no runner** (user, 2026-12-14; not built). macOS jobs are lost for lack of runners ("The job was not
-  acquired by Runner of type hosted", after about 17 minutes: conclusion `cancelled`, no runner name, no steps), and GitHub
-  runs a job again only once its whole run has ended.
-  - Short runs: a retry workflow on GitHub (`on: workflow_run`, completed; `actions: write`, no secret) that runs again
-    the failed jobs of a run only when one was lost that way, at most 5 attempts; a failed test stays red. It must be on
-    `main`, and covers every branch and tag from there. To test: whether a run it started again starts it again; if not,
-    a schedule besides. First csorchestrator and csqt6, then the template.
+- **A job GitHub gives no runner** (user, 2026-12-14 and 15). macOS jobs are lost for lack of runners: conclusion
+  `cancelled`, no runner, no steps, the annotation "The job was not acquired by Runner of type hosted", after about 17
+  minutes. GitHub runs a job again only once its whole run has ended.
+  - **A retry workflow, generated. The next step in csorchestrator, once csqt6's rc has ended** (until then `next` does not
+    move). The reference is csCMake's `.github/workflows/retry.yml`, written by hand there (csCMake does not generate its
+    CI) and tried on real runs. What it does, agreed with the user:
+    - It looks at the failed runs of the last two days, when a run ends (`workflow_run`) and by a timer: a run started again
+      with the workflow's own token may not wake it up at its end, so a second loss would stay.
+    - It starts a run again (`rerun-failed-jobs`: what passed is kept) only when jobs were lost that way **and nothing else
+      failed**: with a real failure, no retry at all.
+    - Never one already started again: one retry workflow at a time (`concurrency`), only runs that have ended, the run's
+      state and attempt read again just before. Nor one cancelled by someone, nor one with a newer run of the same
+      workflow, event and branch.
+    - After the last retry: a warning, the run stays red.
+    - `actions: write`, `checks: read`; no secret, no csorchestrator on the runner, no checkout.
+  - In the recipe: a typed option, on by default: 3 retries, the timer every 30 minutes, both configurable; a way to turn
+    it off. The timer is a cron of GitHub (minutes of an hour: say which values are possible, refuse the others).
+  - `generate github` writes it beside the workflow, `<name>-retry.yml`, and `--check` checks both, so the workflow's
+    pre-commit hook covers it, in each project now and in the template later: no hook more. Turned off: a file left
+    there is reported. Decide what `-o FILE|-` does with two files.
+  - csorchestrator's own (`ci.yml`, not generated, and `smoke-github.yml`): made by the same code, by a hook as
+    `smoke-github-workflow`, for those two workflows, with `ci-ok` not a failure of its own (it fails when another job did
+    not pass). Only if that turns out awkward, by hand as csCMake's.
+  - It works from the default branch only: for a project, once 1.0 is on its `main`. csqt6 gets it generated, nothing by
+    hand before.
+  - Tests: the script run by bash against a stand-in of `gh`: lost only, lost and failed, cancelled by someone, a newer run,
+    started again meanwhile, no retries left; the generated YAML through actionlint.
   - Long builds (Qt), proposed, to decide: each macOS variant a run of its own, of the same generated workflow, started by
     the main run; a job there waits for them, runs a lost one again at once and takes their parts, then the release as
     today. To check: the 6 hours a job lasts, `workflow_dispatch` needing the file on `main`, finding the run started.
