@@ -1494,7 +1494,17 @@ the manifest and its record merged again. A consumer reads the manifest, takes i
     on a runner; the project is checked out there only when a file of it is needed), given the run, its errors
     returned. On a developer's machine on request only (`run -p smoke`), always in a workflow, after the variant's
     archives are uploaded and before the release; the system packages missing: the command to copy.
-  - **D3**, the GUI ones on the runners: `xvfb-run` on Linux, Mesa on Windows (in `qt_gui()`).
+  - **D3, as built** (2026-12-14), a GUI on a runner and the common assessors, all in `toolbox.smoke`:
+    - `display()`: the session's screen, `xvfb-run -a` on a Linux runner (installed there) or without a session;
+      `software_opengl(library)`: on a Windows runner Mesa's (mesa-dist-win, one version, its sha256 checked),
+      downloaded by `csorchestrator-ci` and put next to the program in the extracted copy (0.1.x: in `System32`);
+      `runner_env(...)`: variables on GitHub only. `qt_gui()` is a tuple of these: the software OpenGL on a runner, one's
+      own GPU locally.
+    - Common assessors, optional (user): `output_has(text)`, `file_written(name)`, `opengl(3, 3)`. `assessor=` takes one
+      or several, all asked. The same checks are functions of `csorchestrator.ci.smoke` (`exit_code` too), each
+      returning its problems: an assessor of the project calls the ones it wants and adds its own. The exit code 0 stays
+      the default of `smoke()`.
+    - Still to see on GitHub: a real Qt deployment, with the first application on 1.0.
 - Later, from the user (2026-12-11), small: a repository's own `git=` (a base URL, the name appended as the project's:
   several repositories of another organisation; `url=` stays for one), the same for a provider's GitHub release (its
   organisation, S3g). `api.project.standard_profiles()` done (`95f064c`): checkout, checkout-build, build, release
@@ -1518,6 +1528,17 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
   (decision 8 of the S1 handoff) goes with them.
 - **Tests out of pre-commit**: done (2026-12-04, `ad4737a`): the VS Code launch generator is dropped (VS Code finds
   the tests itself); pre-commit checks and formats, the tests are their own step.
+
+- **A sample of everything, and "Behind the scenes"** (user, 2026-12-14): one small sample that covers every kind of
+  step (checkout, a provider's precompiled packages, system packages, build, install, quality, package, deployment,
+  smoke test, record, release), shown twice: in the project API, and as the steps that API makes. It is a section of the
+  documentation, "Behind the scenes". Proposed shape, to agree when it starts:
+  - a sample of its own, made of the smoke projects (`tests/smoke/projects`: small, they build in a minute), not tpbl:
+    tpbl is large, covers neither deployments nor smoke tests, and its preview goes at S7;
+  - `sample_project.py` (the API) and `sample_steps.py` (the same steps written by hand, commented); a test says that
+    the two give equal steps, so the explanation cannot drift from the code, and the sample is built in CI;
+  - the section follows one repository through both: the line of the recipe, its steps, what each does locally and the
+    command it becomes in the generated workflow.
 
 ### Checks per slice
 
