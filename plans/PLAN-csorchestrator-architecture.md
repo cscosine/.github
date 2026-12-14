@@ -1480,7 +1480,19 @@ the manifest and its record merged again. A consumer reads the manifest, takes i
   (csSkiTracker's data file), a command per system, extra environment, a timeout; on a failure the output and the
   files shipped, no error dialog on Windows. GUI ones on runners: `xvfb-run` on Linux, Mesa's llvmpipe on Windows
   (pinned, sha256), the session on macOS; the deployment's `system-requirements.txt` installed first; nothing
-  installed on a developer's machine. API: `app.deployment("app").gui_smoke([...])` (B13).
+  installed on a developer's machine. Agreed (user, 2026-12-14), in three steps:
+  - **D1, as built** (2026-12-14): `repo.deployment("app")`; step `deployment/<name>` in every variant, its archives
+    (a zip on Windows) read from `cs-deployments.json`, in the manifest and the release; named and not there: an error;
+    made and not named: a warning. A project releases deployments with or without packages.
+  - **D2**, the smoke test: one `smoke("bin/app", "--smoke", requires=..., assessor=..., exit_code=0, timeout=...,
+    on={Host.WINDOWS: ...})`, several of a deployment by `name=`; no `gui_smoke` (user: a GUI may be another framework
+    than Qt): what a run needs is said by requirements that combine, `env(...)`, `files(...)` (the project's, in
+    `{files}`), `apt(...)`, `display()`; a helper per framework made of them, `qt_gui()`, or the project's own.
+    `{folder}`: the deployment, `{out}`: an empty folder. The assessor: a function of a file of its own,
+    `Assessor("tests/assess.py", "function")` (the recipe is never read on a runner; the project is checked out there
+    only when one is asked), given the run, its errors returned. On a developer's machine on request only
+    (`run -p smoke`), always in a workflow, before the release; the system packages missing: the command to copy.
+  - **D3**, the GUI ones on the runners: `xvfb-run` on Linux, Mesa on Windows (in `qt_gui()`).
 - Later, from the user (2026-12-11), small: a repository's own `git=` (a base URL, the name appended as the project's:
   several repositories of another organisation; `url=` stays for one), the same for a provider's GitHub release (its
   organisation, S3g). `api.project.standard_profiles()` done (`95f064c`): checkout, checkout-build, build, release
