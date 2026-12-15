@@ -1594,7 +1594,7 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
   - a provider's install scripts for system software (CUDA, cuDNN) and a project's own GitHub steps, for csopencvcuda;
   - the Markdown report of a run;
   - for 1.0 recipes: the release train and ecosystem scripts, the project template, the usage plugin;
-  - csopencvcpu's recipe is not checked against 1.0 in detail.
+  - for csopencvcpu, nothing more (below).
 - **VS Code, the minimum** (user, 2026-12-14): four fixed tasks in the project template, the same in every project, that
   run csorchestrator with the standard profiles: check out everything, check out and build (with the prebuilt
   libraries), build, open the GUI. With the template's move to 1.0.
@@ -1606,7 +1606,8 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
   windows, the README, the documentation and GitHub's social preview. Its csCMake counterpart: `PLAN-cscmake-adoption.md`,
   AD8. Done: the icon (csorchestrator `45276da`), the palette (`eedc0af`), the social preview.
 - **A final is its last rc, promoted** (designed with the user, 2026-12-14). Built: csorchestrator `bfce9d6`; on GitHub, the
-  first candidate published is csqt6's `v6.12.0-cs.1-rc1` (2026-12-15), no final promoted yet. A
+  first final promoted is csqt6's `v6.12.0-cs.1` (2026-12-15, run 49515415919), from its rc1 with no build: the nine
+  archives are the candidate's (same sha256). A
   final never builds: it publishes the files of an rc, already published and tried. Before, `publish` ran only for the tag
   of the recipe's version, so a final was another commit and another build (Qt: more than two hours).
   - The recipe says the final version only (`0.5.0`); the tag says which rc it is. The generated workflow runs for
@@ -1633,15 +1634,40 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
   - With it: each recipe's version without `-rcN`; the organisation's rules (`cs-project-template`: "Releases and tags", a
     release "in one build" without an rc) and CONTRIBUTING.md when the projects are on 1.0. Tried first on a small test
     release.
+- **csopencvcpu on 1.0** (agreed with the user 2026-12-15; branches `feature/csorchestrator-1.0` of csopencvcpu and of the
+  opencv fork). The project API covers it: the 20 default variants, debug and release, eigen3 of third_party_base_libs, the
+  packages of Ubuntu, the release. A build is at most about two hours of the six a job lasts. Configured on Ubuntu 22.04
+  with gcc; **not built yet**: the first run on GitHub is to do.
+  - **In csorchestrator**: `depends_on(contrib, use=Use.SOURCE)`, a repository whose sources another's build reads, without
+    a build of its own (opencv_contrib): its checkout comes first and the graph shows it.
+  - **In the fork of opencv** (from `cpu`; opencv_contrib needs no change, its `cpu` is used): csCMake's `src` layout, and
+    the Windows preset ignores the packages of MinGW, MSYS2, Strawberry and Git (`CMAKE_IGNORE_PREFIX_PATH`) instead of a
+    PATH rewritten in the recipe. 1.0 runs the builds by Git's bash, which puts its own MinGW on the PATH: to prove on the
+    runners.
+  - **System packages, two lists** (0.1.x: one, the `-dev` ones, for the consumers too). To build: the `-dev` ones,
+    `Use.BUILD_ONLY`. For the consumers: what the libraries load (the NEEDED of the archives of `v5.1.0-cpu.6`), with the
+    names of each Ubuntu (`On(os_version=...)`).
+  - **Ubuntu 22.04's libunwind**: the runner's `libunwind-14-dev` breaks `libunwind-dev`, which GStreamer's `-dev` needs:
+    `libunwind-dev` is named among the packages to build, so that apt replaces the other; to prove on a runner. The
+    consumers no longer meet it: no `-dev` for them.
+  - **Dropped**: numpy, Python's packages (`BUILD_opencv_python3` is off), the Microsoft fonts (no package of the list asks
+    for them).
+  - The version: `5.1.0-cpu.<n>`, the form of its forks' tags; a final for csorchestrator already. `publish(version="5.1.0")`:
+    the name of OpenCV's version file is not one that is looked for.
+- **csopencvcpu and csopencvcuda stay two projects** (agreed with the user 2026-12-15; before, one project with two
+  packages was the proposal). One project needs four things of csorchestrator that nothing else asks for (a repository in
+  some variants only, one repository at two refs, a job of its own for the long build, packages that exclude each other
+  along the chain), and ties them together: a CUDA build that fails, up to four hours, stops the release of the CPU one,
+  the only one used today. Two need none of it. csopencvcuda moves when a consumer needs it, with the install scripts (S5).
 - **The full release on 1.0, up to the applications: pending** (user, 2026-12-15), after the next step of csorchestrator's
   development. One train, when every project is on 1.0, instead of new candidates of part of the chain now: the builds,
   the download of providers and the publication of a candidate are proven on GitHub, so those would test nothing new.
   - What it waits for: csVisOpenGL in csfoundation, csopencvcpu on 1.0, then csImgTracker and csSkiTracker.
   - The train: third_party_base_libs, csfoundation, csoptimization and csopencvcpu each need a candidate made with today's
     workflow (the first three have an rc1 of before promotion: no final can come from it). csqt6 does not:
-    `v6.12.0-cs.1-rc1` has the job `promote` on its commit, `9a9a0d1`; its final goes there, unless its recipe changes.
-  - Not proven yet, and what the train will test: a promotion on GitHub, then one whose providers are promoted too; a real
-    Qt deployment with its smoke test. The first alone can be tried at any time with csqt6's final: minutes, no build.
+    its final `v6.12.0-cs.1` is published.
+  - Not proven yet, and what the train will test: a promotion whose providers are promoted too; a real Qt deployment with
+    its smoke test.
 - **A job GitHub gives no runner** (user, 2026-12-14 and 15). macOS jobs are lost for lack of runners: conclusion
   `cancelled`, no runner, no steps, the annotation "The job was not acquired by Runner of type hosted", after about 17
   minutes. GitHub runs a job again only once its whole run has ended.
