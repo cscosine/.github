@@ -1714,6 +1714,31 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
 - **Named options of a package** (user, 2026-12-14; when a second project needs one): a provider's system packages for an
   optional part, e.g. Qt's ODBC driver, named by the provider and chosen by the consumer (`qt["qt6"].using("odbc")`). Until
   then the application that ships the plugin says its packages; csqt6 says the xcb plugin's, checked in its CI.
+- **Working on one library, for the documentation** (user, 2026-12-15): csorchestrator supports the cases as it is, no code
+  to write; the documentation says how we suggest to work. The example: csVisOpenGL, built by csfoundation from csCore
+  (its own), Qt and the base libraries (providers, prebuilt). Tried on 2026-12-15, gcc, four configurations, tests included.
+
+  | Who | Suggested | Cost |
+  |---|---|---|
+  | Works on the library, maybe on csCore too: the default | The parent project (csfoundation) with a personal profile: the library and the ones it needs from the same project | 167 s the first time (csCore 48 s), 2.1 GB |
+  | Works for long on that library only | A small recipe of one's own, in a folder outside the library: it checks the library out, everything else is a provider (csCore from csfoundation's release) | 116 s the first time, 1.5 GB; 17 lines |
+  | Does not want our binaries or csorchestrator | The library is plain CMake (`find_package`): one's own Qt, Eigen, csCore in `CMAKE_PREFIX_PATH`, csCMake beside it (to try before documenting it) | theirs |
+
+  - The profile goes in the project's `cs-workspace.local.toml`, not committed; `keep` leaves the checkout worked on as it is:
+
+    ```toml
+    [repos.csVisOpenGL]
+    mode = "keep"
+
+    [profiles.vis]
+    description = "csVisOpenGL and what it needs"
+    select = [{ tag = "checkout" }, { step = "provide" }, { step = "build/csCore" }, { step = "build/csVisOpenGL" }]
+    ```
+  - The small recipe is temporary. It does not change the library and has no CI (no workflow unless generated, and then
+    on demand), so nothing is built twice on GitHub. Kept for long it ages: the library is tried against the csCore of an old
+    release. A change is validated by the parent project's CI in every case.
+  - Not in the library's CMake: a getter of the prebuilt libraries there would be a second csorchestrator (variants,
+    manifests, providers of providers), with the versions in two places, to switch off when the parent project builds it.
 - **A sample of everything, and "Behind the scenes"** (user, 2026-12-14): one small sample that covers every kind of
   step (checkout, a provider's precompiled packages, system packages, build, install, quality, package, deployment,
   smoke test, record, release), shown twice: in the project API, and as the steps that API makes. It is a section of the
