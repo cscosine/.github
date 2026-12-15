@@ -73,8 +73,7 @@ Status 2026-11-29. Larger work is in the plans (`PLAN-cscosine-org.md`); this is
         (check for `optional<T&>` and the monadic functions `map` / `and_then` / `or_else` in csCore and its
         consumers; with `PLAN-libraries.md` LB1), `tl-optional` out of csCore's CMake and of
         `csfoundation_config.py`, released through csfoundation.
-      - tclap: csSkiTracker (`skiTrackerApp/CommandLineOptions.cpp`, its CMake, `csSkiTracker_config.py`) moves to
-        CLI11 (in third_party_base_libs from 0.1.1).
+      - tclap: done on csSkiTracker's branch `feature/csorchestrator-1.0` (2026-12-15): the same options, by CLI11.
 - [ ] Platform matrix: when to drop Ubuntu 22.04 (not while an application targets the Jetson Orin: JetPack 6 is
       Ubuntu 22.04, its `orin` builds fall back to the 22.04 arm64 packages); macOS 15 for as long as GitHub provides the runner. CI cost of
       third_party_base_libs (20 jobs; per job, first run: Xcode ~16 min, macOS Ninja Multi-Config ~10, Ubuntu 26.04

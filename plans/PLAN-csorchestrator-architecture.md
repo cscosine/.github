@@ -369,11 +369,20 @@ only on consent locally, always in CI.
 
 ### B10. Markdown report
 
-Rendered from the run record: header (project, version, variant, host, versions of csorchestrator / cmake / compiler,
-result); summary table (phase / step / status / duration); failures first (command, exit code, last lines of the log,
-hint); dependency resolution (provider → tag → libraries → sha256); artifacts (name, size, sha256); full logs in
-`<details>`. In CI also appended to `$GITHUB_STEP_SUMMARY`. `describe --format md`: a "how this project builds"
-section for each consumer's README.
+Agreed with the user 2026-12-15, smaller than first proposed; after csImgTracker. What a run did is already in the GUI, the
+TUI and `runs show`; what is missing is the text to paste somewhere, and what a GitHub run built at a glance.
+
+- **One rendering, from the run record** (`.csorchestrator/runs/<id>`), so of a finished run too: header (project, version,
+  profile, result, duration), the table of the steps (step, variant, result, duration), the failures first with their
+  errors, hints and the last lines of their output.
+- **GUI**: "Copy as Markdown" and "Save as Markdown", for the run shown.
+- **CLI**: a run that writes its report as Markdown when it ends, and a saved run converted to it (proposed:
+  `run --markdown FILE`, `runs show [ID] --markdown`; the names to agree).
+- **On GitHub** there is no run record (the workflow does not run the recipe): a table in the run's summary, by
+  `csorchestrator-ci` in the job that assembles the release, from the manifest: each package with its version and the
+  variants that built it, the providers used, the deployments and their smoke tests. The same text can go in the release
+  notes. It changes the generated workflows: every project is regenerated once.
+- Not now: the full logs in the report, `describe --format md`.
 
 ### B11. Other workflows (csCMake's, its own)
 
@@ -1592,7 +1601,7 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
   csImgTracker (the first real `qt_gui()` deployment on GitHub).
 - **What 0.1.x has and 1.0 does not yet** (2026-12-14):
   - a provider's install scripts for system software (CUDA, cuDNN) and a project's own GitHub steps, for csopencvcuda;
-  - the Markdown report of a run;
+  - the Markdown report of a run (B10, agreed 2026-12-15: smaller; after csImgTracker);
   - for 1.0 recipes: the release train and ecosystem scripts, the project template, the usage plugin;
   - for csopencvcpu, nothing more (below).
 - **VS Code, the minimum** (user, 2026-12-14): four fixed tasks in the project template, the same in every project, that
@@ -1662,7 +1671,10 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
 - **The full release on 1.0, up to the applications: pending** (user, 2026-12-15), after the next step of csorchestrator's
   development. One train, when every project is on 1.0, instead of new candidates of part of the chain now: the builds,
   the download of providers and the publication of a candidate are proven on GitHub, so those would test nothing new.
-  - What it waits for: csVisOpenGL in csfoundation, csopencvcpu on 1.0, then csImgTracker and csSkiTracker.
+  - What it waits for: csopencvcpu's first green run, then csImgTracker. On their branches: csVisOpenGL in csfoundation
+    (with its sample as a deployment), csSkiTracker (without OpenCV, which it never used) and csImgTracker's recipe
+    (2026-12-15). csSkiTracker is built here on the chain rehearsed with local releases named as the next candidates
+    (`csorchestrator-ci stamp`): csfoundation `0.5.0-rc2`, csoptimization `0.3.0-rc2`.
   - The train: third_party_base_libs, csfoundation, csoptimization and csopencvcpu each need a candidate made with today's
     workflow (the first three have an rc1 of before promotion: no final can come from it). csqt6 does not:
     its final `v6.12.0-cs.1` is published.
