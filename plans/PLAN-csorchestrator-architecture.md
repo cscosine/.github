@@ -1648,9 +1648,10 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
     - `actions: write`, `checks: read`; no secret, no csorchestrator on the runner, no checkout.
   - Seen on GitHub with csCMake's (night of 2026-12-14): `smoke` 49415289016 lost a macOS 26 job; its end started Retry,
     which started it again (49419333081); green at attempt 2; the end of that run woke Retry up too, so a second loss does
-    not wait for the timer. The timer (`*/30`) never ran in nine hours, the cause not known: moved to minutes 7 and 37, away
+    not wait for the timer. The timer (`*/30`) never ran in nine hours, the cause not known: moved to minute 7, away
     from the busy ones. To see: whether it runs now.
-  - In the recipe: `retry=Retry(times=3, every=Every.MINUTES_30)`, on by default; `every` is an enum (5, 10, 15, 20, 30, 60
+  - In the recipe: `retry=Retry(times=3, every=Every.HOUR)`, on by default (every hour: user, 2026-12-15, the end of a
+    run does the work, the timer is a safety net); `every` is an enum (5, 10, 15, 20, 30, 60, 120
     minutes: what a cron can say evenly), `times` from 1 to 50 (GitHub's limit); `retry=None` turns it off.
   - `generate github` writes it beside the workflow, `<name>-retry.yml`, and `--check` checks both, so the workflow's
     pre-commit hook covers it: no hook more. Turned off: a file left there is reported, not deleted. `-o FILE` writes
