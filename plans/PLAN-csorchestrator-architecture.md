@@ -1633,6 +1633,15 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
   - With it: each recipe's version without `-rcN`; the organisation's rules (`cs-project-template`: "Releases and tags", a
     release "in one build" without an rc) and CONTRIBUTING.md when the projects are on 1.0. Tried first on a small test
     release.
+- **The full release on 1.0, up to the applications: pending** (user, 2026-12-15), after the next step of csorchestrator's
+  development. One train, when every project is on 1.0, instead of new candidates of part of the chain now: the builds,
+  the download of providers and the publication of a candidate are proven on GitHub, so those would test nothing new.
+  - What it waits for: csVisOpenGL in csfoundation, csopencvcpu on 1.0, then csImgTracker and csSkiTracker.
+  - The train: third_party_base_libs, csfoundation, csoptimization and csopencvcpu each need a candidate made with today's
+    workflow (the first three have an rc1 of before promotion: no final can come from it). csqt6 does not:
+    `v6.12.0-cs.1-rc1` has the job `promote` on its commit, `9a9a0d1`; its final goes there, unless its recipe changes.
+  - Not proven yet, and what the train will test: a promotion on GitHub, then one whose providers are promoted too; a real
+    Qt deployment with its smoke test. The first alone can be tried at any time with csqt6's final: minutes, no build.
 - **A job GitHub gives no runner** (user, 2026-12-14 and 15). macOS jobs are lost for lack of runners: conclusion
   `cancelled`, no runner, no steps, the annotation "The job was not acquired by Runner of type hosted", after about 17
   minutes. GitHub runs a job again only once its whole run has ended.
