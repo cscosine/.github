@@ -628,12 +628,12 @@ workflow generation) and was removed in 0.1.2.
   | Kind | Content |
   |---|---|
   | packages | `apt`, `brew`, `winget` / `choco` lists, per OS |
-  | script | per-OS install script (bash / PowerShell text), a **check** script (already installed? then skip) and a **verify** script; declared effects (`PRIVILEGED`, `NETWORK`) |
+  | software | a name, an exact version and per OS two scripts (bash / PowerShell text): a **check** (already there? then skip; run again after the install, it is the verification) and an **install** |
   | scope | `build` / `runtime` / `test` |
 
   Placeholders (versions, the Ubuntu release) are resolved when the provider publishes: each per-variant manifest
-  carries the final script. Reference case: csopencvcuda's CUDA and cuDNN install (today `_INSTALL_CUDA_SCRIPT_LINUX`
-  and `_VERIFY_CUDA_SCRIPT_LINUX` in its `*_config.py`, already idempotent shell).
+  carries the final script. Reference case: csopencvcuda's CUDA and cuDNN install (as built: "Software with its own
+  scripts", under S5).
 - **B5**: generated workflows stay a translation: native backend steps per csorchestrator step, named after it, with the
   backend's own conditions, jobs, matrix, artifacts, caches and release. **Native first** (amended 2026-12-09): the
   body is the tool's own command (`actions/checkout`, `cmake --preset …`); `csorchestrator-ci <command> <values>`
@@ -1520,8 +1520,19 @@ the manifest and its record merged again. A consumer reads the manifest, takes i
   - On a developer's machine: looked for, never installed, one command to copy (user; instead of B3's dialog). The
     first step of the run, before any checkout (user): the providers' manifests are enough.
   - In a generated workflow: installed after the providers' download, before the builds.
-  - Left of S5: scripts with check and verify (CUDA, cuDNN; `On` is their condition too), the fixes of the runners still
-    missing (libunwind), `doctor` (after 1.0), brew / winget (no recipe has such a list today).
+  - Left of S5: `doctor` (after 1.0), brew / winget (no recipe has such a list today).
+- **S5, second part: software with its own scripts** (2026-12-15), for what apt cannot give at an exact version (CUDA,
+  cuDNN): `repo.system(software=[SystemSoftware(name, version, linux=Scripts(check, install), windows=...)], when=, use=)`,
+  in the release manifest (optional: the releases already published are still read), followed through the chain as the
+  apt packages are.
+  - Two scripts and not three: the check, run again after the install, is the verification.
+  - On a runner: check, install, check; three tries, 10 and 60 seconds apart (downloads fail). The software of the
+    providers first, then the project's.
+  - On a developer's machine: only checked, never installed: the install script is written in the workspace and its
+    command printed, as for apt.
+  - The same software asked at two versions is an error that names who asks.
+  - The generated step "Install what the builds need of the system" is in every variant of a project with providers,
+    Windows and macOS too: every 1.0 project's workflow is regenerated with the next push of `next`.
 - **csfoundation `v0.5.0-rc1`** (2026-12-13, `e4ea0d2`): published by its tag, 20 variants, 60 archives; built without
   the quality checks (below), added after it (`c947c50`), with the coverage minimums of its libraries: green
   (run 49246391951).
@@ -1600,8 +1611,10 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
   pre-release, nine archives and the manifest, their sha256 the manifest's. Next: csVisOpenGL in csfoundation, then
   csImgTracker (the first real `qt_gui()` deployment on GitHub).
 - **What 0.1.x has and 1.0 does not yet** (2026-12-14):
-  - a provider's install scripts for system software (CUDA, cuDNN) and a project's own GitHub steps, for csopencvcuda;
-  - the Markdown report of a run (B10, agreed 2026-12-15: smaller; after csImgTracker);
+  - a provider's install scripts for system software (CUDA, cuDNN): written 2026-12-15 (S5, second part); csopencvcuda
+    needs no GitHub step of its own;
+  - the Markdown report of a run (B10): its local part done (csorchestrator `2ebb168`), the table in the GitHub run's
+    summary to do;
   - for 1.0 recipes: the release train and ecosystem scripts, the project template, the usage plugin;
   - for csopencvcpu, nothing more (below).
 - **VS Code, the minimum** (user, 2026-12-14): four fixed tasks in the project template, the same in every project, that
@@ -1646,7 +1659,7 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
 - **csopencvcpu on 1.0** (agreed with the user 2026-12-15; branches `feature/csorchestrator-1.0` of csopencvcpu and of the
   opencv fork). The project API covers it: the 20 default variants, debug and release, eigen3 of third_party_base_libs, the
   packages of Ubuntu, the release. A build is at most about two hours of the six a job lasts. Configured on Ubuntu 22.04
-  with gcc; **not built yet**: the first run on GitHub is to do.
+  with gcc. Built on GitHub: its 20 variants green (run 49524912794, 2026-12-15).
   - **In csorchestrator**: `depends_on(contrib, use=Use.SOURCE)`, a repository whose sources another's build reads, without
     a build of its own (opencv_contrib): its checkout comes first and the graph shows it.
   - **In the fork of opencv** (from `cpu`; opencv_contrib needs no change, its `cpu` is used): csCMake's `src` layout, and
@@ -1667,7 +1680,22 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
   packages was the proposal). One project needs four things of csorchestrator that nothing else asks for (a repository in
   some variants only, one repository at two refs, a job of its own for the long build, packages that exclude each other
   along the chain), and ties them together: a CUDA build that fails, up to four hours, stops the release of the CPU one,
-  the only one used today. Two need none of it. csopencvcuda moves when a consumer needs it, with the install scripts (S5).
+  the only one used today. Two need none of it.
+- **csopencvcuda on 1.0** (user, 2026-12-15: before csorchestrator 1.0, since its CUDA install touches the recipe API and the
+  manifest; the worktree `csopencvcuda-1.0`, the opencv fork's `feature/csorchestrator-1.0-cuda`): written, configured on
+  Ubuntu 22.04, not built yet. What it installs, and why no container: `PLAN-csopencvcuda.md`, C2.
+- **The order up to 1.0** (user, 2026-12-15: csorchestrator 1.0 first, then the full release):
+  1. the install scripts, csopencvcuda built on GitHub with them;
+  2. the candidates up to the two applications green;
+  3. the results table in the GitHub run's summary (B10): every workflow regenerated, once, with the step of 1;
+  4. the tests against a real repository (above);
+  5. the usage plugin, the release train and ecosystem scripts, CONTRIBUTING on the promotion, a basic user guide;
+  6. csCMake 1.4.0, final;
+  7. `next` merged into `main`, csorchestrator 1.0.0.
+
+  After 1.0: the releases from the GUI (B22), `doctor`, a run of its own for each long Mac build, the named options of the
+  packages, the sample "Behind the scenes". Then the full release (below): the projects move from `next` to the 1.0.0, one
+  new candidate each, promoted to finals.
 - **The full release on 1.0, up to the applications: pending** (user, 2026-12-15), after the next step of csorchestrator's
   development. One train, when every project is on 1.0, instead of new candidates of part of the chain now: the builds,
   the download of providers and the publication of a candidate are proven on GitHub, so those would test nothing new.

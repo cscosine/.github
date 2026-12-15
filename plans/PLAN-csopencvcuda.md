@@ -1,7 +1,8 @@
 # PLAN: csopencvcuda, back into the chain and beyond
 
-Date: 2026-11-22 · Status: **C0 done** (2026-11-27: `v5.1.0-cuda.1`, back in the chain); C1 onwards
-**low priority** (csopencvcuda is unused for now), when a consumer needs it · Org plan: `PLAN-cscosine-org.md` §8 ("Next")
+Date: 2026-11-22 · Status: **C0 done** (2026-11-27: `v5.1.0-cuda.1`, back in the chain); **C2 written**
+with the move to csorchestrator 1.0 (2026-12-15), to build on GitHub; the rest **low priority** (csopencvcuda is unused
+for now), when a consumer needs it · Org plan: `PLAN-cscosine-org.md` §8 ("Next")
 
 csopencvcuda builds OpenCV with CUDA / cuDNN for Linux x64 (Ubuntu 22.04 / 24.04, GCC and Clang) and Windows x64
 (MSVC 2022). It was set aside during stable-dev and the finals round (old csCMake / third_party_base_libs pins, no
@@ -18,22 +19,25 @@ template, OpenCV 5.0.0). C0 is the minimum to put it level with csopencvcpu; C1 
 So the toolkit download is slow but not where the time goes: **~90 % is the compile** (nvcc, 4 architectures × 2
 configs). Both are worth fixing, the compile first.
 
+October's three failures on Windows were not downloads: NVIDIA's cuDNN installer failed (exit -522190748) on the Visual
+Studio 2026 runner, after a good download.
+
 ## Steps
 
 | # | Step | Content | Status |
 |---|---|---|---|
 | C0 | **Level with csopencvcpu** | OpenCV 5.1.0 (the forks' `cuda` branch: upstream 5.1.0 + the common stack + the CUDA setup commit, prepared 2026-11-20), fork tags `v5.1.0-cuda.1`; cs-project-template v1.1.4 (vendored `cmake/FindCUDA*` excluded from the hooks); csCMake 1.0.0, third_party_base_libs v0.1.0 (eigen3 5.0.1), workflow regenerated with csorchestrator v0.1.0; `v5.1.0-cuda.1-rc1` (the test build), then `v5.1.0-cuda.1` + `stable`. Same matrix, same CUDA install | done (2026-11-27): `v5.1.0-cuda.1-rc1` (on third_party_base_libs v0.1.0) and `-rc2`, then the final `v5.1.0-cuda.1` on third_party_base_libs v0.1.1 in the 0.1.1 release train (run 46050567884), `stable` on it (2026-11-29). The fork tags `v5.1.0-cuda.1` (opencv, opencv_contrib) are the ones it built; the forks' CHANGELOG says so |
 | C1 | **Compile time** | (a) `CUDA_ARCH_BIN`: drop `87` (Jetson Orin only, useless on x64: it belongs to C4) → 75;86;89 on both systems, add `120` (Blackwell, RTX 50) + PTX of the newest for forward compatibility; decide the supported GPUs explicitly. (b) Debug + Release both compile every kernel: build the CUDA debug config with release device code, or ship Release only for CUDA (decide). (c) Compiler cache (sccache/ccache with `actions/cache`, a csorchestrator step) for the weekly runs. Target: Windows < 2 h | todo |
-| C2 | **Getting CUDA** | Today: the local-repo `.deb` (~3 GB) + the whole `cuda-toolkit` meta-package; on Windows the full installer. Options: (a) the network repo and only the components OpenCV needs (`cuda-nvcc`, `cuda-cudart-dev`, `libcublas-dev`, `libcufft-dev`, `libnpp-dev`, `cuda-nvrtc-dev`, …); Windows: the network installer with sub-package selection (`-s nvcc_13.3 cudart_13.3 …`); (b) the job in a container, `nvidia/cuda:<ver>-cudnn-devel-ubuntu<ver>` (CUDA + cuDNN preinstalled, pulled from a registry, cacheable); (c) `actions/cache` of the install dir. **Proposal: (b) on Linux** (same mechanism C4 needs for Jetson, and the image *is* the documented toolchain for consumers), **(a) on Windows**. (b) needs csorchestrator: a job `container:` per context | todo |
-| C3 | **Matrix** | Ubuntu 26.04 (when NVIDIA ships CUDA for it), VS 2026 (the cuDNN download failed on `windows-2025-vs2026`), Windows cuDNN: the presets point at the `12.9` layout with CUDA 13.3, check that cuDNN 9.x for CUDA 13 is used; Linux arm64 SBSA (Grace / DGX-class servers, GitHub `ubuntu-24.04-arm` runners) as a step towards C4 | todo |
+| C2 | **Getting CUDA** | Only what OpenCV needs, at an exact version, by the recipe's scripts (csorchestrator's `SystemSoftware`: check, install, check, three tries). Linux: the packages of NVIDIA's network repository, with cuDNN (about 2 GB to download, before 6). Windows: NVIDIA's zips of the components, checked by sha256, and no installer (about 2.1 GB, before 4.5). **Not a container** (proposed before; NVIDIA has `nvidia/cuda:13.3.1-cudnn-devel-ubuntu22.04` and `24.04`): 4.7 GB against 2, nothing for Windows, every consumer's job would have to run in it, and installing is 6–11 minutes of 90–160. **Not a copy of ours on GitHub**: 2 GB per release file, and NVIDIA's licence on redistribution. C4 still needs a container | written (2026-12-15): installed in a clean Ubuntu 24.04, OpenCV configured there and on 22.04. The Windows scripts only tried in PowerShell on Linux. To do: the first run on GitHub |
+| C3 | **Matrix** | Ubuntu 26.04 (NVIDIA has CUDA 13.3.1 for it), VS 2026 (cuDNN's installer failed there, now not used); cuDNN for CUDA 13 on Windows: done with C2; Linux arm64 SBSA (Grace / DGX-class servers, GitHub `ubuntu-24.04-arm` runners) as a step towards C4 | todo |
 | C4 | **Jetson (arm64, JetPack)** | Build inside NVIDIA's JetPack containers (`nvcr.io/nvidia/l4t-jetpack:<r36.x>` for JetPack 6 = Ubuntu 22.04, CUDA 12.x, Orin `87`; JetPack 7 = Ubuntu 24.04, CUDA 13, Thor: check the versions when starting) on GitHub's arm64 runners (free for public repositories; compiling needs no GPU). The CUDA / cuDNN versions become **per platform** (JetPack fixes them), not one constant in `csopencvcuda_config.py`. The context: `arm64` + an `architecture_variant` per JetPack (e.g. `jetpack6`), so consumers on a Jetson map to it (`opencv_mapping`). Needs csorchestrator: container jobs (C2), arm64 runner per variant, variant in the archive names. Fork: the `cuda` setup gets a Jetson preset (arch list, paths). Alternative if containers on hosted runners are not enough: cross-compile on x64 with the JetPack cross toolchain (harder, last resort) | todo |
 | C5 | **Tests** | A GPU-less smoke test of every archive (`find_package(OpenCV)` + link a `cv::cuda` call; csorchestrator smoke runs); a GPU run is out of reach on hosted runners (note it) | todo |
-| C6 | **Local build / consumers** | The Ubuntu 22.04 local configure picks a stale `/usr/bin/nvcc` (README caution): set `CUDAToolkit_ROOT` / `CMAKE_CUDA_COMPILER` from the environment in the preset; with C2 (b) the container is the local recipe too. The shipped `cmake/FindCUDA.cmake` (removed from CMake, CMP0146): move consumers to `CUDAToolkit` when OpenCV allows | todo |
+| C6 | **Local build / consumers** | Done with C2: the preset says CUDA's folder (a stale `/usr/bin/nvcc` is not taken) and always uses OpenCV's own `FindCUDA` (CMake 3.x's forgets `CUDA_CUDA_LIBRARY`, so a machine without a driver does not configure); `FindCUDA` is installed with OpenCV's CMake package, which uses it: a consumer needs no copy. Left: `CUDAToolkit` when OpenCV allows | written (2026-12-15) |
 
 ## Order and dependencies
 
-C0 done. Then C1 (fork + recipe only, cuts every later build) and C2 (a) on Windows. C2 (b),
-C3 arm64 and C4 wait for the csorchestrator features (container jobs, arm64 variants): record them in
+C0 done, C2 and C6 written. Then C1 (fork + recipe only, cuts every later build). C3 arm64
+and C4 wait for the csorchestrator features (container jobs, arm64 variants): record them in
 `PLAN-csorchestrator-architecture.md` when C1 is done, ideally as part of R4 (builders), not as patches to the
 current generator. The weekly slot (Sun 14:30 CET, ~4 h today) stays before the queue at 20:00; with C4 the run
 grows by the Jetson jobs (arm64 runners do not count against the macOS limit).
