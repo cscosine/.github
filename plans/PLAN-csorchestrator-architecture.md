@@ -760,6 +760,59 @@ built directly, in a text format the structure is the format's own (TOML tables 
 one identifier, an unknown key an error. A step's identity is fields (`StepKey(id, scope)`); diagnostic codes are an
 enum per module.
 
+### B22. The repositories and the releases, from csorchestrator (idea of the user, 2026-12-15; proposed, to agree)
+
+The daily git work by our rules, from the GUI, the TUI and the CLI: are all the sub-projects on a tag, tag them, make a
+candidate, promote it. **Feasible**, and most of the parts are there: `foundation.git` (status, remote refs and tags,
+ancestors), the checkouts' state, the manifest with the commit of every source, and a promotion that is only a tag pushed
+(the generated workflow does the rest). What is new is writing to the remotes, and reading GitHub's runs and releases.
+
+**Principles**
+
+- **A check, then the plan, then a confirmation.** Each action first says what is wrong and the exact git commands it will
+  run; nothing is pushed before a yes. No "ignore" button: what a rule refuses is done by hand.
+- **Never**: a force push, a branch or a final tag moved or deleted.
+- **The workflow stays the only one that publishes.** csorchestrator pushes tags and branches, never a release.
+- **The commits come from the manifest, not from the disk**: the libraries of a release are tagged on the commits its
+  candidate was built from, whatever is checked out now. It is the manifest of the GitHub release, downloaded: no local
+  build is needed.
+- **Several repositories are not one transaction**: a push may fail halfway. Each repository shows done or not; the same
+  command again does what is left (a tag already on the right commit is done; on another commit, an error).
+- **The rules are data of the recipe, not cscosine's names in csorchestrator**: the trunk, the branch of the last final, the
+  form of a topic branch; per repository, how it is tagged (its own version, a fork's `-cs.N`, not ours: never). Defaults
+  for a project that says nothing: view only.
+- **The CLI first** (`csorchestrator repos`, `csorchestrator release`), the windows over the same view-model, so the release
+  train's script and the agents use the same checks.
+
+**The window "Repositories"**: a row per repository (the project, then those the recipe checks out) with its branch, local
+changes, ahead / behind, the recipe's ref (branch, candidate or final), the tags on its commit, its version and the next
+tag; at the top, what stops a release ("csLie: at `main`, 2 commits after `v0.3.1`").
+
+**The actions**
+
+| Action | Checks first | Then |
+|---|---|---|
+| Release candidate | `main`, clean, pushed, its CI green; the version not released yet; the providers published | tag `v<version>-rc<next>`, pushed |
+| Promote | the last rc published, on the same commit; its providers' finals published | tag `v<version>`, pushed; the run followed; then `stable` fast-forwarded |
+| Tag the libraries | the release's manifest; each library's version against its last tag; its commit on `main` | a table to confirm; a tag on each commit, pushed; one already tagged is left |
+| Topic branch | every repository chosen clean | the same `feature/<topic>` in each; the recipe's refs stay an edit of the developer |
+| Push | not behind, not forced | `git push` of the repositories chosen |
+
+**A commit** comes last, if at all: the diff, the hooks' output and a good message are the editor's work, and a worse copy
+of it adds little; meanwhile a button opens the repository in VS Code (S2i has the opener).
+
+**Slices**, each with the CLI, the GUI and the TUI, tested on local bare remotes: **G1** the view and its checks, read only
+(useful at once, no risk); **G2** candidate and promote; **G3** tag the libraries; **G4** branch and push. A train over
+several projects is S8's `ecosystem release`, on the same functions.
+
+**When**: after the first final is promoted by hand on GitHub (the steps must be known before a button does them), G1-G3
+before the release-train script for 1.0, which then uses them. Not a condition for 1.0.
+
+**Open, to decide later** (user, 2026-12-15: the plan recorded, nothing agreed yet): where the rules are written (proposed: the recipe); how GitHub is read (proposed: `gh`,
+already signed in on the developer's machine, no token of ours); whether a candidate may skip a green CI (the rules allow
+it in a hurry; proposed: a warning to confirm); whether the libraries are tagged at each candidate or only at the final
+(proposed: the final, as today).
+
 ## 4. Target architecture
 
 ```
@@ -812,7 +865,7 @@ remotes; three tiny csCMake projects (`smokeA` ← `smokeB` ← `smokeApp`); a s
 | S5 | System | **In part 2026-12-14** (system packages, the quality checks, disk space, Mesa; below); left: scripts with check and verify (CUDA); `doctor` after 1.0. Effects and policy, the pre-flight; system requirements in the manifest (packages, scripts with check and verify); `doctor`; the toolbox ported from 0.1.x (B16) | an apt / brew requirement, a script requirement | pre-flight dialog | 2 weeks |
 | S6 | Project API, reports | **The project API and `standard_profiles()` done**, built with S2-S5; left: the Markdown report; `generate vscode-tasks` dropped (four fixed tasks in the template instead). B13 (`Project`, `Repo`, `Provider`, `Builder`) compiling to the slices' steps; the default profiles complete; Markdown report (B10) | the smoke recipes rewritten with the API | profile picker | 2–3 weeks |
 | S7 | GitHub, migration | **In progress** (the projects moved: below and "Before the 1.0 release"): the `ci` profile's workflow run on GitHub (caches, quality job, release job); the consumers one at a time (csfoundation first, then csoptimization, third_party_base_libs, the applications, csqt6 / csopencvcpu / csopencvcuda with builders), each checked against its reference recipe (every feature it uses); the release train rehearsed locally (B20) before its tags; `*_config.py` dropped with each project's move (its providers released anew on 1.0) | — | used on the real projects | 4–6 weeks |
-| S8 | Beyond | the GitLab / Jenkins feasibility assessment (written), `deps outdated / bump`, `ecosystem release` (also `--local`), SBOM | — | — | as needed |
+| S8 | Beyond | the GitLab / Jenkins feasibility assessment (written), `deps outdated / bump`, `ecosystem release` (also `--local`), SBOM; before it, the repositories and the releases from the GUI (B22) | — | — | as needed |
 
 ### S0, as built (2026-12-03)
 
@@ -1534,9 +1587,9 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
 
 - **csqt6 on 1.0** (started 2026-12-14, branch `feature/csorchestrator-1.0`): `toolbox.commands` (B13's `ScriptBuilder`, as
   commands and not scripts), `free_disk_space` (B16), csorchestrator `a5c408f`; csqt6 `87fe88b`. Its branch run 49270875748 green:
-  nine variants, the release assembled. Next, with the
-  user's word: the tag `v6.12.0-cs.1-rc1`, the first release by the fork-like tag rule; then csVisOpenGL in csfoundation,
-  then csImgTracker (the first real `qt_gui()` deployment on GitHub).
+  nine variants, the release assembled. Its candidate `v6.12.0-cs.1-rc1` published (2026-12-15, run 49372590284): a
+  pre-release, nine archives and the manifest, their sha256 the manifest's. Next: csVisOpenGL in csfoundation, then
+  csImgTracker (the first real `qt_gui()` deployment on GitHub).
 - **What 0.1.x has and 1.0 does not yet** (2026-12-14):
   - a provider's install scripts for system software (CUDA, cuDNN) and a project's own GitHub steps, for csopencvcuda;
   - the Markdown report of a run;
@@ -1552,8 +1605,8 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
   `cs` and the curve of the cscosine logo; a palette from it, defined once for the GUI and the TUI. Used by the GUI's
   windows, the README, the documentation and GitHub's social preview. Its csCMake counterpart: `PLAN-cscmake-adoption.md`,
   AD8. Done: the icon (csorchestrator `45276da`), the palette (`eedc0af`), the social preview.
-- **A final is its last rc, promoted** (designed with the user, 2026-12-14). Built: csorchestrator `bfce9d6`; on GitHub, a
-  candidate first with csqt6 `v6.12.0-cs.1-rc1`, no final promoted yet. A
+- **A final is its last rc, promoted** (designed with the user, 2026-12-14). Built: csorchestrator `bfce9d6`; on GitHub, the
+  first candidate published is csqt6's `v6.12.0-cs.1-rc1` (2026-12-15), no final promoted yet. A
   final never builds: it publishes the files of an rc, already published and tried. Before, `publish` ran only for the tag
   of the recipe's version, so a final was another commit and another build (Qt: more than two hours).
   - The recipe says the final version only (`0.5.0`); the tag says which rc it is. The generated workflow runs for
@@ -1583,11 +1636,9 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
 - **A job GitHub gives no runner** (user, 2026-12-14 and 15). macOS jobs are lost for lack of runners: conclusion
   `cancelled`, no runner, no steps, the annotation "The job was not acquired by Runner of type hosted", after about 17
   minutes. GitHub runs a job again only once its whole run has ended.
-  - **A retry workflow, generated. The next step in csorchestrator, once csqt6's rc has ended** (until then `next` does not
-    move). The reference is csCMake's `.github/workflows/retry.yml`, written by hand there (csCMake does not generate its
-    CI) and tried on real runs. What it does, agreed with the user:
-    - It looks at the failed runs of the last two days, when a run ends (`workflow_run`) and by a timer: a run started again
-      with the workflow's own token may not wake it up at its end, so a second loss would stay.
+  - **A retry workflow, generated: as built** (2026-12-15, `backends/github_retry.py`), after csCMake's
+    `.github/workflows/retry.yml`, written by hand there (csCMake does not generate its CI). Agreed with the user:
+    - It looks at the failed runs of the last two days, when a run ends (`workflow_run`) and by a timer.
     - It starts a run again (`rerun-failed-jobs`: what passed is kept) only when jobs were lost that way **and nothing else
       failed**: with a real failure, no retry at all.
     - Never one already started again: one retry workflow at a time (`concurrency`), only runs that have ended, the run's
@@ -1595,18 +1646,19 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
       workflow, event and branch.
     - After the last retry: a warning, the run stays red.
     - `actions: write`, `checks: read`; no secret, no csorchestrator on the runner, no checkout.
-  - In the recipe: a typed option, on by default: 3 retries, the timer every 30 minutes, both configurable; a way to turn
-    it off. The timer is a cron of GitHub (minutes of an hour: say which values are possible, refuse the others).
+  - Seen on GitHub with csCMake's (night of 2026-12-14): `smoke` 49415289016 lost a macOS 26 job; its end started Retry,
+    which started it again (49419333081); green at attempt 2; the end of that run woke Retry up too, so a second loss does
+    not wait for the timer. The timer (`*/30`) never ran in nine hours, the cause not known: moved to minutes 7 and 37, away
+    from the busy ones. To see: whether it runs now.
+  - In the recipe: `retry=Retry(times=3, every=Every.MINUTES_30)`, on by default; `every` is an enum (5, 10, 15, 20, 30, 60
+    minutes: what a cron can say evenly), `times` from 1 to 50 (GitHub's limit); `retry=None` turns it off.
   - `generate github` writes it beside the workflow, `<name>-retry.yml`, and `--check` checks both, so the workflow's
-    pre-commit hook covers it, in each project now and in the template later: no hook more. Turned off: a file left
-    there is reported. Decide what `-o FILE|-` does with two files.
-  - csorchestrator's own (`ci.yml`, not generated, and `smoke-github.yml`): made by the same code, by a hook as
-    `smoke-github-workflow`, for those two workflows, with `ci-ok` not a failure of its own (it fails when another job did
-    not pass). Only if that turns out awkward, by hand as csCMake's.
-  - It works from the default branch only: for a project, once 1.0 is on its `main`. csqt6 gets it generated, nothing by
-    hand before.
-  - Tests: the script run by bash against a stand-in of `gh`: lost only, lost and failed, cancelled by someone, a newer run,
-    started again meanwhile, no retries left; the generated YAML through actionlint.
+    pre-commit hook covers it: no hook more. Turned off: a file left there is reported, not deleted. `-o FILE` writes
+    `FILE` and `FILE-retry`; `-o -` the workflow alone.
+  - csorchestrator's own: `smoke-github-retry.yml`, from the GitHub smoke's recipe by its hook; it covers `ci.yml` too, with
+    `ci-ok` not a failure of its own (`Retry(also=(WatchedWorkflow(...),))`: for any project's workflow written by hand).
+  - It works from the default branch only: for a project, and for csorchestrator, once 1.0 is on its `main`.
+  - To do: csqt6, third_party_base_libs, csfoundation and csoptimization regenerated, once this is on `next`.
   - Long builds (Qt), proposed, to decide: each macOS variant a run of its own, of the same generated workflow, started by
     the main run; a job there waits for them, runs a lost one again at once and takes their parts, then the release as
     today. To check: the 6 hours a job lasts, `workflow_dispatch` needing the file on `main`, finding the run started.
