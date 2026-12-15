@@ -1693,11 +1693,20 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
   6. csCMake 1.4.0, final;
   7. `next` merged into `main`, csorchestrator 1.0.0.
 
-  After 1.0: the releases from the GUI (B22), `doctor`, a run of its own for each long Mac build, the named options of the
-  packages, the sample "Behind the scenes". Then the full release (below): the projects move from `next` to the 1.0.0, one
-  new candidate each, promoted to finals.
-- **The full release on 1.0, up to the applications: pending** (user, 2026-12-15), after the next step of csorchestrator's
-  development. One train, when every project is on 1.0, instead of new candidates of part of the chain now: the builds,
+  Then, in this order:
+
+  8. the full release (below): the projects move from `next` to the 1.0.0, one new candidate each, promoted to finals;
+     their `feature/csorchestrator-1.0` merged into `main`; cs-project-template v2.0.0;
+  9. a clean workspace (user, 2026-12-15), the last check of 1.0: what is only local looked for (commits, edits, the files
+     git ignores), the workspace folder renamed, not deleted; the repositories cloned anew in a folder of the same name,
+     set up and built by the user guide, as a new user would. The old folder is deleted some weeks later. `previous_works`
+     (old repositories with edits that may exist nowhere else) goes out of the workspace first, with a backup. Not kept:
+     the `cs-workspace.local.toml` files and csCMake's two stashes (the user's word).
+
+  After 1.0, no order: the releases from the GUI (B22), `doctor`, a run of its own for each long Mac build, the named
+  options of the packages, the sample "Behind the scenes".
+- **The full release on 1.0, up to the applications: pending** (user, 2026-12-15), after csorchestrator 1.0.0 (step 8
+  above). One train, when every project is on 1.0, instead of new candidates of part of the chain now: the builds,
   the download of providers and the publication of a candidate are proven on GitHub, so those would test nothing new.
   - What it waits for: csopencvcpu's first green run, then csImgTracker. On their branches: csVisOpenGL in csfoundation
     (with its sample as a deployment), csSkiTracker (without OpenCV, which it never used) and csImgTracker's recipe
