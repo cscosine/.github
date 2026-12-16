@@ -22,7 +22,7 @@
     },
     {
       "name": "csorchestrator",
-      "description": "How a cscosine project uses csorchestrator: its project script, providers of prebuilt libraries, the generated workflow, releases and manifests.",
+      "description": "How a project uses csorchestrator 1.x: its recipe, providers of prebuilt libraries, the generated workflow, running it locally, release candidates and finals.",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/cscosine/csorchestrator.git",
