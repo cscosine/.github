@@ -17,7 +17,8 @@ The full guide for people, with every command: `CONTRIBUTING.md` of `cscosine/.g
   fast-forwarded to a final tag (`git push origin 'vX.Y.Z^{commit}:stable'`). Never commit on it.
 - `feature/<topic>`, `fix/<topic>`: work in progress, free to rewrite; deleted after the merge.
 - Releases are tags on `main` commits: `vX.Y.Z-rcN` (pre-release, deletable, never moved), `vX.Y.Z` (final, never
-  moved or deleted). Forks: `vX.Y.Z-cs.N`. The opencv fork: `main` + `cpu` / `cuda` branches, tags
+  moved or deleted). In a project (a csorchestrator recipe) only a candidate is built; the final publishes the files of the
+  last candidate on its commit, so it always needs one, and its providers' finals before it. Forks: `vX.Y.Z-cs.N`. The opencv fork: `main` + `cpu` / `cuda` branches, tags
   `v<opencv>-cpu.N` / `-cuda.N`; csopencvcpu's releases follow its fork tag (`v5.0.0-cpu.1`, `-rcN`).
 - Outer projects (they have CI and release) build inner repositories (first-party libraries, forks: no CI of their
   own). A change to an inner repository is tested through its outer project.
@@ -26,8 +27,8 @@ The full guide for people, with every command: `CONTRIBUTING.md` of `cscosine/.g
 
 - Leave changes unstaged for review and summarise; commit only when the user says so, push only when asked.
 - Ask before anything irreversible or visible to others: tags, releases, deleting branches, force pushes, settings.
-- Never edit generated files: the CI workflow (`./<name>_project.py generate-github-workflow`), presets
-  (`cscmake-generate-presets`), `dependencies/`. Change the source, regenerate, commit both.
+- Never edit generated files: the CI workflow (`csorchestrator generate github`), presets (`cscmake-generate-presets`).
+  Change the source, regenerate, commit both.
 - Commit with the repository's `.venv` active (the pre-commit hooks need it); if a hook regenerates a file (e.g.
   `.vscode/launch.json`), add it and commit again.
 - Do not run the CI matrix locally; one host build is enough.
@@ -41,8 +42,8 @@ The full guide for people, with every command: `CONTRIBUTING.md` of `cscosine/.g
 | Change across repositories | Same `feature/<topic>` in each; the outer recipe points to the inner `feature/<topic>` on its own feature branch; merge inner first, set the recipe back to `main`, merge the outer; release-chain order: csorchestrator, csCMake → third_party_base_libs → csqt6, csopencvcpu → csfoundation → csoptimization → applications |
 | Release candidate | Tag `vX.Y.Z-rcN` on a `main` commit, push the tag: the tag build publishes a pre-release |
 | Several projects in a row | `cs-release-train` (one build at a time, GitHub runner limits) |
-| Final release | Tag `vX.Y.Z` on the chosen commit (usually the last rc), push it; `git push origin 'vX.Y.Z^{commit}:stable'` |
-| In a hurry | Commit on `main`, push, cancel the `main` run (`gh run cancel <id>`), tag, push the tag: one build is the test and the release. A failed final tag: fix and tag the next patch |
+| Final release | Tag `vX.Y.Z` on the commit of the last rc, push it: its files are published, nothing is built; `git push origin 'vX.Y.Z^{commit}:stable'`. Refused when a provider was used in a candidate without a final (release it, run the job again) or whose final came from another candidate (a new rc here) |
+| In a hurry | Commit on `main`, push, cancel the `main` run (`gh run cancel <id>`), tag `vX.Y.Z-rc1`; when it is published, tag `vX.Y.Z`: one build. A failed rc: fix and tag the next rc. A tool (csCMake, csorchestrator, csWiki) needs no rc |
 | Bad commit on `main` | `git revert`, never rewrite |
 | Broken rc | `gh release delete vX.Y.Z-rcN --cleanup-tag`, fix, tag the next rc |
 

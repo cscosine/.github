@@ -23,11 +23,12 @@ remote: error: GH013: Repository rule violations found for refs/heads/main.
 remote: - Cannot force-push to this branch
 ```
 
-Everything else here (a feature branch, waiting for CI before tagging, a release candidate first, a pull request) is
-good practice: skip it when in a hurry (scenario 6).
+Everything else here (a feature branch, waiting for CI before tagging, a pull request) is good practice: skip it when in
+a hurry (scenario 6).
 
-CI builds `main` on every push and every week (the latest code on the latest runner images), and every tag (the
-release). A feature branch is built on demand. `stable` is never built: it only receives commits already built.
+CI builds `main` on every push and every week (the latest code on the latest runner images), and every release candidate.
+The final of a project (a repository with a csorchestrator recipe, `<name>_project.py`) is not built again: it publishes
+the files of its last candidate (scenario 5). A feature branch is built on demand. `stable` is never built: it only receives commits already built.
 
 ## Versions
 
@@ -100,7 +101,8 @@ Example: csVisOpenGL needs a change for csImgTracker.
 
 1. The **same branch name** everywhere: `feature/<topic>` in csVisOpenGL, csfoundation, csImgTracker.
 2. The repository that builds the others (here csfoundation) points to csVisOpenGL `feature/<topic>` in its recipe, on
-   its own `feature/<topic>`; CI on demand (scenario 2).
+   its own `feature/<topic>` (`p.repo("csVisOpenGL", ref="feature/<topic>")`, then `csorchestrator generate github`); CI on
+   demand (scenario 2).
 3. Merge **in the release-chain order**: csVisOpenGL into its `main`; csfoundation's recipe back to `main`, merged; a
    release candidate where the next repository needs one; then csImgTracker.
 
@@ -108,31 +110,48 @@ Example: csVisOpenGL needs a change for csImgTracker.
 
 ```bash
 git switch main && git pull --ff-only     # main green on CI
-git tag v1.4.0-rc1 && git push origin v1.4.0-rc1   # the release job publishes a pre-release
+git tag v1.4.0-rc1 && git push origin v1.4.0-rc1   # built, then published as a pre-release
 ```
+
+The recipe says the final version, `1.4.0`, for a candidate too. Other projects can use the pre-release at once:
+`p.provider("csfoundation", version="1.4.0-rc1")`.
 
 ### 5. A release
 
 ```bash
-git tag v1.4.0 v1.4.0-rc2 && git push origin v1.4.0   # on the commit of the last rc: the release job publishes it
-git push origin 'v1.4.0^{commit}:stable'                 # stable fast-forwards to the release (its commit)
+git tag v1.4.0 'v1.4.0-rc2^{commit}' && git push origin v1.4.0   # on the commit of the last candidate
+git push origin 'v1.4.0^{commit}:stable'                 # then stable fast-forwards to the release (its commit)
 ```
+
+- **A project** (a csorchestrator recipe): nothing is built. The run publishes the files of `v1.4.0-rc2`, the ones tried, as
+  `v1.4.0`, in minutes. It fails, and says what to do, when:
+  - that commit has no published candidate: tag one, wait for its release, run the job again;
+  - a provider was used in a candidate that has no final yet: release the provider first, then run the job again. The
+    recipe does not change;
+  - that provider's final came from another candidate: a new candidate of this project, against it.
+- **A tool** (csCMake, csorchestrator, csWiki) has no recipe: its final tag is tested and published by its own workflow, or
+  is the release itself (csorchestrator).
+
+Several projects in a row: first every candidate, in the release-chain order, then every final, in the same order (the
+`cs-release-train` skill does it).
 
 ### 6. In a hurry: a one-line fix, released in one build
 
 ```bash
 git switch main && git pull --ff-only
-# the fix
+# the fix, and the version: 1.4.1
 git commit -am "[area] The fix" && git push       # (cancel the main run in the Actions tab to save the runners)
-git tag v1.4.1 && git push origin v1.4.1          # the tag build is the test and the release
+git tag v1.4.1-rc1 && git push origin v1.4.1-rc1  # the one build, the test and the files of the release
+# when its pre-release is there:
+git tag v1.4.1 && git push origin v1.4.1          # published, in minutes
 git push origin 'v1.4.1^{commit}:stable'
 ```
 
-If the build fails, fix and tag `v1.4.2`: a final tag is never moved. Tidy up later (a fork fix onto the shared
-branch, the CHANGELOG): nothing here blocks the release.
+If the build fails, fix and tag `v1.4.1-rc2`: the version is not used up. A tool has no need of the candidate: tag
+`v1.4.1` at once. Tidy up later (a fork fix onto the shared branch, the CHANGELOG): nothing here blocks the release.
 
 An urgent fix of a release while `main` has work not ready to release: branch from the release tag
-(`git switch -c fix/1.4.1 v1.4.0`), fix, tag `v1.4.1` there, fast-forward `stable` to it, then merge the branch into
+(`git switch -c fix/1.4.1 v1.4.0`), fix, tag `v1.4.1-rc1` and then `v1.4.1` there, fast-forward `stable` to it, then merge the branch into
 `main`.
 
 ### 7. Mistakes
@@ -141,6 +160,7 @@ An urgent fix of a release while `main` has work not ready to release: branch fr
 |---|---|
 | A bad commit is on `main` | `git revert <sha>` and push (history on `main` is never rewritten) |
 | A broken release candidate | `gh release delete v1.4.0-rc1 --cleanup-tag`, fix on `main`, tag `v1.4.0-rc2` |
+| The run of a final failed | Nothing was published: its log says what is missing (scenario 5); then run the failed job again, the tag stays |
 | A broken final release | It cannot be moved or deleted: fix on `main`, release `v1.4.1` |
 | `main` really must be rewritten (rare) | Ask a maintainer: the rule is switched off for that operation, then on again |
 | A feature branch got messy | It is yours: `git rebase -i`, `git push --force-with-lease` |
@@ -150,5 +170,5 @@ An urgent fix of a release while `main` has work not ready to release: branch fr
 - A commit message says **what** and **why**; its first line stands on its own (`[area] Short summary`).
 - Docs and comments describe the present; history belongs in commit messages and `CHANGELOG.md`.
 - A user-visible change gets a `CHANGELOG.md` entry; a new behaviour gets a test.
-- Generated files (CI workflows, presets, `dependencies/`) are regenerated, never edited by hand.
+- Generated files (CI workflows, presets) are regenerated, never edited by hand.
 - PR labels feed the release notes: `feature`, `fix`, `breaking`, `ci`, `docs`.
