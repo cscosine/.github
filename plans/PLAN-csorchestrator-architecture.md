@@ -1727,7 +1727,8 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
   | When | Do | From |
   |---|---|---|
   | Step 9, under way | The release commit `1e736fc` is on `main`; its runs green, then the tag `v1.4.0`, `stable` | |
-  | Step 10 | `next` merged into `main` with the texts for it; the version 1.0.0; the changelog's section shortened; the tag `v1.0.0`, `stable` | csorchestrator, `review/1.0` |
+  | Step 10, under way | `next` is merged into `main` (`bf1d519`, version 1.0.0), GitHub Pages set up; the changelog's section shortened, then the tag `v1.0.0`, `stable` | |
+  | After step 10 | The template merged into `main`, its v2.0.0, then `copier update` once in every repository, before the release train (user, 2026-12-16) | |
   | Step 11, when the projects' `main` is on 1.0 | The release train and CONTRIBUTING on the promotion before the train (`37ad929`, `0a9908b`), the ecosystem scripts after the merges (`cafa420`). The release train script was only tried with dry runs: its first real use is followed closely | `.github`, `review/1.0` (cherry-pick) |
 
   **The documentation** (user, 2026-12-16): csorchestrator has a site, Sphinx on the Markdown pages of `docs/` as csCMake's,
