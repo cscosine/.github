@@ -25,6 +25,7 @@ The full guide for people, with every command: `CONTRIBUTING.md` of `cscosine/.g
 ## Rules for an agent
 
 - Leave changes unstaged for review and summarise; commit only when the user says so, push only when asked.
+  Mechanical or trivial changes (a version bump, a release date, a regenerated file) go directly: the rules say which.
 - Ask before anything irreversible or visible to others: tags, releases, deleting branches, force pushes, settings.
 - Never edit generated files: the CI workflow (`./<name>_project.py generate-github-workflow`), presets
   (`cscmake-generate-presets`), `dependencies/`. Change the source, regenerate, commit both.
