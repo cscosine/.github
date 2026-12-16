@@ -1616,7 +1616,7 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
   - a provider's install scripts for system software (CUDA, cuDNN): written 2026-12-15 (S5, second part); csopencvcuda
     needs no GitHub step of its own;
   - the Markdown report of a run (B10): done: its local part (csorchestrator `2ebb168`), the table in the GitHub run's
-    summary (`a8211c1`, 2026-12-16; on `feature/run-summary` until `next` takes it, step 3 below);
+    summary (`a8211c1`, 2026-12-16);
   - for 1.0 recipes: the release train and ecosystem scripts, the project template, the usage plugin;
   - for csopencvcpu, nothing more (below).
 - **VS Code, the minimum** (user, 2026-12-14): four fixed tasks in the project template, the same in every project, that
@@ -1685,26 +1685,33 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
   the only one used today. Two need none of it.
 - **csopencvcuda on 1.0** (user, 2026-12-15: before csorchestrator 1.0, since its CUDA install touches the recipe API and the
   manifest; the worktree `csopencvcuda-1.0`, the opencv fork's `feature/csorchestrator-1.0-cuda`): written, configured on
-  Ubuntu 22.04; its first build on GitHub started 2026-12-16 (run 49757662297). What it installs, and why no container:
+  Ubuntu 22.04; its first build on GitHub green (2026-12-16, run 49757662297), its
+  candidate `v5.1.0-cuda.4-rc1` tagged the same day. What it installs, and why no container:
   `PLAN-csopencvcuda.md`, C2.
 - **The order up to 1.0** (user, 2026-12-15: csorchestrator 1.0 first, then the full release):
   1. the install scripts, csopencvcuda built on GitHub with them;
   2. the candidates up to the two applications green;
-  3. the results table in the GitHub run's summary (B10): written 2026-12-16, csorchestrator `a8211c1`, one commit on top
-     of `next`, pushed as `feature/run-summary`. Left: `next` fast-forwarded to it
-     (`git push origin a8211c1:refs/heads/next`) once csopencvcuda's build, which installs csorchestrator from `next`, has
-     ended (run 49757662297); then the branch deleted. It changes no workflow;
-     every one is still to regenerate, once, for the step of 1;
+  3. the results table in the GitHub run's summary (B10): done, csorchestrator `a8211c1` (2026-12-16);
   4. the tests against a real repository (above);
-  5. the usage plugin, the release train and ecosystem scripts, CONTRIBUTING on the promotion, a basic user guide;
-  6. csCMake 1.4.0, final;
-  7. `next` merged into `main`, csorchestrator 1.0.0.
+  5. what 1.0 freezes, looked at once as a whole (user, 2026-12-16): the recipe API, the command line, the manifest's
+     format, the real recipes beside them. A breaking change after 1.0.0 is a 2.0; now it is an edit of the recipes. The
+     manifest with the most care: a published release keeps its format. Reviewed and agreed 2026-12-16: "What 1.0 freezes"
+     below;
+  6. csorchestrator `v1.0.0-rc1` (user, 2026-12-16), and the recipes on it instead of `next`: a build is the same when it
+     runs again, and `next` is free to move while the projects build;
+  7. the usage plugin, the release train and ecosystem scripts, CONTRIBUTING on the promotion, a basic user guide (what is
+     awkward to explain is still cheap to change: a next rc);
+  8. a whole promotion tried on GitHub (user, 2026-12-16), by two small throwaway projects, one the provider of the other:
+     a final whose provider was promoted too, proven so far only on local folders. Before 1.0.0, and not by the full
+     release after it: a bug there would be a 1.0.1 at once;
+  9. csCMake 1.4.0, final;
+  10. `next` merged into `main`, csorchestrator 1.0.0.
 
   Then, in this order:
 
-  8. the full release (below): the projects move from `next` to the 1.0.0, one new candidate each, promoted to finals;
+  11. the full release (below): the projects move to the 1.0.0, one new candidate each, promoted to finals;
      their `feature/csorchestrator-1.0` merged into `main`; cs-project-template v2.0.0;
-  9. a clean workspace (user, 2026-12-15), the last check of 1.0: what is only local looked for (commits, edits, the files
+  12. a clean workspace (user, 2026-12-15), the last check of 1.0: what is only local looked for (commits, edits, the files
      git ignores), the workspace folder renamed, not deleted; the repositories cloned anew in a folder of the same name,
      set up and built by the user guide, as a new user would. The old folder is deleted some weeks later. `previous_works`
      (old repositories with edits that may exist nowhere else) goes out of the workspace first, with a backup. Not kept:
@@ -1712,7 +1719,25 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
 
   After 1.0, no order: the releases from the GUI (B22), `doctor`, a run of its own for each long Mac build, the named
   options of the packages, the sample "Behind the scenes".
-- **The full release on 1.0, up to the applications: pending** (user, 2026-12-15), after csorchestrator 1.0.0 (step 8
+- **What 1.0 freezes** (reviewed on the eight real recipes, agreed with the user 2026-12-16). In three groups, a commit
+  and a review each: the manifest, the recipe API, the command line. The recipes change once, with the move to
+  `v1.0.0-rc1`.
+
+  | | Today | Agreed |
+  |---|---|---|
+  | M1 | A manifest with one variant, or one value of a condition (`when`), that this csorchestrator does not know (a new Ubuntu) is refused whole | That variant is left out; a condition on that value does not match. Before 1.0: the versions in use would refuse the new releases |
+  | M2 | A kind of system need it does not know, beside `apt`, is dropped in silence | An error that names it and says to update csorchestrator |
+  | M3 | The sources have a ref and a commit, no address (`qt6` is `qt5.git`) | The url, written always, optional when read (csqt6's final is published without it) |
+  | A1 | A recipe imports from 12 internal modules | One public module; the rest internal |
+  | A2 | Every recipe passes `profiles=standard_profiles()` | The default |
+  | A3 | `csorchestrator-ci`, and the steps, extensions and rules written by hand, look public | The documentation says they may change in any version |
+  | C1 | `--recipe` on every command | Found, when the folder has exactly one `*_project.py` |
+  | C2 | `--variant` takes a variant or a compiler | `--variant` and `--compiler` |
+- **The workflow of a project built in place** (found 2026-12-16, csImgTracker's `v0.2.7-rc1`, run 49807566454: every variant
+  failed at its package): generated in a worktree, it looked for the install in a folder named as that one
+  (`csImgTracker-1.0`), not as the repository. Fixed in csorchestrator; the two applications' workflows regenerated;
+  csImgTracker's candidate is a `v0.2.7-rc2`.
+- **The full release on 1.0, up to the applications: pending** (user, 2026-12-15), after csorchestrator 1.0.0 (step 11
   above). One train, when every project is on 1.0, instead of new candidates of part of the chain now: the builds,
   the download of providers and the publication of a candidate are proven on GitHub, so those would test nothing new.
   - What it waits for: csopencvcpu's first green run, then csImgTracker. On their branches: csVisOpenGL in csfoundation
