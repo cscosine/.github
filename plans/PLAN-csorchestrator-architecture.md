@@ -1732,6 +1732,12 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
   | Step 10 | `next` merged into `main` with the texts for it; the version 1.0.0; the changelog's section shortened; the tag `v1.0.0`, `stable` | csorchestrator, `review/1.0` |
   | Step 11, when the projects' `main` is on 1.0 | The release train and CONTRIBUTING on the promotion before the train (`37ad929`, `0a9908b`), the ecosystem scripts after the merges (`cafa420`). The release train script was only tried with dry runs: its first real use is followed closely | `.github`, `review/1.0` (cherry-pick) |
 
+  **The documentation** (user, 2026-12-16): csorchestrator has a site, Sphinx on the Markdown pages of `docs/` as csCMake's,
+  published from `stable`, so from 1.0.0 on; before its tag, in the GitHub settings: Pages from GitHub Actions, and `stable`
+  allowed in the environment `github-pages`. The template says only the first commands and links the rest (the site, the
+  README, its own `docs/vscode.md`): a change of csorchestrator needs no new template. The template is merged and its
+  v2.0.0 tagged after 1.0.0, so the links work when the projects take it.
+
   A branch `review/1.0` is deleted once all of it is merged. `next` does not move while a project that installs it builds.
 - **What 1.0 freezes** (reviewed on the eight real recipes, agreed with the user 2026-12-16). In three groups, a commit
   and a review each: the manifest, the recipe API, the command line. The recipes change once, with the move to
