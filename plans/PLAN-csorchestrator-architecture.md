@@ -1719,6 +1719,20 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
 
   After 1.0, no order: the releases from the GUI (B22), `doctor`, a run of its own for each long Mac build, the named
   options of the packages, the sample "Behind the scenes".
+- **Where the order stands** (2026-12-16). Steps 1 to 5 are done; in csorchestrator's `next` (`b866580`) also the version
+  `1.0.0rc1`, the user guide and the usage plugin. What is prepared for the next steps is on GitHub, in branches named
+  `review/1.0`, seen by the user and not merged yet:
+
+  | When | Do | From |
+  |---|---|---|
+  | Step 6, now | csorchestrator's CI green on `next`, then the tag `v1.0.0-rc1`. The branch `feature/freeze-1.0`, all in `next`, deleted | |
+  | Step 6, after the tag | The eight projects and the template: `feature/csorchestrator-1.0` fast-forwarded to `review/1.0` (recipes on `csorchestrator.api` and `v1.0.0-rc1`, the triggers on `main` and weekly, the library skills). One project built on GitHub, by hand | `review/1.0` of each |
+  | Step 8 | The two repositories created, the seven steps of the README, both deleted | csorchestrator, `review/1.0-promotion-trial` (never merged) |
+  | Step 9 | The date of 1.4.0 in the changelog set to the day, the tag `v1.4.0`, `stable` | csCMake, `review/1.0` |
+  | Step 10 | `next` merged into `main` with the texts for it; the version 1.0.0; the changelog's section shortened; the tag `v1.0.0`, `stable` | csorchestrator, `review/1.0` |
+  | Step 11, when the projects' `main` is on 1.0 | The release train and CONTRIBUTING on the promotion before the train (`37ad929`, `0a9908b`), the ecosystem scripts after the merges (`cafa420`). The release train script was only tried with dry runs: its first real use is followed closely | `.github`, `review/1.0` (cherry-pick) |
+
+  A branch `review/1.0` is deleted once all of it is merged. `next` does not move while a project that installs it builds.
 - **What 1.0 freezes** (reviewed on the eight real recipes, agreed with the user 2026-12-16). In three groups, a commit
   and a review each: the manifest, the recipe API, the command line. The recipes change once, with the move to
   `v1.0.0-rc1`.
