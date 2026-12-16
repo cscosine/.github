@@ -1701,9 +1701,10 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
      runs again, and `next` is free to move while the projects build;
   7. the usage plugin, the release train and ecosystem scripts, CONTRIBUTING on the promotion, a basic user guide (what is
      awkward to explain is still cheap to change: a next rc);
-  8. a whole promotion tried on GitHub (user, 2026-12-16), by two small throwaway projects, one the provider of the other:
-     a final whose provider was promoted too, proven so far only on local folders. Before 1.0.0, and not by the full
-     release after it: a bug there would be a 1.0.1 at once;
+  8. skipped (user, 2026-12-16): a whole promotion tried on GitHub by two small throwaway projects, of no use afterwards.
+     What it would prove, a final whose provider was promoted too, is proven on local folders, and on GitHub by the
+     second project of the full release, csfoundation after third_party_base_libs, followed closely: a bug there is a
+     1.0.1 and a new candidate of csfoundation, before the rest of the chain;
   9. csCMake 1.4.0, final;
   10. `next` merged into `main`, csorchestrator 1.0.0.
 
@@ -1719,16 +1720,13 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
 
   After 1.0, no order: the releases from the GUI (B22), `doctor`, a run of its own for each long Mac build, the named
   options of the packages, the sample "Behind the scenes".
-- **Where the order stands** (2026-12-16). Steps 1 to 5 are done; in csorchestrator's `next` (`614f64f`, the
-  commit to tag) also the version `1.0.0rc1`, the user guide, the usage plugin and the documentation site. What is prepared for the next steps is on GitHub, in branches named
-  `review/1.0`, seen by the user and not merged yet:
+- **Where the order stands** (2026-12-16). Steps 1 to 7 are done: csorchestrator `v1.0.0-rc1` is tagged on `614f64f`, the eight
+  projects and the template are on it (`feature/csorchestrator-1.0`). What is prepared for the next steps is on GitHub, in
+  branches named `review/1.0`, seen by the user and not merged yet:
 
   | When | Do | From |
   |---|---|---|
-  | Step 6, now | csorchestrator's CI green on `next` (run 49847857187), then the tag `v1.0.0-rc1`, asked to the user. The branch `feature/freeze-1.0`, all in `next`, deleted | |
-  | Step 6, after the tag | The eight projects and the template: `feature/csorchestrator-1.0` fast-forwarded to `review/1.0` (recipes on `csorchestrator.api` and `v1.0.0-rc1`, the triggers on `main` and weekly, the library skills). One project built on GitHub, by hand | `review/1.0` of each |
-  | Step 8 | The two repositories created, the seven steps of the README, both deleted | csorchestrator, `review/1.0-promotion-trial` (never merged) |
-  | Step 9 | The date of 1.4.0 in the changelog set to the day, the tag `v1.4.0`, `stable` | csCMake, `review/1.0` |
+  | Step 9, under way | The release commit `1e736fc` is on `main`; its runs green, then the tag `v1.4.0`, `stable` | |
   | Step 10 | `next` merged into `main` with the texts for it; the version 1.0.0; the changelog's section shortened; the tag `v1.0.0`, `stable` | csorchestrator, `review/1.0` |
   | Step 11, when the projects' `main` is on 1.0 | The release train and CONTRIBUTING on the promotion before the train (`37ad929`, `0a9908b`), the ecosystem scripts after the merges (`cafa420`). The release train script was only tried with dry runs: its first real use is followed closely | `.github`, `review/1.0` (cherry-pick) |
 
