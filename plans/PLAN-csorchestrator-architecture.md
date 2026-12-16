@@ -1726,8 +1726,8 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
 
   | When | Do | From |
   |---|---|---|
-  | Step 11, first | Every fork, library and project from `feature/csorchestrator-1.0` to `main`, the recipes' refs too; fast-forwards but opencv (its `cpu` / `cuda` branches) | |
-  | Step 11, when the projects' `main` is on 1.0 | The release train and CONTRIBUTING on the promotion before the train (`37ad929`, `0a9908b`), the ecosystem scripts after the merges (`cafa420`). The release train script was only tried with dry runs: its first real use is followed closely | `.github`, `review/1.0` (cherry-pick) |
+  | Step 11, under way | The release train, the candidates, one project at a time, each on its `main`; the forks and libraries are on theirs. csqt6 is not in it: its final is published | |
+  | Step 11, then | The candidates tried; the finals by a second plan, its dry run shown to the user first; csfoundation's followed closely | |
 
   **The documentation** (user, 2026-12-16): csorchestrator has a site, Sphinx on the Markdown pages of `docs/` as csCMake's,
   published from `stable`, so from 1.0.0 on; before its tag, in the GitHub settings: Pages from GitHub Actions, and `stable`
