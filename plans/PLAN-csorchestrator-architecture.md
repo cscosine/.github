@@ -1718,7 +1718,8 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
      (old repositories with edits that may exist nowhere else) goes out of the workspace first, with a backup. Not kept:
      the `cs-workspace.local.toml` files and csCMake's two stashes (the user's word).
 
-  After 1.0, no order: the releases from the GUI (B22), `doctor`, a run of its own for each long Mac build, the named
+  After 1.0: first the guide for a new machine (`PLAN-getting-started.md`, user, 2026-12-16), then `doctor`, which checks what the
+  guide installs. No order for the rest: the releases from the GUI (B22), a run of its own for each long Mac build, the named
   options of the packages, the sample "Behind the scenes".
 - **Where the order stands** (2026-12-16). Steps 1 to 10 are done: csCMake `v1.4.0`, csorchestrator `v1.0.0` and its site,
   cs-project-template `v2.0.0`, and `copier update` to it in every repository before the release train (user, 2026-12-16).

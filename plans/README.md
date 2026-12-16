@@ -15,6 +15,7 @@ The plans of the organisation and their progress: each plan has a status line, i
 | [PLAN-cpp-quality.md](PLAN-cpp-quality.md): the quality tooling of the C++ projects (documentation site, clang-tidy, coverage, sanitizers, property tests, benchmarks), pilot csLie | in progress: csCMake `v1.3.0`, csorchestrator `v0.1.3`, csfoundation `v0.3.0` (2026-12-01); every project runs the quality job | Q3, Q4 doing (`docs.yml`, the docs sites; Q2 done), Q5, Q6 |
 | [PLAN-cscmake-adoption.md](PLAN-cscmake-adoption.md): csCMake for small organisations: homepage, guides, comparison, slides, consumption without the workspace | proposed (2026-11-30), to approve | AD0–AD9 |
 | [PLAN-python-bindings.md](PLAN-python-bindings.md): Python bindings of the C++ libraries (nanobind) | not started (nanobind packaged in third_party_base_libs) | P1–P5 |
+| [PLAN-getting-started.md](PLAN-getting-started.md): one guide from a machine just installed (every system and version we build for) to the first build, linked by every repository | approved (2026-12-17) | G1 doing; G2–G6 |
 | [PLAN-vscode.md](PLAN-vscode.md): VS Code as an IDE on the build folders of the workspace | rolled out (template v1.2.3 on every repository, 2026-11-24) | V3 (Windows), V6, V9 (with csorchestrator R5); V4, V8, V10 parked |
 
 This table is written by hand for now; a script may generate it later, once the plans' status lines share one structure
