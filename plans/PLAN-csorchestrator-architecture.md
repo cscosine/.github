@@ -379,9 +379,11 @@ TUI and `runs show`; what is missing is the text to paste somewhere, and what a 
 - **CLI**: a run that writes its report as Markdown when it ends, and a saved run converted to it (proposed:
   `run --markdown FILE`, `runs show [ID] --markdown`; the names to agree).
 - **On GitHub** there is no run record (the workflow does not run the recipe): a table in the run's summary, by
-  `csorchestrator-ci` in the job that assembles the release, from the manifest: each package with its version and the
-  variants that built it, the providers used, the deployments and their smoke tests. The same text can go in the release
-  notes. It changes the generated workflows: every project is regenerated once.
+  `csorchestrator-ci` in the job that assembles the release, or promotes it, from the manifest: each package with its
+  version, ref and commit, configurations and where it was built, the deployments, the providers used, the variants. Not
+  the smoke tests: they run after a variant's part of the manifest is uploaded, and a release is made only once they all
+  passed; one that fails says why in its own job's summary. The generated workflows do not change. The same text can go in
+  the release notes (not done).
 - Not now: the full logs in the report, `describe --format md`.
 
 ### B11. Other workflows (csCMake's, its own)
@@ -1613,8 +1615,8 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
 - **What 0.1.x has and 1.0 does not yet** (2026-12-14):
   - a provider's install scripts for system software (CUDA, cuDNN): written 2026-12-15 (S5, second part); csopencvcuda
     needs no GitHub step of its own;
-  - the Markdown report of a run (B10): its local part done (csorchestrator `2ebb168`), the table in the GitHub run's
-    summary to do;
+  - the Markdown report of a run (B10): done: its local part (csorchestrator `2ebb168`), the table in the GitHub run's
+    summary (`a8211c1`, 2026-12-16; on `feature/run-summary` until `next` takes it, step 3 below);
   - for 1.0 recipes: the release train and ecosystem scripts, the project template, the usage plugin;
   - for csopencvcpu, nothing more (below).
 - **VS Code, the minimum** (user, 2026-12-14): four fixed tasks in the project template, the same in every project, that
@@ -1683,11 +1685,16 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
   the only one used today. Two need none of it.
 - **csopencvcuda on 1.0** (user, 2026-12-15: before csorchestrator 1.0, since its CUDA install touches the recipe API and the
   manifest; the worktree `csopencvcuda-1.0`, the opencv fork's `feature/csorchestrator-1.0-cuda`): written, configured on
-  Ubuntu 22.04, not built yet. What it installs, and why no container: `PLAN-csopencvcuda.md`, C2.
+  Ubuntu 22.04; its first build on GitHub started 2026-12-16 (run 49757662297). What it installs, and why no container:
+  `PLAN-csopencvcuda.md`, C2.
 - **The order up to 1.0** (user, 2026-12-15: csorchestrator 1.0 first, then the full release):
   1. the install scripts, csopencvcuda built on GitHub with them;
   2. the candidates up to the two applications green;
-  3. the results table in the GitHub run's summary (B10): every workflow regenerated, once, with the step of 1;
+  3. the results table in the GitHub run's summary (B10): written 2026-12-16, csorchestrator `a8211c1`, one commit on top
+     of `next`, pushed as `feature/run-summary`. Left: `next` fast-forwarded to it
+     (`git push origin a8211c1:refs/heads/next`) once csopencvcuda's build, which installs csorchestrator from `next`, has
+     ended (run 49757662297); then the branch deleted. It changes no workflow;
+     every one is still to regenerate, once, for the step of 1;
   4. the tests against a real repository (above);
   5. the usage plugin, the release train and ecosystem scripts, CONTRIBUTING on the promotion, a basic user guide;
   6. csCMake 1.4.0, final;
