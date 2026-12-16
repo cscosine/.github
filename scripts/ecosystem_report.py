@@ -5,11 +5,10 @@
     python3 scripts/ecosystem_report.py --stdout
 
 Reads GitHub only (REST API; GH_TOKEN / GITHUB_TOKEN, else the token of the local gh login) and the upstream tags of
-the forks (git ls-remote). Pins checked against the latest releases / tags: csCMake (`cscmake_version`), the providers
-(`release_tag`, and its `project_version`), the tags of the inner repositories a distribution builds (`repo_ref_dict`,
-`RepoRefBuildPublishConfig`), csorchestrator
-(`csorchestrator_version` answer) and the template; bumping them stays manual. The repositories and their kinds: scripts/github-settings.json; what each outer project
-builds: scripts/ecosystem.json. A private repository (if any) is listed with a lock. Nothing is changed on GitHub.
+the forks (git ls-remote). Pins checked against the latest releases / tags: csCMake, the providers and the tags of the
+inner repositories each project builds (read from its generated workflow: generated_workflow.py), csorchestrator
+(`csorchestrator_version` answer) and the template; bumping them stays manual. The repositories and their kinds:
+scripts/github-settings.json. A private repository (if any) is listed with a lock. Nothing is changed on GitHub.
 """
 
 import base64
@@ -23,13 +22,14 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from generated_workflow import checkouts, promoted, providers
+
 ROOT = Path(__file__).resolve().parent.parent
 SETTINGS = ROOT / "scripts" / "github-settings.json"
 OUT = ROOT / "ECOSYSTEM.md"
 STALE_DAYS = 30
 OLD_RUN_DAYS = 8  # a run time older than this gets 🕰️ (a weekly slot that did not fire)
 LOCAL_TZ = ZoneInfo("Europe/Rome")  # the weekly queue is planned in CET (the crons are UTC)
-DEFAULT_CRON = "0 3 * * 1"  # csorchestrator's default schedule: an outer project left there is not in the queue
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 
@@ -84,16 +84,6 @@ def tags(org: str, repo: str) -> list[str]:
     if repo not in _TAGS:
         _TAGS[repo] = [t["name"] for t in (api(f"repos/{org}/{repo}/tags?per_page=100") or [])]  # type: ignore[union-attr]
     return _TAGS[repo]
-
-
-def fork_refs(proj: str) -> dict[str, str]:
-    """The refs of the inner repositories, with `{NAME}` from `NAME = "..."` resolved: `repo_ref_dict={"repo": "ref"}`
-    or `"repo": RepoRefBuildPublishConfig("ref", ...)` entries."""
-    consts = dict(re.findall(r'^\s*([A-Z_][A-Z0-9_]*) = "([^"]*)"', proj, re.M))
-    block = re.search(r"repo_ref_dict=\{((?:[^{}]|\{[^{}]*\})*)\}", proj)  # f-string fields: one level of braces
-    refs = dict(re.findall(r'"([^"]+)":\s*f?"([^"]+)"', block.group(1))) if block else {}
-    refs.update(re.findall(r'"([^"]+)":\s*RepoRefBuildPublishConfig\(\s*f?"([^"]+)"', proj))
-    return {r: re.sub(r"\{([A-Z_][A-Z0-9_]*)\}", lambda m: consts.get(m.group(1), m.group(0)), v) for r, v in refs.items()}
 
 
 def newer_fork_tag(tag: str, available: list[str]) -> str | None:
@@ -220,9 +210,6 @@ def ci_status(org: str, repo: str, outer_repo: bool, attention: list[str],
                 lo, hi = _hm(min(secs_list)), _hm(max(secs_list))
                 duration = lo if lo == hi else f"{lo} – {hi}"
         for c in cron_list:
-            if outer_repo and c == DEFAULT_CRON:
-                attention.append(f"{link(org, repo)}: {name[w['id']]} on the default schedule (`{c}`), not in the weekly "  # type: ignore[index]
-                                 "queue: give it a slot (`schedule=` in the recipe; the org rules, Builds)")
             slots = local_slots(c)
             if len(slots) == 7:
                 queue.append(((7, *slots[0][1:]), repo, name[w["id"]], duration, last_sched))  # type: ignore[index]
@@ -233,6 +220,9 @@ def ci_status(org: str, repo: str, outer_repo: bool, attention: list[str],
             if done[0]["conclusion"] != "success":
                 attention.append(f"{link(org, repo)}: `main` {name[w['id']]} {done[0]['conclusion']} "  # type: ignore[index]
                                  f"({done[0]['html_url']})")
+    if outer_repo and not any(q[1] == repo for q in queue):
+        attention.append(f"{link(org, repo)}: no weekly run, not in the weekly queue: give it a slot "
+                         "(`Triggers(schedule=...)` in the recipe; the org rules, Builds)")
     tag_cell = ""
     if outer_repo:
         # a tag as it is now (name and commit): not the runs of a deleted tag of the same name, nor of old workflows
@@ -270,7 +260,6 @@ def main() -> int:
     org = cfg["org"]
     kinds = {r: k for k, rs in cfg["kinds"].items() for r in rs}
     public_cfg = json.loads((ROOT / "scripts" / "ecosystem.json").read_text())
-    builds = {e["repo"]: e.get("builds", []) for g in public_cfg["groups"] for e in g["repos"]}
     outer = [r for r, k in kinds.items() if k in ("tool", "distribution", "application")]
     attention: list[str] = []
     now = time.time()
@@ -331,41 +320,34 @@ def main() -> int:
 
     # --- dependencies (recipes on main) and drift of the pins
     cscmake_latest = latest.get("csCMake")
-    drows = ["| Project | csCMake | Providers (pinned release) | Builds (inner repository at ref) |", "|---|---|---|---|"]
+    drows = ["| Project | csCMake | Providers (release used) | Builds (repository at ref) |", "|---|---|---|---|"]
     edges: set[tuple[str, str]] = set()
     for repo in sorted(outer, key=str.lower):
-        proj = file_on_main(org, repo, f"{repo}_project.py") or ""
-        conf = file_on_main(org, repo, f"{repo}_config.py") or ""
-        if not proj:
-            continue
-        m = re.search(r'cscmake_version = "([^"]+)"', proj)
-        cm = m.group(1) if m else "–"
-        if m and cscmake_latest and "v" + cm != cscmake_latest and \
-                published["csCMake"].get("v" + cm, "") < published["csCMake"][cscmake_latest]:
+        workflow = file_on_main(org, repo, f".github/workflows/{repo}.yml") or ""
+        built = [c for c in checkouts(workflow) if c.repo != "csCMake"]
+        pins = {dep: f"v{version}" for dep, version in providers(workflow).items()}
+        if not (built or pins):
+            continue  # no recipe: a tool
+        cm = next((c.ref for c in checkouts(workflow) if c.repo == "csCMake"), None)
+        if cm and cscmake_latest and cm != cscmake_latest and \
+                published["csCMake"].get(cm, "") < published["csCMake"][cscmake_latest]:
             attention.append(f"{link(org, repo)}: csCMake {cm}, latest is {cscmake_latest}")
-        pins = re.findall(r'git_repo="([^"]+)".{0,300}?release_tag="([^"]+)"', conf, re.S)
-        for dep, pv, tag in re.findall(r'git_repo="([^"]+)".{0,300}?project_version="([^"]+)".{0,300}?release_tag="([^"]+)"',
-                                       conf, re.S):
-            if not tag.startswith(f"v{pv}"):
-                attention.append(f"{link(org, repo)}: pins {dep} {tag} with project_version {pv}")
-        for dep, tag in pins:
+        for dep, tag in pins.items():
             edges.add((dep, repo))
-            if dep in latest and tag != latest[dep] and published[dep].get(tag, "") < published[dep][latest[dep]]:
-                attention.append(f"{link(org, repo)}: pins {dep} {tag}, latest is {latest[dep]}")
-        ref = re.search(r'common_repo_ref = "([^"]+)"', proj)
-        inner = builds.get(repo, [])
-        for r in inner:
-            edges.add((repo, r))
-        frefs = fork_refs(proj)
-        for r, fref in frefs.items():
-            newer_tag = newer_fork_tag(fref, tags(org, r))
+            if dep in latest and tag != latest[dep] and published[dep].get(tag, "") < published[dep][latest[dep]] and \
+                    not promoted(tag, latest[dep], list(published[dep])):
+                attention.append(f"{link(org, repo)}: uses {dep} {tag}, latest is {latest[dep]}")
+        for c in built:
+            if c.org != org:
+                continue  # upstream's own repository (Qt's): no tags of ours
+            edges.add((repo, c.repo))
+            newer_tag = newer_fork_tag(c.ref, tags(org, c.repo))
             if newer_tag:
-                attention.append(f"{link(org, repo)}: builds {r} `{fref}`, newer is {newer_tag}")
+                attention.append(f"{link(org, repo)}: builds {c.repo} `{c.ref}`, newer is {newer_tag}")
         # one line per provider / inner repository, each linked at the version shown (release, or tree at tag / branch)
-        common = ref.group(1) if ref else "main"
-        inner_txt = "<br>".join(at(org, r, frefs.get(r, common), "tree") for r in inner) or "–"
-        pins_txt = "<br>".join(at(org, d, t, "releases/tag") for d, t in pins) or "–"
-        drows.append(f"| {link(org, repo)} | {cm} | {pins_txt} | {inner_txt} |")
+        inner_txt = "<br>".join(at(c.org, c.repo, c.ref, "tree") for c in built) or "–"
+        pins_txt = "<br>".join(at(org, d, t, "releases/tag") for d, t in pins.items()) or "–"
+        drows.append(f"| {link(org, repo)} | {cm or '–'} | {pins_txt} | {inner_txt} |")
 
     # --- forks: base, our tags, newer upstream
     frows = ["| Fork | Upstream | Base | Our commits | Our tags on it | Newer upstream releases |",

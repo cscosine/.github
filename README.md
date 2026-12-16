@@ -46,7 +46,7 @@ they describe (the marketplace points to it on `main`), so an API change updates
 | Plugin | Repository | Skills |
 |---|---|---|
 | `cscmake` | [csCMake/agent-plugin](https://github.com/cscosine/csCMake/tree/main/agent-plugin) | `cscmake-usage`: using csCMake in a project |
-| `csorchestrator` | [csorchestrator/agent-plugin](https://github.com/cscosine/csorchestrator/tree/main/agent-plugin) | `csorchestrator-usage`: a project's script, providers, workflow, releases |
+| `csorchestrator` | [csorchestrator/agent-plugin](https://github.com/cscosine/csorchestrator/tree/main/agent-plugin) | `csorchestrator-usage`: a project's recipe, providers, workflow, releases |
 | `csfoundation` | [csfoundation/agent-plugin](https://github.com/cscosine/csfoundation/tree/main/agent-plugin) | `csfoundation-libs`: csCore, csLie, csCamera, csVisOpenGL |
 | `csoptimization` | [csoptimization/agent-plugin](https://github.com/cscosine/csoptimization/tree/main/agent-plugin) | `csoptimization-libs`: csNelson, csBlockMatrix |
 

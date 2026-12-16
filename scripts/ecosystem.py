@@ -8,9 +8,8 @@ ECOSYSTEM.md).
 
 Reads public data only (the GitHub REST API; GITHUB_TOKEN / GH_TOKEN when set, for the rate limit): repositories it
 cannot see (private) are left out. What each project is: the `description` answer of its .copier-answers.yml on main
-(`what` in scripts/ecosystem.json for a repository without one). The groups and inner repositories:
-scripts/ecosystem.json. What a
-project is built on: the providers its recipe pins on main (`git_repo=` / `release_tag=` of `<repo>_config.py`).
+(`what` in scripts/ecosystem.json for a repository without one). The groups: scripts/ecosystem.json. What a project is
+built on: the providers its generated workflow names on main (generated_workflow.py).
 The health line (how many items need attention): the "Needs attention" section of ECOSYSTEM.md, so
 scripts/ecosystem_report.py runs first.
 """
@@ -21,6 +20,8 @@ import re
 import sys
 import subprocess
 from pathlib import Path
+
+from generated_workflow import providers
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "scripts" / "ecosystem.json"
@@ -66,11 +67,6 @@ def releases(org: str, repo: str) -> tuple[str | None, str | None]:
     if rc and final and rc["published_at"] < final["published_at"]:  # type: ignore[index]
         rc = None
     return final_tag, rc["tag_name"] if rc else None
-
-
-def providers(org: str, repo: str) -> list[tuple[str, str]]:
-    text = raw(org, repo, f"{repo}_config.py") or ""
-    return re.findall(r'git_repo="([^"]+)".{0,300}?release_tag="([^"]+)"', text, re.S)
 
 
 def description(org: str, repo: str) -> str | None:
@@ -135,7 +131,7 @@ def generate() -> str:
                 continue  # private (or gone): not on the public page
             final, rc = releases(org, repo)
             wf = entry.get("workflow", f"{repo}.yml")
-            for dep, _tag in providers(org, repo):
+            for dep in providers(raw(org, repo, f".github/workflows/{repo}.yml") or ""):
                 edges.append((dep, repo))
             what = description(org, repo) or entry.get("what", "")
             lines.append(f"| {link(org, repo)} | {what} | {release_link(org, repo, final)} | "
