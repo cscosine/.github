@@ -1720,15 +1720,13 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
 
   After 1.0, no order: the releases from the GUI (B22), `doctor`, a run of its own for each long Mac build, the named
   options of the packages, the sample "Behind the scenes".
-- **Where the order stands** (2026-12-16). Steps 1 to 7 are done: csorchestrator `v1.0.0-rc1` is tagged on `614f64f`, the eight
-  projects and the template are on it (`feature/csorchestrator-1.0`). What is prepared for the next steps is on GitHub, in
-  branches named `review/1.0`, seen by the user and not merged yet:
+- **Where the order stands** (2026-12-16). Steps 1 to 10 are done: csCMake `v1.4.0`, csorchestrator `v1.0.0` and its site,
+  cs-project-template `v2.0.0`, and `copier update` to it in every repository before the release train (user, 2026-12-16).
+  Next is step 11:
 
   | When | Do | From |
   |---|---|---|
-  | Step 9, under way | The release commit `1e736fc` is on `main`; its runs green, then the tag `v1.4.0`, `stable` | |
-  | Step 10, under way | `next` is merged into `main` (`bf1d519`, version 1.0.0), GitHub Pages set up; the changelog's section shortened, then the tag `v1.0.0`, `stable` | |
-  | After step 10 | The template merged into `main`, its v2.0.0, then `copier update` once in every repository, before the release train (user, 2026-12-16) | |
+  | Step 11, first | Every fork, library and project from `feature/csorchestrator-1.0` to `main`, the recipes' refs too; fast-forwards but NamedType (8 commits on its `main`) and opencv (its `cpu` / `cuda` branches) | |
   | Step 11, when the projects' `main` is on 1.0 | The release train and CONTRIBUTING on the promotion before the train (`37ad929`, `0a9908b`), the ecosystem scripts after the merges (`cafa420`). The release train script was only tried with dry runs: its first real use is followed closely | `.github`, `review/1.0` (cherry-pick) |
 
   **The documentation** (user, 2026-12-16): csorchestrator has a site, Sphinx on the Markdown pages of `docs/` as csCMake's,
