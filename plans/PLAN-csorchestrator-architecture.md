@@ -824,6 +824,66 @@ already signed in on the developer's machine, no token of ours); whether a candi
 it in a hurry; proposed: a warning to confirm); whether the libraries are tagged at each candidate or only at the final
 (proposed: the final, as today).
 
+### B23. What a build takes from the machine is declared (2026-12-17, with the user)
+
+**The problem**, found by following `GETTING-STARTED.md` in bare containers: csImgTracker did not build on a clean Ubuntu
+(22.04, 24.04, 26.04), since its providers did not declare all they need. GitHub's images have those packages, so CI was green.
+
+| Where | Not declared | How it showed |
+|---|---|---|
+| third_party_base_libs, cpptrace | `zlib1g-dev`: its libdwarf turns zlib and zstd on only when it finds both at its build, then its package looks for zlib in the consumers. Without zlib, the same recipe silently makes another package | The consumer does not configure |
+| csqt6 | `libpcre2-16-0`, ICU and others: what Qt's own programs and base libraries link. Its check looked at the xcb plugin only | `moc` and `uic` do not start |
+| csqt6, Windows | OpenSSL (`libcrypto-3-x64.dll`), of the runner: the OPC UA plugin (`plugins/opcua/open62541_backend.dll`) links it | Nothing yet: nobody uses that plugin |
+
+The first two are declared on `main` (third_party_base_libs `1ed3a48`; csqt6 `6.12.0-cs.2`, not tagged). The published macOS 15
+packages, looked at one by one, take nothing from outside the system.
+
+**Two checks, in csorchestrator, for every library of every project**, at every build: nobody has to notice that a
+dependency changed, and the project at fault fails, not the next one. Nothing to write in a recipe; nothing asked of csCMake.
+
+| | 1. What the build found | 2. What the result needs |
+|---|---|---|
+| When | After the build of a library | When its package is made |
+| Reads | `CMakeCache.txt`, written by every CMake build (csCMake's or not: third_party_base_libs, OpenCV, Qt): the libraries and the package configurations outside the workspace | What every program and shared library of the package names: ELF, Mach-O, PE |
+| Catches | zlib (a static library does not say what it needs) | Qt's packages, the OpenSSL on Windows |
+
+Each thing found must be of the workspace (the library itself, another one, a provider), of the system, or declared (`.system(...)`):
+
+| System | Of the system | Else |
+|---|---|---|
+| Ubuntu | The C / C++ runtime and the compiler's packages | The package of the file (`dpkg-query -S`) is declared, or comes with a declared one (its dependencies) |
+| macOS | `/usr/lib`, `/System`, the SDK | An error: Homebrew |
+| Windows | Windows' own, Visual Studio's and its redistributables | An error |
+
+- On a runner an error, which names the library, the file and the line for the recipe; on a developer's machine a warning: it may have more installed.
+- A part known and not used (Qt's ODBC plugin) is said in the recipe, with the reason.
+- With them `check_packages.py` of csqt6 goes.
+
+**Tried** on the builds of the user's PC (2026-12-17), check 1 by a script: cpptrace → `zlib1g-dev`; csCore → OpenMP's, of the compilers;
+csVisOpenGL → OpenGL's and zlib; OpenCV → about 25, GTK, FFmpeg, TIFF, ... Check 2 is what csqt6's `check_packages.py` does: it passes
+on the published Qt on the three Ubuntus with only the declared packages installed, and fails without one.
+
+**Beside them: the extras of the runner hidden** on macOS and Windows (`CMAKE_IGNORE_PREFIX_PATH`: Homebrew, `/usr/local`; what GitHub's Windows
+image adds), so that a library is found by accident less often.
+
+**Not caught**: a header used without CMake looking for it; a plugin loaded at run time only (beside the ones in the package). For
+those, third_party_base_libs and csImgTracker built in bare Ubuntu containers now and then, before the finals; not in CI (user, 2026-12-17: it covers Ubuntu
+only, and finds a problem one project late).
+
+| # | Step | Status |
+|---|---|---|
+| D1 | Check 2 on Linux, macOS, Windows; the exceptions in the recipe; tests on small libraries made for it | todo |
+| D2 | Check 1, the same rules | todo |
+| D3 | The extras hidden on macOS and Windows | todo |
+| D4 | csorchestrator `v1.1.0`, the documentation and the usage skill with it; tried on the eight projects (the published packages first: no build needed for check 2) | todo |
+| D5 | csqt6: the OPC UA plugin without the runner's OpenSSL (the option of Qt to find); `check_packages.py` deleted; `v6.12.0-cs.2-rc1` (about 5 hours on GitHub) | todo |
+| D6 | The train of the candidates again, on csorchestrator 1.1 (about 8 hours), then csImgTracker in the three bare containers | todo |
+
+**Open**: how the recipe says an exception; whether a need declared `Use.BUILD_ONLY` that the package passes on to its consumers (zlib, through
+`find_dependency`) can be told apart; where D3 goes (csorchestrator at the configure, for every project, or csCMake's presets); the library
+that CMake finds and does not use, or finds without writing it in the cache (`NO_CACHE`); how the packages of a declared one are listed
+(`apt-cache` or dpkg's status).
+
 ## 4. Target architecture
 
 ```
@@ -1727,7 +1787,8 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
 
   | When | Do | From |
   |---|---|---|
-  | Step 11, under way | The release train, the candidates, one project at a time, each on its `main`; the forks and libraries are on theirs. csqt6 is not in it: its final is published | |
+  | Step 11, done (2026-12-17) | The release train, the candidates: every project on its `main`, all seven released | |
+  | Step 11, next | B23, D1 to D6: packages of the system not declared, found on a clean Ubuntu; the checks, then Qt and the candidates again, **before the finals** (a final cannot be changed) | B23 |
   | Step 11, then | The candidates tried; the finals by a second plan, its dry run shown to the user first; csfoundation's followed closely | |
 
   **The documentation** (user, 2026-12-16): csorchestrator has a site, Sphinx on the Markdown pages of `docs/` as csCMake's,

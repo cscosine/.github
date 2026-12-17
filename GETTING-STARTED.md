@@ -7,7 +7,7 @@ How a change moves from there (branches, releases): [CONTRIBUTING.md](CONTRIBUTI
 
 | System | Versions | Followed from a machine with nothing installed |
 |---|---|---|
-| [Ubuntu](#ubuntu), x64 and arm64 | 22.04, 24.04, 26.04 | Steps 2 and 3, x64, in a container, 2026-12-17 |
+| [Ubuntu](#ubuntu), x64 and arm64 | 22.04, 24.04, 26.04 | Steps 2, 3 and 4, x64, GCC and Clang, in containers, 2026-12-17 |
 | [Windows](#windows), x64 | 10, 11 | Not yet |
 | [macOS](#macos), Apple Silicon | 15, 26 | Not yet |
 
@@ -141,7 +141,8 @@ Still in third_party_base_libs, with one compiler:
 csorchestrator run --compiler gcc       # Windows: msvc; macOS: appleclang
 ```
 
-It checks out the libraries, builds them and runs their tests, all in the folder `_csw`. Check: at the end every step has a ✔; `csorchestrator runs show --log` has the output of everything.
+It checks out the libraries, builds them and runs their tests, all in the folder `_csw`. Check: its last line
+ends with `success` (the warning "a partial release" is right: one machine builds only its own variants); `csorchestrator runs show --log` has the output of everything.
 
 ## 5. VS Code
 

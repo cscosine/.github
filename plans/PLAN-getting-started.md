@@ -1,6 +1,6 @@
 # Plan: from a new machine to the first build
 
-Date: 2026-12-16 · Status: **approved** (2026-12-17, with the user), G1 in progress
+Date: 2026-12-16 · Status: **approved** (2026-12-17, with the user), G2 in progress
 
 Goal: one guide that takes a machine with a system just installed, any system and version we build for (user, 2026-12-17), to a
 cscosine project built, tested and open in VS Code. Written once, linked by every repository.
@@ -87,8 +87,8 @@ or 2022 too for its variants; what Windows asks for scripts (`setup.ps1`) and fo
 
 | # | Step | Content | Status |
 |---|---|---|---|
-| G1 | Draft | The guide for every system and version, written from what the workflows, `host_probe` and the READMEs say; what is not certain marked | doing |
-| G2 | Ubuntu 22.04, 24.04, 26.04 | Each from its bare image in a container, to third_party_base_libs built with GCC and Clang; then 26.04 on the new machine, up to csImgTracker and VS Code. Followed to the letter: every surprise corrected in the guide at once | todo |
+| G1 | Draft | The guide for every system and version, written from what the workflows, `host_probe` and the READMEs say; what is not certain marked. Drafted (2026-12-17); Windows and macOS not tried | done |
+| G2 | Ubuntu 22.04, 24.04, 26.04 | Each from its bare image in a container, to third_party_base_libs built with GCC and Clang; then 26.04 on the new machine, up to csImgTracker and VS Code. Followed to the letter: every surprise corrected in the guide at once. In containers (2026-12-17): the tools, `describe` and third_party_base_libs, GCC and Clang, on the three; csImgTracker stopped on packages its providers did not declare: B23 of csorchestrator's plan, not a matter of the guide; again after its D6 | doing |
 | G3 | Windows, just installed | The same on the new machine; also V3 of `PLAN-vscode.md` (VS Code on Windows) | todo |
 | G4 | Links | The organisation's page ("Get started"), a line in the template's README (with its next release), csorchestrator's and csCMake's docs where they ask for the tools | todo |
 | G5 | csWiki, tidied up (separate, not urgent) | What is a guide goes where its subject is, the notes stay; one look and one index. What the guide links (SSH keys, the identity of Git) first | todo |
