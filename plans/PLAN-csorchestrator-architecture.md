@@ -858,29 +858,87 @@ project wants promised, it tests; what no test uses is not promised (Qt's JPEG p
 | D | A tool of a provider does not start in the consumer's build (`moc`) |
 | E | The install rules of a package are wrong (a header not installed, a wrong `find_dependency`, a target not exported) |
 
-**The recipe API** (additive):
+**The recipe API** (additive; agreed with the user 2026-12-18, everything named in the recipe):
 
 ```python
-app.deployment("app").smoke("bin/csImgTracker", "--smoke", where=Where.BOTH)        # as today, plus where
-cslie.consumer("sample").deployment("sample").smoke("bin/csLieSample")              # new
+cs_cmake = p.repo("csCMake", ref=CSCMAKE_REF)
+vis = p.repo("csVisOpenGL", ref="main").build(...).publish()
+
+# built by the repository's own build, published: the archive just made, run on the runner and on a clean machine
+vis.deployment("sample").smoke("bin/csVisOpenGLSample", "--smoke", requires=smoke.qt_gui())
+
+# the same folder as a project of its own, built alone against the package just made, never published
+sample = p.consumer("csVisOpenGLSample", folder=vis.folder("sample"), checkouts=[cs_cmake])
+sample.build(CsCMake(RELEASE)).depends_on(vis, qt["qt6"])
+sample.deployment("sample").smoke("bin/csVisOpenGLSample", "--smoke", requires=smoke.qt_gui())
+
+# csqt6: the sample is a folder of the project, Qt's repository is upstream's
+sample = p.consumer("qtSample", folder=p.folder("sample"), checkouts=[cs_cmake])
 ```
 
-- `where=`: `Where.BUILD_MACHINE` (today's), `Where.CLEAN_MACHINE`, `Where.BOTH`, **the default** (a test that passes on the
-  build machine and fails on the clean one: something is not declared). Every project gets it by regenerating its workflow.
-- `Repo.consumer(folder)`: a folder of a repository that publishes a package (an error without `publish`), a CMake project
-  of its own: `if(NOT TARGET csLie::csLie) find_package(csLie REQUIRED) endif()`, then its own `cs_deployment`. The
-  library's `CMakeLists.txt` may add it as a subfolder, for development; csorchestrator builds it **alone**, against the
-  package just built and its providers (by the manifest), as a consumer would. Several per repository, each its folder;
-  a project can mix them with the deployments of its applications (csImgTracker: its app and, one day, its library).
-- The samples are the user's: written by hand, optional for each library, kept in its repository; also the reference of
-  the library for who learns it (third_party_base_libs: a short function for each library).
+- Each declaration has one job and runs the fewest tests for it (the table below; user, 2026-12-18). No choice of machines: one
+  parameter reduces it, `smoke(..., clean=False)`, the runner only, for a test that cannot work on a clean machine. `describe` and the
+  names of the workflow's steps say each test and where it runs.
+- `p.consumer(name, folder=, checkouts=)`: a folder taken as a CMake project of its own. `folder=`: a repository's
+  (`repo.folder("sample")`) or the project's (`p.folder("samples/fmt")`). `checkouts=`: the repositories put in its workspace's
+  `src/`, the objects `p.repo` returns, so a ref is said once; `CsCMake` without csCMake there is an error. Several consumers per
+  project, beside the deployments of its applications.
+- A consumer has the calls of a repository but `publish`: `build` (no default), `depends_on` (packages of this recipe, an error
+  when not published, or of any provider; theirs follow by the manifests), `system`, `deployment`.
+- A repository's deployment is published, a consumer's never. A deployment's name is unique in its repository or consumer, no longer in
+  the project (the two above are the same `cs_deployment(sample ...)`).
+- A provider only consumers use is not in the release's manifest: the project's users would inherit its version.
+
+| Declaration | Its question | Smoke tests |
+|---|---|---|
+| `repo.deployment(...)` | Does the archive we publish run? | 2: the archive just made, on the runner, then on a clean machine |
+| `p.consumer(...)` | Can a user build with our package, and run the result? | 1: built on a clean machine with the tools, run on another clean machine |
+
+So an application has 2, a sample that is not published 1, csVisOpenGL's sample 3 (published too: who downloads it sees what the library
+does, user). The run on the runner takes seconds and says whether the deployment is broken or something is not declared; both run, also
+after a failure. A consumer is not built on the runner too: the clean build finds the same and more.
+
+**No recipe in the sample**: it would say csCMake's version again, name a release of the library that does not exist yet, and
+bring Python and git to the clean machine. The sample is a csCMake project on the `standalone` layout (checked), as the
+applications; csorchestrator copies it out of its repository and fills its workspace from what is on the disk:
+
+```text
+<copy>/sample/                  CMakeLists.txt, CMakePresets.json, csCMakeProjectSetup.json, sources
+  _csw/src/csCMake/             the checkouts, copied from the workspace (the commits used: not cloned again)
+  _csw/libs/<variant>/csLie/    the package, unpacked from the archive just made
+  _csw/libs/<variant>/...       the providers' packages, as the manifests say
+```
+
+Its `CMakeLists.txt` works alone and added by the library (`PROJECT_IS_TOP_LEVEL`: CMake's, set by `project()`):
+
+```cmake
+cmake_minimum_required(VERSION 3.31)
+include(csCMakeSetup)
+cs_macos_deployment_target(13.3)
+project(csLieSample VERSION 1.0.0 LANGUAGES CXX)
+if(PROJECT_IS_TOP_LEVEL)  # in the library: the library's project, else a csLieSample package is installed with it
+  include(csCMake)
+  cs_initialize_project(NAMESPACE csLieSample CXX_STANDARD 17 DEFAULT_CONFIG Release)
+endif()
+cs_add_executable(csLieSample)
+if(NOT TARGET csLie::csLie)
+  cs_find_package(csLieSample PRIVATE csLie REQUIRED CONFIG)
+endif()
+# sources, links, cs_deployment
+```
+
+A sample that needs more than its library (Qt for csLie's) is not added by the library: only built alone. Tried on 2026-12-18 with a toy library
+(Ubuntu 22.04, GCC, Release): in the library, alone, alone in a bare container without git or Python. Not tried: Windows, macOS,
+multi-config generators.
+
+The samples are the user's: written by hand, optional for each library; also the reference of the library for who learns it.
 
 **What runs**:
 
 | | Built | Run |
 |---|---|---|
-| An application | On the runner, as today | Its deployment archive as it is, unpacked on a clean machine: `install-system-packages.sh`, then the test |
-| A consumer | On a clean machine with the tools only (the compiler of the variant; CMake and Ninja as Kitware's own binaries, which bring no package) and the declared packages | Its deployment, on **another** clean machine: its `install-system-packages.sh`, then the test (what the tools brought, `libssl3`, `libxml2`, ... cannot hide a need) |
+| A repository's deployment | On the runner, as today | On the runner, as today, then its deployment archive as it is, unpacked on a clean machine: `install-system-packages.sh`, then the test |
+| A consumer | On a clean machine with the tools only (the compiler of the variant; CMake and Ninja as Kitware's own binaries, which bring no package) and the declared packages | Its deployment archive, the only thing that passes, on **another** clean machine (Linux: a second `docker run --rm` of the bare image): its `install-system-packages.sh` and what the test requires, then the test (what the tools brought, `libssl3`, `libxml2`, ... cannot hide a need) |
 
 | System | The clean machine |
 |---|---|
@@ -888,8 +946,12 @@ cslie.consumer("sample").deployment("sample").smoke("bin/csLieSample")          
 | Windows | Built on the runner with a minimal `PATH` (Visual Studio, CMake, Ninja, `System32`); run in a `servercore` container of the runner's release (a trial first: the image, its size, a Qt program offscreen). Not caught: C and D when the runner gives what is missing at the build |
 | macOS | The runner with Homebrew, `/usr/local` and `/opt` hidden: the system itself is sealed and the same on every Mac |
 
-On a developer's machine, `run -p smoke`: the clean machine on Linux with Docker; else skipped with a warning (csorchestrator
-never installs or hides anything on a developer's machine).
+The same job for all: another job has the same image, with the same extras. On Windows and macOS the workspace is renamed while a
+clean test runs (a path to the build folder left in a package would work otherwise), and before the run the consumer's own folder too.
+
+On a developer's machine, `run -p smoke`: the clean machines on Linux with Docker. Elsewhere a deployment has its first test, the clean one
+skipped with a warning; a consumer is built and run on the machine as it is, with a warning that it was not clean (csorchestrator never
+installs or hides anything on a developer's machine). On GitHub nothing is skipped: a clean machine that cannot start is a failure.
 
 **The deployment says what to install** (csCMake): on Linux `install-system-packages.sh` (the packages only: none that
 another of the list brings; `apt-get install --no-install-recommends`, `sudo` when not root, a warning on another Ubuntu
@@ -900,10 +962,10 @@ README says the Visual C++ Redistributable). The clean run uses the script: ever
 
 | # | Step | Status |
 |---|---|---|
-| D1 | csCMake 2.0.0: `install-system-packages.sh` and `README.md` in the deployment, `system-requirements.txt` gone | todo |
-| D2 | csorchestrator: `where`, the clean machine of each system, locally and in the generated workflow; the run by the script; the Windows container tried on GitHub first | todo |
-| D3 | csorchestrator: `Repo.consumer(folder)`, built alone on the clean machine; `v1.1.0` (on csCMake 2.0), the documentation and the usage skill with it | todo |
-| D4 | The samples: csqt6 (a small GUI program: JPEG, TIFF and the modules promised; `check_packages.py` deleted; the OPC UA plugin without the runner's OpenSSL), third_party_base_libs (one for each library), csfoundation and csoptimization (one in each library's repository) | todo |
+| D1 | csCMake 2.0.0: `install-system-packages.sh` and `README.md` in the deployment, `system-requirements.txt` gone; the page of a library's sample (its `CMakeLists.txt` above) | todo |
+| D2 | csorchestrator: the second run of a deployment, `clean=False`, the clean machine of each system, locally and in the generated workflow; the run by the script; the Windows container tried on GitHub first | todo |
+| D3 | csorchestrator: `p.consumer`, `folder()`, its workspace prepared, built alone on the clean machine; the names of deployments, the providers of consumers out of the manifest; `v1.1.0` (on csCMake 2.0), the documentation and the usage skill with it | todo |
+| D4 | The samples: csqt6 (a small GUI program: JPEG, TIFF and the modules promised; `check_packages.py` deleted; the OPC UA plugin without the runner's OpenSSL), third_party_base_libs (one for each library), csfoundation and csoptimization (one in each library's repository; csVisOpenGL's, there already, on this form and still published) | todo |
 | D5 | csqt6 `v6.12.0-cs.2-rc1` (about 5 hours on GitHub) | todo |
 | D6 | The train of the candidates again, on csCMake 2.0 and csorchestrator 1.1 (about 8 hours): csImgTracker's smoke test on the clean machines replaces the run in bare containers by hand | todo |
 
