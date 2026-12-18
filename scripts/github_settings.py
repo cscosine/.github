@@ -56,8 +56,11 @@ def normalise_ruleset(rs: dict[str, Any], managed: dict[str, Any] | None = None)
     keys = {r["type"]: set(r.get("parameters", {})) for r in (managed or rs).get("rules", [])}
     rules = []
     for r in rs.get("rules", []):
-        params = {k: (sorted(v) if isinstance(v, list) else v) for k, v in (r.get("parameters") or {}).items()
-                  if k in keys.get(r["type"], set())}
+        params = {
+            k: (sorted(v) if isinstance(v, list) else v)
+            for k, v in (r.get("parameters") or {}).items()
+            if k in keys.get(r["type"], set())
+        }
         rules.append({"type": r["type"], **({"parameters": params} if params else {})})
     cond = rs.get("conditions", {}).get("ref_name", {})
     return {
@@ -116,8 +119,12 @@ def plan_repo(cfg: dict[str, Any], repo: str, kind: str, archive: bool) -> Plan:
     if want_actions is not None:
         enabled = gh(f"{base}/actions/permissions").get("enabled")
         if enabled != want_actions:
-            p.add(f"actions enabled: {enabled} -> {want_actions}", "PUT", f"{base}/actions/permissions",
-                  {"enabled": want_actions})
+            p.add(
+                f"actions enabled: {enabled} -> {want_actions}",
+                "PUT",
+                f"{base}/actions/permissions",
+                {"enabled": want_actions},
+            )
 
     # rulesets
     names = cfg["rulesets_by_kind"].get(kind, [])
@@ -132,7 +139,9 @@ def plan_repo(cfg: dict[str, Any], repo: str, kind: str, archive: bool) -> Plan:
                 continue
             current = gh(f"{base}/rulesets/{existing[name]['id']}")
             if normalise_ruleset(current, body) != normalise_ruleset(body):
-                p.add(f"ruleset {name}: update ({describe(body)})", "PUT", f"{base}/rulesets/{existing[name]['id']}", body)
+                p.add(
+                    f"ruleset {name}: update ({describe(body)})", "PUT", f"{base}/rulesets/{existing[name]['id']}", body
+                )
 
     # labels
     label_set = cfg["labels_by_kind"].get(kind)
@@ -143,8 +152,12 @@ def plan_repo(cfg: dict[str, Any], repo: str, kind: str, archive: bool) -> Plan:
             if cur is None:
                 p.add(f"label {lb['name']}: create", "POST", f"{base}/labels", lb)
             elif cur["color"].lower() != lb["color"].lower() or (cur.get("description") or "") != lb["description"]:
-                p.add(f"label {lb['name']}: update", "PATCH", f"{base}/labels/{lb['name']}",
-                      {"color": lb["color"], "description": lb["description"]})
+                p.add(
+                    f"label {lb['name']}: update",
+                    "PATCH",
+                    f"{base}/labels/{lb['name']}",
+                    {"color": lb["color"], "description": lb["description"]},
+                )
     return p
 
 
@@ -164,7 +177,7 @@ def main() -> int:
     args = ap.parse_args()
 
     cfg = json.loads(CONFIG.read_text())
-    kind_of = {r: k for k, rs in cfg["kinds"].items() for r in rs} | {r: "archive" for r in cfg["archive"]}
+    kind_of = {r: k for k, rs in cfg["kinds"].items() for r in rs} | dict.fromkeys(cfg["archive"], "archive")
 
     org_repos = {r["name"] for r in gh(f"orgs/{cfg['org']}/repos?per_page=100")}
     unknown = org_repos - set(kind_of) - set(cfg["ignored"])

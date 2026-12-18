@@ -1,6 +1,7 @@
-"""What a generated workflow of csorchestrator says of its project (`.github/workflows/<repo>.yml`): the providers with
-their versions, and what it checks out, at which ref. The recipe is the source, and its workflow is always up to date with
-it (a pre-commit hook): read here so that no recipe has to run. Used by ecosystem.py and ecosystem_report.py."""
+"""What a generated workflow of csorchestrator says of its project (`.github/workflows/<repo>.yml`): the providers
+with their versions, and what it checks out, at which ref. The recipe is the source, and its workflow is always up to
+date with it (a pre-commit hook): read here so that no recipe has to run. Used by ecosystem.py and
+ecosystem_report.py."""
 
 import json
 import re

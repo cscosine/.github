@@ -17,8 +17,8 @@ scripts/ecosystem_report.py runs first.
 import json
 import os
 import re
-import sys
 import subprocess
+import sys
 from pathlib import Path
 
 from generated_workflow import providers
@@ -87,9 +87,11 @@ def build_status(org: str, repo: str, wf: str) -> str:
     """The last real build of the workflow: the newest completed run on `main` or on a release tag that was not
     cancelled or skipped (a release cancels the `main` run its tag build replaces, so GitHub's badge would say
     "failing"), as a mark linking to the run."""
-    runs = (api(f"repos/{org}/{repo}/actions/workflows/{wf}/runs?status=completed&per_page=30") or {})
+    runs = api(f"repos/{org}/{repo}/actions/workflows/{wf}/runs?status=completed&per_page=30") or {}
     for r in runs.get("workflow_runs", []):  # type: ignore[union-attr]
-        on_main_or_tag = r["head_branch"] == "main" or (r["event"] == "push" and re.match(r"v\d", r["head_branch"] or ""))
+        on_main_or_tag = r["head_branch"] == "main" or (
+            r["event"] == "push" and re.match(r"v\d", r["head_branch"] or "")
+        )
         if on_main_or_tag and r["conclusion"] not in ("cancelled", "skipped"):
             mark = "✅" if r["conclusion"] == "success" else "❌"
             return f"[{mark} {r['head_branch']}]({r['html_url']})"
@@ -113,8 +115,10 @@ def health(org: str) -> str:
     section = text.split("## Needs attention", 1)[1].split("\n## ", 1)[0] if "## Needs attention" in text else ""
     count = sum(1 for line in section.splitlines() if line.startswith("  - "))  # the items, under their repository
     state = "everything up to date" if count == 0 else f"{count} item(s) need attention"
-    return (f"**Status** (updated nightly): {state} · every repository, versions, dependencies, forks, template: "
-            f"[ECOSYSTEM.md]({url})")
+    return (
+        f"**Status** (updated nightly): {state} · every repository, versions, dependencies, forks, template: "
+        f"[ECOSYSTEM.md]({url})"
+    )
 
 
 def generate() -> str:
@@ -134,12 +138,16 @@ def generate() -> str:
             for dep in providers(raw(org, repo, f".github/workflows/{repo}.yml") or ""):
                 edges.append((dep, repo))
             what = description(org, repo) or entry.get("what", "")
-            lines.append(f"| {link(org, repo)} | {what} | {release_link(org, repo, final)} | "
-                         f"{release_link(org, repo, rc)} | {build_status(org, repo, wf)} |")
+            lines.append(
+                f"| {link(org, repo)} | {what} | {release_link(org, repo, final)} | "
+                f"{release_link(org, repo, rc)} | {build_status(org, repo, wf)} |"
+            )
     graph = ["```mermaid", "flowchart LR"]
     graph += [f"  {a} --> {b}" for a, b in sorted(set(edges))]
     graph.append("```")
-    return "\n".join([START, "", health(org), "", *lines, "", "The release chain (who builds on whom):", "", *graph, "", END])
+    return "\n".join(
+        [START, "", health(org), "", *lines, "", "The release chain (who builds on whom):", "", *graph, "", END]
+    )
 
 
 def main() -> int:
@@ -147,7 +155,7 @@ def main() -> int:
     if START not in text or END not in text:
         print(f"{README}: the markers {START} / {END} are missing", file=sys.stderr)
         return 2
-    new = text[: text.index(START)] + generate() + text[text.index(END) + len(END):]
+    new = text[: text.index(START)] + generate() + text[text.index(END) + len(END) :]
     if "--check" in sys.argv:
         return 0 if new == text else 1
     if new != text:

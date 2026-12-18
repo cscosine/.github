@@ -39,16 +39,25 @@ def main() -> None:
             print(f"{repo.name}: Upstream / Base rows not found in cscosine/README.md")
             continue
         url, base_tag = up.group(1).rstrip("/"), base.group(1)
-        remote_tags = subprocess.run(["git", "ls-remote", "--tags", "--refs", url + ".git"], capture_output=True,
-                                     text=True).stdout.split()
+        remote_tags = subprocess.run(
+            ["git", "ls-remote", "--tags", "--refs", url + ".git"], capture_output=True, text=True
+        ).stdout.split()
         upstream = [t.removeprefix("refs/tags/") for t in remote_tags if t.startswith("refs/tags/")]
         releases = [t for t in upstream if re.fullmatch(r"v?\d+(\.\d+){1,3}", t)]
         newer = sorted((t for t in releases if version_key(t) > version_key(base_tag)), key=version_key)
-        ours = git(repo, "log", "--oneline", f"{base_tag}..origin/main") if git(repo, "rev-parse", "-q", "--verify",
-                                                                                 base_tag) else "(base tag not in clone)"
-        own = sorted((t for t in git(repo, "tag", "-l").split()
-                      if re.fullmatch(rf"v{re.escape(base_tag.lstrip('v'))}-(cs|cpu|cuda)\.\d+", t)),
-                     key=lambda t: (t.split("-")[-1].split(".")[0], int(t.rsplit(".", 1)[1])))
+        ours = (
+            git(repo, "log", "--oneline", f"{base_tag}..origin/main")
+            if git(repo, "rev-parse", "-q", "--verify", base_tag)
+            else "(base tag not in clone)"
+        )
+        own = sorted(
+            (
+                t
+                for t in git(repo, "tag", "-l").split()
+                if re.fullmatch(rf"v{re.escape(base_tag.lstrip('v'))}-(cs|cpu|cuda)\.\d+", t)
+            ),
+            key=lambda t: (t.split("-")[-1].split(".")[0], int(t.rsplit(".", 1)[1])),
+        )
         own_str = ", ".join(own) if own else "-"
         print(f"== {repo.name}  upstream {url}  base {base_tag}  our tags on this base: {own_str}")
         print("   our commits:\n" + "\n".join("     " + line for line in ours.splitlines()))

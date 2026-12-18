@@ -20,9 +20,9 @@ Plan (JSON):
       ]
     }
 
-The clones are prepared before: the recipes changed, the workflows regenerated, everything committed. The script commits
-nothing. First the whole plan is checked (`check`): the clones clean, on the branch, each workflow of the version its tag
-says, each provider it names released or released by an earlier step.
+The clones are prepared before: the recipes changed, the workflows regenerated, everything committed. The script
+commits nothing. First the whole plan is checked (`check`): the clones clean, on the branch, each workflow of the
+version its tag says, each provider it names released or released by an earlier step.
 
 A candidate (`vX.Y.Z-rcN`): push the branch and cancel its build runs (the tag build is the test and the release), push
 the tag on it, wait for the tag's run. A final (`vX.Y.Z`): push the tag on the commit of its last candidate, wait: the
@@ -32,8 +32,8 @@ so: `stable` fast-forwarded to the final; the inner repositories tagged on the c
 manifest says them). Stops at the first failure.
 
 Resumable: start it again with the same plan. A step whose tag already exists on GitHub waits for its run instead of
-pushing again. One train per plan: a lock file next to the plan (`<plan>.lock`, the process id) makes a second start stop;
-the lock of a process that no longer runs is taken over.
+pushing again. One train per plan: a lock file next to the plan (`<plan>.lock`, the process id) makes a second start
+stop; the lock of a process that no longer runs is taken over.
 
 One build at a time on purpose: GitHub's runners are limited (macOS: 5 jobs at once on the Free plan).
 """
@@ -190,8 +190,10 @@ def wait_with_reruns(org: str, repo: str, run_id: int, attempts: int = 3) -> dic
         reasons = [infrastructure_failure(org, repo, j) for j in bad]
         if None in reasons:
             return done
-        log(f"{repo}: {len(bad)} job(s) failed outside the build ({', '.join(sorted(set(reasons)))}): "  # type: ignore[arg-type]
-            f"re-running ({i + 1})")
+        log(
+            f"{repo}: {len(bad)} job(s) failed outside the build ({', '.join(sorted(set(reasons)))}): "  # type: ignore[arg-type]
+            f"re-running ({i + 1})"
+        )
         gh(f"repos/{org}/{repo}/actions/runs/{run_id}/rerun-failed-jobs", "POST")
         time.sleep(60)
         done = wait_done(org, repo, run_id)
@@ -219,8 +221,10 @@ def sources(of: dict) -> dict[str, str]:
             commits.setdefault(name, set()).add(source["commit"])
     moved = sorted(name for name, found in commits.items() if len(found) > 1)
     if moved:
-        raise RuntimeError(f"{of['project']} {of['version']}: its variants are built from different commits of "
-                           f"{', '.join(moved)}: a new candidate")
+        raise RuntimeError(
+            f"{of['project']} {of['version']}: its variants are built from different commits of "
+            f"{', '.join(moved)}: a new candidate"
+        )
     return {name: found.pop() for name, found in commits.items()}
 
 
@@ -229,18 +233,45 @@ def tag_inner(org: str, repo: str, tag: str, tags: dict[str, str]) -> None:
     commits = sources(manifest(org, repo, tag))
     unknown = sorted(set(tags) - set(commits))
     if unknown:
-        raise RuntimeError(f"{repo} {tag} is not built from {', '.join(unknown)}: tag_inner names its sources, "
-                           f"{', '.join(sorted(commits))}")
+        raise RuntimeError(
+            f"{repo} {tag} is not built from {', '.join(unknown)}: tag_inner names its sources, "
+            f"{', '.join(sorted(commits))}"
+        )
     for name, inner_tag in tags.items():
         there = gh(f"repos/{org}/{name}/git/matching-refs/tags/{inner_tag}")
         if any(r["ref"] == f"refs/tags/{inner_tag}" for r in there):  # type: ignore[union-attr]
             log(f"{name} {inner_tag}: already there")
             continue
-        said = run(["gh", "api", "-X", "POST", f"repos/{org}/{name}/git/tags", "-f", f"tag={inner_tag}",
-                    "-f", f"message={name} {inner_tag}: built by {repo} {tag}", "-f", f"object={commits[name]}",
-                    "-f", "type=commit"])
-        run(["gh", "api", "-X", "POST", f"repos/{org}/{name}/git/refs", "-f", f"ref=refs/tags/{inner_tag}",
-             "-f", f"sha={json.loads(said)['sha']}"])
+        said = run(
+            [
+                "gh",
+                "api",
+                "-X",
+                "POST",
+                f"repos/{org}/{name}/git/tags",
+                "-f",
+                f"tag={inner_tag}",
+                "-f",
+                f"message={name} {inner_tag}: built by {repo} {tag}",
+                "-f",
+                f"object={commits[name]}",
+                "-f",
+                "type=commit",
+            ]
+        )
+        run(
+            [
+                "gh",
+                "api",
+                "-X",
+                "POST",
+                f"repos/{org}/{name}/git/refs",
+                "-f",
+                f"ref=refs/tags/{inner_tag}",
+                "-f",
+                f"sha={json.loads(said)['sha']}",
+            ]
+        )
         log(f"{name} {inner_tag} on {commits[name][:8]}")
 
 
@@ -251,8 +282,8 @@ def providers_of(workflow: str) -> dict[str, str]:
 
 
 def older_candidates(org: str, ws: Path, name: str, planned: dict[str, set[str]]) -> list[str]:
-    """The providers the final of `name` is built against in a candidate that is not the one their final was, or will be:
-    the run of that final would refuse it."""
+    """The providers the final of `name` is built against in a candidate that is not the one their final was, or will
+    be: the run of that final would refuse it."""
     file = ws / name / ".github" / "workflows" / f"{name}.yml"
     problems = []
     for provider, version in providers_of(file.read_text(encoding="utf-8") if file.exists() else "").items():
@@ -265,7 +296,9 @@ def older_candidates(org: str, ws: Path, name: str, planned: dict[str, set[str]]
         known |= {t for t in remote_tags(ws / name, f"{final}-rc*", url) if final_of(t) == final}
         last = max(known | {used}, key=lambda t: int(CANDIDATE.search(t).group(1)))  # type: ignore[union-attr]
         if last != used:
-            problems.append(f"it is built against {provider} {used}, and {final} is {last}: a new candidate, against that")
+            problems.append(
+                f"it is built against {provider} {used}, and {final} is {last}: a new candidate, against that"
+            )
     return problems
 
 
@@ -297,12 +330,13 @@ def check(plan: dict, ws: Path, org: str, branch: str) -> list[str]:
             file = repo / ".github" / "workflows" / f"{name}.yml"
             workflow = file.read_text(encoding="utf-8") if file.exists() else ""
             if tag and f'"version": "{final_of(tag).removeprefix("v")}"' not in workflow:
-                problems.append(f"{where}: the workflow is not of this version (the recipe's version, then "
-                                "`csorchestrator generate github`)")
+                problems.append(
+                    f"{where}: the workflow is not of this version (the recipe's version, then "
+                    "`csorchestrator generate github`)"
+                )
             for provider, version in providers_of(workflow).items() if tag else ():
                 wanted = f"v{version}"
-                if wanted not in planned.get(provider, set()) and \
-                        gh_release(org, provider, wanted) is None:
+                if wanted not in planned.get(provider, set()) and gh_release(org, provider, wanted) is None:
                     problems.append(f"{where}: {provider} {wanted} is not released, nor by a step before")
         if tag:
             planned.setdefault(name, set()).add(tag)
@@ -379,8 +413,15 @@ def run_steps(plan: dict, dry: bool) -> int:
         if dry:
             after = [f"stable to {tag}"] if step.get("stable") else []
             after += [f"tag {n} {t}" for n, t in step.get("tag_inner", {}).items()]
-            what = f"push {branch}" if tag is None else f"wait for the run of {tag}" if tag in there else \
-                f"push {branch}, tag {tag}" if is_candidate(tag) else f"tag {tag} on its last candidate"
+            what = (
+                f"push {branch}"
+                if tag is None
+                else f"wait for the run of {tag}"
+                if tag in there
+                else f"push {branch}, tag {tag}"
+                if is_candidate(tag)
+                else f"tag {tag} on its last candidate"
+            )
             log(f"[dry] {', then '.join((what, *after))}")
             continue
         if tag is None:
@@ -403,8 +444,10 @@ def run_steps(plan: dict, dry: bool) -> int:
         log(f"tag run {tag_run['id']}: {tag_run['html_url']}")
         done = wait_with_reruns(org, name, tag_run["id"])
         if done["conclusion"] != "success":
-            log(f"FAIL {name} {tag}: {done['conclusion']}; jobs: "
-                f"{[j['name'][:80] for j in bad_jobs(org, name, tag_run['id'])][:10]}")
+            log(
+                f"FAIL {name} {tag}: {done['conclusion']}; jobs: "
+                f"{[j['name'][:80] for j in bad_jobs(org, name, tag_run['id'])][:10]}"
+            )
             return 1
         check_release(org, name, tag)
         if step.get("stable"):

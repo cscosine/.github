@@ -18,7 +18,7 @@ import re
 import subprocess
 import sys
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -48,7 +48,19 @@ TOKEN = token()
 
 
 def curl(url: str) -> tuple[int, str]:
-    cmd = ["curl", "-sS", "-L", "--max-time", "30", "--retry", "3", "-w", "\n%{http_code}", "-H", "Accept: application/vnd.github+json"]
+    cmd = [
+        "curl",
+        "-sS",
+        "-L",
+        "--max-time",
+        "30",
+        "--retry",
+        "3",
+        "-w",
+        "\n%{http_code}",
+        "-H",
+        "Accept: application/vnd.github+json",
+    ]
     if TOKEN and "api.github.com" in url:
         cmd += ["-H", f"Authorization: Bearer {TOKEN}"]
     out = subprocess.run([*cmd, url], capture_output=True, text=True, check=True).stdout
@@ -132,7 +144,7 @@ def _real(runs: list[dict]) -> list[dict]:
 def _local(run: dict) -> str:
     """When a run started, in LOCAL_TZ: `22 Nov 20:15`; `🕰️` after it if older than OLD_RUN_DAYS."""
     t = datetime.fromisoformat((run.get("run_started_at") or run["created_at"]).replace("Z", "+00:00"))
-    old = " 🕰️" if datetime.now(timezone.utc) - t > timedelta(days=OLD_RUN_DAYS) else ""
+    old = " 🕰️" if datetime.now(UTC) - t > timedelta(days=OLD_RUN_DAYS) else ""
     return t.astimezone(LOCAL_TZ).strftime("%d %b %H:%M") + old
 
 
@@ -162,7 +174,7 @@ def local_slots(cron: str) -> list[tuple[int, int, int]]:
     if len(f) != 5 or not (f[0].isdigit() and f[1].isdigit()) or f[2:4] != ["*", "*"]:
         return []
     cron_days = range(7) if f[4] == "*" else [(int(d) - 1) % 7 for d in f[4].split(",") if d.isdigit()]
-    monday = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    monday = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
     monday -= timedelta(days=monday.weekday())
     out = []
     for d in cron_days:
@@ -171,8 +183,13 @@ def local_slots(cron: str) -> list[tuple[int, int, int]]:
     return out
 
 
-def ci_status(org: str, repo: str, outer_repo: bool, attention: list[str],
-              queue: list[tuple[tuple[int, int, int], str, str, str, str]]) -> tuple[str, str, str]:
+def ci_status(
+    org: str,
+    repo: str,
+    outer_repo: bool,
+    attention: list[str],
+    queue: list[tuple[tuple[int, int, int], str, str, str, str]],
+) -> tuple[str, str, str]:
     """The CI cells of a repository: the last real run of each workflow on `main`, the builds of its newest tag (outer
     repositories; failed -> attention, as no newer tag built green), the last run of each workflow on `stable`
     (failed -> attention). Each run a mark linking to it, labelled by the workflow file."""
@@ -194,18 +211,30 @@ def ci_status(org: str, repo: str, outer_repo: bool, attention: list[str],
         duration = last_sched = "–"
         if cron_list:
             # the last run the schedule started (on main), whatever its state: did the slot fire, and how did it end
-            sched = (api(f"repos/{org}/{repo}/actions/workflows/{w['id']}/runs?event=schedule&branch=main&per_page=1")  # type: ignore[index]
-                     or {}).get("workflow_runs", [])  # type: ignore[union-attr]
+            sched = (
+                api(f"repos/{org}/{repo}/actions/workflows/{w['id']}/runs?event=schedule&branch=main&per_page=1")  # type: ignore[index]
+                or {}
+            ).get("workflow_runs", [])  # type: ignore[union-attr]
             if sched:
                 last_sched = f"{_icon(sched[0])} [{_local(sched[0])}]({sched[0]['html_url']})"
             # the shortest and longest of the last 5 successful runs (any branch or tag): runs sharing the runners take
             # far longer
-            recent = [r for r in _real((api(f"repos/{org}/{repo}/actions/workflows/{w['id']}/runs?per_page=30") or {})  # type: ignore[index]
-                                       .get("workflow_runs", []))  # type: ignore[union-attr]
-                      if r["conclusion"] == "success"][:5]
-            secs_list = [(datetime.fromisoformat(r["updated_at"].replace("Z", "+00:00"))
-                          - datetime.fromisoformat(r["run_started_at"].replace("Z", "+00:00"))).total_seconds()
-                         for r in recent if r.get("run_started_at")]
+            recent = [
+                r
+                for r in _real(
+                    (api(f"repos/{org}/{repo}/actions/workflows/{w['id']}/runs?per_page=30") or {})  # type: ignore[index]
+                    .get("workflow_runs", [])
+                )  # type: ignore[union-attr]
+                if r["conclusion"] == "success"
+            ][:5]
+            secs_list = [
+                (
+                    datetime.fromisoformat(r["updated_at"].replace("Z", "+00:00"))
+                    - datetime.fromisoformat(r["run_started_at"].replace("Z", "+00:00"))
+                ).total_seconds()
+                for r in recent
+                if r.get("run_started_at")
+            ]
             if secs_list:
                 lo, hi = _hm(min(secs_list)), _hm(max(secs_list))
                 duration = lo if lo == hi else f"{lo} – {hi}"
@@ -218,18 +247,27 @@ def ci_status(org: str, repo: str, outer_repo: bool, attention: list[str],
         if done:
             main_marks.append(_mark(done[0], name[w["id"]]))  # type: ignore[index]
             if done[0]["conclusion"] != "success":
-                attention.append(f"{link(org, repo)}: `main` {name[w['id']]} {done[0]['conclusion']} "  # type: ignore[index]
-                                 f"({done[0]['html_url']})")
+                attention.append(
+                    f"{link(org, repo)}: `main` {name[w['id']]} {done[0]['conclusion']} "  # type: ignore[index]
+                    f"({done[0]['html_url']})"
+                )
     if outer_repo and not any(q[1] == repo for q in queue):
-        attention.append(f"{link(org, repo)}: no weekly run, not in the weekly queue: give it a slot "
-                         "(`Triggers(schedule=...)` in the recipe; the org rules, Builds)")
+        attention.append(
+            f"{link(org, repo)}: no weekly run, not in the weekly queue: give it a slot "
+            "(`Triggers(schedule=...)` in the recipe; the org rules, Builds)"
+        )
     tag_cell = ""
     if outer_repo:
         # a tag as it is now (name and commit): not the runs of a deleted tag of the same name, nor of old workflows
         existing = {t["name"]: t["commit"]["sha"] for t in api(f"repos/{org}/{repo}/tags?per_page=100") or []}  # type: ignore[union-attr]
         pushes = (api(f"repos/{org}/{repo}/actions/runs?event=push&per_page=100") or {}).get("workflow_runs", [])  # type: ignore[union-attr]
-        tag_runs = [r for r in _real(pushes) if re.match(r"v\d", r["head_branch"] or "") and r["workflow_id"] in name
-                    and existing.get(r["head_branch"]) == r["head_sha"]]
+        tag_runs = [
+            r
+            for r in _real(pushes)
+            if re.match(r"v\d", r["head_branch"] or "")
+            and r["workflow_id"] in name
+            and existing.get(r["head_branch"]) == r["head_sha"]
+        ]
         if tag_runs:
             newest = max(tag_runs, key=lambda r: r["created_at"])["head_branch"]
             of_tag: dict[int, dict] = {}
@@ -239,8 +277,9 @@ def ci_status(org: str, repo: str, outer_repo: bool, attention: list[str],
             tag_cell = f"`{newest}` " + " ".join(_mark(r, name[r["workflow_id"]]) for r in of_tag.values())
             failed = [name[r["workflow_id"]] for r in of_tag.values() if r["conclusion"] != "success"]
             if failed:
-                attention.append(f"{link(org, repo)}: build of the newest tag {newest} failed ({', '.join(failed)}), "
-                                 "no newer tag")
+                attention.append(
+                    f"{link(org, repo)}: build of the newest tag {newest} failed ({', '.join(failed)}), no newer tag"
+                )
     stable_marks = []
     stable = (api(f"repos/{org}/{repo}/actions/runs?branch=stable&per_page=30") or {}).get("workflow_runs", [])  # type: ignore[union-attr]
     last: dict[int, dict] = {}
@@ -250,8 +289,9 @@ def ci_status(org: str, repo: str, outer_repo: bool, attention: list[str],
     for r in last.values():
         stable_marks.append(_mark(r, name[r["workflow_id"]]))
         if r["conclusion"] != "success":
-            attention.append(f"{link(org, repo)}: `stable` {name[r['workflow_id']]} {r['conclusion']} "
-                             f"({r['html_url']})")
+            attention.append(
+                f"{link(org, repo)}: `stable` {name[r['workflow_id']]} {r['conclusion']} ({r['html_url']})"
+            )
     return "<br>".join(main_marks), tag_cell, "<br>".join(stable_marks)
 
 
@@ -279,8 +319,10 @@ def main() -> int:
         except RuntimeError:
             rs = "?"
         lock = " 🔒" if info["visibility"] != "public" else ""  # type: ignore[index]
-        rows.append(f"| {link(org, repo)}{lock} | {kinds[repo]} | {info['visibility']} | {info['default_branch']} | "  # type: ignore[index]
-                    f"{', '.join(b['name'] for b in br)} | {rs} |")  # type: ignore[index]
+        rows.append(
+            f"| {link(org, repo)}{lock} | {kinds[repo]} | {info['visibility']} | {info['default_branch']} | "  # type: ignore[index]
+            f"{', '.join(b['name'] for b in br)} | {rs} |"
+        )  # type: ignore[index]
         if info["default_branch"] != "main" and repo != "opencv_contrib":  # type: ignore[index]
             attention.append(f"{link(org, repo)}: default branch `{info['default_branch']}`, expected `main`")  # type: ignore[index]
         for b in br:  # type: ignore[union-attr]
@@ -315,8 +357,9 @@ def main() -> int:
             if st != "at the last final":
                 attention.append(f"{link(org, repo)}: `stable` is not at a final release (last final: {finals[-1]})")
         newer_rc = rcs and (not finals or published[repo][rcs[-1]] > published[repo][finals[-1]])
-        vrows.append(f"| {link(org, repo)} | {finals[-1] if finals else '–'} | {rcs[-1] if newer_rc else '–'} | "
-                     f"{since} | {st} |")
+        vrows.append(
+            f"| {link(org, repo)} | {finals[-1] if finals else '–'} | {rcs[-1] if newer_rc else '–'} | {since} | {st} |"
+        )
 
     # --- dependencies (recipes on main) and drift of the pins
     cscmake_latest = latest.get("csCMake")
@@ -329,13 +372,21 @@ def main() -> int:
         if not (built or pins):
             continue  # no recipe: a tool
         cm = next((c.ref for c in checkouts(workflow) if c.repo == "csCMake"), None)
-        if cm and cscmake_latest and cm != cscmake_latest and \
-                published["csCMake"].get(cm, "") < published["csCMake"][cscmake_latest]:
+        if (
+            cm
+            and cscmake_latest
+            and cm != cscmake_latest
+            and published["csCMake"].get(cm, "") < published["csCMake"][cscmake_latest]
+        ):
             attention.append(f"{link(org, repo)}: csCMake {cm}, latest is {cscmake_latest}")
         for dep, tag in pins.items():
             edges.add((dep, repo))
-            if dep in latest and tag != latest[dep] and published[dep].get(tag, "") < published[dep][latest[dep]] and \
-                    not promoted(tag, latest[dep], list(published[dep])):
+            if (
+                dep in latest
+                and tag != latest[dep]
+                and published[dep].get(tag, "") < published[dep][latest[dep]]
+                and not promoted(tag, latest[dep], list(published[dep]))
+            ):
                 attention.append(f"{link(org, repo)}: uses {dep} {tag}, latest is {latest[dep]}")
         for c in built:
             if c.org != org:
@@ -350,8 +401,10 @@ def main() -> int:
         drows.append(f"| {link(org, repo)} | {cm or '–'} | {pins_txt} | {inner_txt} |")
 
     # --- forks: base, our tags, newer upstream
-    frows = ["| Fork | Upstream | Base | Our commits | Our tags on it | Newer upstream releases |",
-             "|---|---|---|---|---|---|"]
+    frows = [
+        "| Fork | Upstream | Base | Our commits | Our tags on it | Newer upstream releases |",
+        "|---|---|---|---|---|---|",
+    ]
     for repo in sorted((r for r, k in kinds.items() if k == "fork"), key=str.lower):
         readme = file_on_main(org, repo, "cscosine/README.md") or ""
         if "the cscosine copy" in readme:
@@ -365,17 +418,26 @@ def main() -> int:
                 attention.append(f"{link(org, repo)}: no cscosine/README.md with upstream and base")
             continue
         url, b = up.group(1).rstrip("/"), base.group(1)
-        out = subprocess.run(["git", "ls-remote", "--tags", "--refs", url + ".git"], capture_output=True, text=True,
-                             timeout=120).stdout
+        out = subprocess.run(
+            ["git", "ls-remote", "--tags", "--refs", url + ".git"], capture_output=True, text=True, timeout=120
+        ).stdout
         up_tags = [t.split("refs/tags/")[1] for t in out.split() if t.startswith("refs/tags/")]
         newer = sorted((t for t in up_tags if re.fullmatch(r"v?\d+(\.\d+){1,3}", t) and vkey(t) > vkey(b)), key=vkey)
-        ours = sorted((t["name"] for t in (api(f"repos/{org}/{repo}/tags?per_page=100") or [])  # type: ignore[union-attr]
-                       if re.fullmatch(rf"v{re.escape(b.lstrip('v'))}-(cs|cpu|cuda)\.\d+", t["name"])), key=vkey)
+        ours = sorted(
+            (
+                t["name"]
+                for t in (api(f"repos/{org}/{repo}/tags?per_page=100") or [])  # type: ignore[union-attr]
+                if re.fullmatch(rf"v{re.escape(b.lstrip('v'))}-(cs|cpu|cuda)\.\d+", t["name"])
+            ),
+            key=vkey,
+        )
         # our commits on the upstream base: the size of the patch stack a sync rebases
         cmp = api(f"repos/{org}/{repo}/compare/{b}...main")
         ahead = str(cmp["ahead_by"]) if isinstance(cmp, dict) else "?"  # type: ignore[index]
-        frows.append(f"| {link(org, repo)} | {url} | `{b}` | {ahead} | {', '.join(ours) or '–'} | "
-                     f"{', '.join(newer[-3:]) or '–'} |")
+        frows.append(
+            f"| {link(org, repo)} | {url} | `{b}` | {ahead} | {', '.join(ours) or '–'} | "
+            f"{', '.join(newer[-3:]) or '–'} |"
+        )
         if newer:
             attention.append(f"{link(org, repo)}: upstream has {', '.join(newer[-3:])} (we are on {b})")
 
@@ -390,10 +452,21 @@ def main() -> int:
 
     # --- project template (cs-project-template): the version each repository is on (.copier-answers.yml on main)
     template = "cs-project-template"
-    ttags = sorted((t["name"] for t in (api(f"repos/{org}/{template}/tags?per_page=100") or [])  # type: ignore[union-attr]
-                    if re.fullmatch(r"v\d+\.\d+\.\d+", t["name"])), key=vkey)
+    ttags = sorted(
+        (
+            t["name"]
+            for t in (api(f"repos/{org}/{template}/tags?per_page=100") or [])  # type: ignore[union-attr]
+            if re.fullmatch(r"v\d+\.\d+\.\d+", t["name"])
+        ),
+        key=vkey,
+    )
     tlatest = ttags[-1] if ttags else None
-    trows = [f"Latest template: {tlatest or '–'}", "", "| Repository | Kind | Template | Answers |", "|---|---|---|---|"]
+    trows = [
+        f"Latest template: {tlatest or '–'}",
+        "",
+        "| Repository | Kind | Template | Answers |",
+        "|---|---|---|---|",
+    ]
     not_adopted: list[str] = []
     # not on the template on purpose: the template itself, and what the template uses (ecosystem.json outside_template)
     outside = set(public_cfg.get("outside_template", [template]))
@@ -404,17 +477,23 @@ def main() -> int:
             continue
         commit = re.search(r"^_commit:\s*(\S+)", answers, re.M)
         version = commit.group(1) if commit else "?"
-        given = ", ".join(f"{k}={v}" for k, v in re.findall(r"^(kind|workspace_dir|csorchestrator_version):\s*(\S+)",
-                                                             answers, re.M))
+        given = ", ".join(
+            f"{k}={v}" for k, v in re.findall(r"^(kind|workspace_dir|csorchestrator_version):\s*(\S+)", answers, re.M)
+        )
         trows.append(f"| {link(org, repo)} | {kinds[repo]} | {version} | {given or '–'} |")
         if tlatest and version != tlatest:
             attention.append(f"{link(org, repo)}: template {version}, latest is {tlatest} (`copier update`)")
         orch = re.search(r"^csorchestrator_version:\s*(\S+)", answers, re.M)
-        olatest = max((x for x in tags(org, "csorchestrator") if re.fullmatch(r"v\d+\.\d+\.\d+(-rc\d+)?", x)),
-                      key=vkey, default=None)  # tags: csorchestrator has no GitHub releases
+        olatest = max(
+            (x for x in tags(org, "csorchestrator") if re.fullmatch(r"v\d+\.\d+\.\d+(-rc\d+)?", x)),
+            key=vkey,
+            default=None,
+        )  # tags: csorchestrator has no GitHub releases
         if orch and olatest and vkey(orch.group(1)) < vkey(olatest):
-            attention.append(f"{link(org, repo)}: csorchestrator {orch.group(1)}, latest is {olatest} "
-                             "(answer `csorchestrator_version`, then `copier update`)")
+            attention.append(
+                f"{link(org, repo)}: csorchestrator {orch.group(1)}, latest is {olatest} "
+                "(answer `csorchestrator_version`, then `copier update`)"
+            )
     if not_adopted:
         trows += ["", "Not on the template yet: " + ", ".join(link(org, r) for r in not_adopted) + "."]
 
@@ -424,22 +503,31 @@ def main() -> int:
     # the distributions versioned by their upstream product (ecosystem.json `upstream_versioned`: csqt6 v6.12.0-cs.N,
     # csopencvcpu v5.1.0-cpu.N), whose level of ours is in the tag only.
     upstream_versioned = set(public_cfg.get("upstream_versioned", []))
-    for repo in sorted((r for r, k in kinds.items() if k in ("tool", "distribution", "application", "library")
-                        and r not in upstream_versioned), key=str.lower):
+    for repo in sorted(
+        (
+            r
+            for r, k in kinds.items()
+            if k in ("tool", "distribution", "application", "library") and r not in upstream_versioned
+        ),
+        key=str.lower,
+    ):
         finals = sorted((t for t in tags(org, repo) if re.fullmatch(r"v\d+\.\d+\.\d+", t)), key=vkey)
         if not finals:
             continue
         if kinds[repo] == "library":
-            m = re.search(r"project\s*\([^)]*?VERSION\s+(\d+\.\d+\.\d+)", file_on_main(org, repo, "CMakeLists.txt") or "",
-                          re.I)
+            m = re.search(
+                r"project\s*\([^)]*?VERSION\s+(\d+\.\d+\.\d+)", file_on_main(org, repo, "CMakeLists.txt") or "", re.I
+            )
         else:
             m = re.search(r'^version\s*=\s*"([^"]+)"', file_on_main(org, repo, "pyproject.toml") or "", re.M)
         if not m or m.group(1) != finals[-1][1:]:
             continue
         cmp_ = api(f"repos/{org}/{repo}/compare/{finals[-1]}...main")
         if cmp_ and cmp_["ahead_by"] > 0:  # type: ignore[index]
-            attention.append(f"{link(org, repo)}: {cmp_['ahead_by']} commit(s) on `main` since {finals[-1]}, "  # type: ignore[index]
-                             f"version still {m.group(1)} (bump it: CONTRIBUTING.md, Versions)")
+            attention.append(
+                f"{link(org, repo)}: {cmp_['ahead_by']} commit(s) on `main` since {finals[-1]}, "  # type: ignore[index]
+                f"version still {m.group(1)} (bump it: CONTRIBUTING.md, Versions)"
+            )
 
     # --- CI: every repository with workflows (tools, distributions, applications, libraries: the checks everywhere)
     ci_repos = [r for r, k in kinds.items() if k in ("tool", "distribution", "application", "library")]
@@ -449,77 +537,88 @@ def main() -> int:
         if repo == ".github":  # not a project, but its ecosystem update closes the queue
             ci_status(org, repo, outer_repo=False, attention=[], queue=queue)
             continue
-        main_cell, tag_cell, stable_cell = ci_status(org, repo, outer_repo=repo in outer, attention=attention,
-                                                     queue=queue)
+        main_cell, tag_cell, stable_cell = ci_status(
+            org, repo, outer_repo=repo in outer, attention=attention, queue=queue
+        )
         if main_cell or tag_cell or stable_cell:
             cirows.append(f"| {link(org, repo)} | {main_cell or '–'} | {tag_cell or '–'} | {stable_cell or '–'} |")
 
-    qrows = ["| When (Europe/Rome) | Repository | Workflow | Takes (shortest – longest of the last 5 successful runs) "
-             "| Last scheduled run (Europe/Rome) |", "|---|---|---|---|---|"]
+    qrows = [
+        "| When (Europe/Rome) | Repository | Workflow | Takes (shortest – longest of the last 5 successful runs) "
+        "| Last scheduled run (Europe/Rome) |",
+        "|---|---|---|---|---|",
+    ]
     # the queue starts on Sunday (csqt6); the daily runs last
-    for (d, h, m), repo, wf, dur, last_sched in sorted(queue, key=lambda q: ((q[0][0] + 1) % 7 if q[0][0] < 7 else 7, *q[0][1:], q[1].lower())):
-        qrows.append(f"| {'Daily' if d == 7 else DAYS[d]} {h:02d}:{m:02d} | {link(org, repo)} | {wf} | {dur} | {last_sched} |")
+    for (d, h, m), repo, wf, dur, last_sched in sorted(
+        queue, key=lambda q: ((q[0][0] + 1) % 7 if q[0][0] < 7 else 7, *q[0][1:], q[1].lower())
+    ):
+        qrows.append(
+            f"| {'Daily' if d == 7 else DAYS[d]} {h:02d}:{m:02d} | {link(org, repo)} | {wf} | {dur} | {last_sched} |"
+        )
 
     graph = ["```mermaid", "flowchart LR", *[f"  {a} --> {b}" for a, b in sorted(edges)], "```"]
-    doc = "\n".join([
-        "# The cscosine ecosystem",
-        "",
-        "Generated by `scripts/ecosystem_report.py` from GitHub (nightly: `.github/workflows/ecosystem.yml`). Do not",
-        "edit: change the repositories, or the script.",
-        "",
-        "## Needs attention",
-        "",
-        *(grouped(attention) or ["Nothing."]),
-        "",
-        "## CI",
-        "",
-        "The last real run (completed, not cancelled or skipped) of each workflow on `main`; the builds of the newest",
-        "tag that still exists (outer repositories); the last run of each workflow on `stable`. Each with the time it",
-        f"started (Europe/Rome; 🕰️ older than {OLD_RUN_DAYS} days).",
-        "",
-        *cirows,
-        "",
-        "### Weekly queue",
-        "",
-        "The scheduled runs on `main`, one project at a time (no shared runners), in dependency order: the hooks and the",
-        "template, the tools, csqt6 (Sunday evening), the build train (Monday night), the ecosystem update. From the `schedule:`",
-        "crons on `main` (UTC; shown in local time, so they move by an hour with summer time). A new outer project gets",
-        "its own slot after the projects it depends on. The last scheduled run: the last one the cron started on `main`",
-        "(✅ success, ❌ failed, ⚪ cancelled, ⏳ running), linked; 🕰️ older",
-        f"than {OLD_RUN_DAYS} days (the slot did not fire last week).",
-        "",
-        *qrows,
-        "",
-        "## Versions (outer projects)",
-        "",
-        *vrows,
-        "",
-        "## Dependencies (recipes on `main`)",
-        "",
-        *drows,
-        "",
-        *graph,
-        "",
-        "## Project template",
-        "",
-        *trows,
-        "",
-        "## Forks",
-        "",
-        "A fork is an upstream release plus our commits (`cscosine/README.md` in the fork says why each one exists);",
-        "syncs: the `cs-fork-sync` skill.",
-        "",
-        *frows,
-        "",
-        "Copies of our own (upstream inactive, no syncs; a csCMake project of ours around the upstream files):",
-        "",
-        *crows,
-        "",
-        "## Repositories",
-        "",
-        *rows,
-        "",
-    ])
+    doc = "\n".join(
+        [
+            "# The cscosine ecosystem",
+            "",
+            "Generated by `scripts/ecosystem_report.py` from GitHub (nightly: `.github/workflows/ecosystem.yml`).",
+            "Do not edit: change the repositories, or the script.",
+            "",
+            "## Needs attention",
+            "",
+            *(grouped(attention) or ["Nothing."]),
+            "",
+            "## CI",
+            "",
+            "The last real run (completed, not cancelled or skipped) of each workflow on `main`; the builds of the",
+            "newest tag that still exists (outer repositories); the last run of each workflow on `stable`. Each with",
+            f"the time it started (Europe/Rome; 🕰️ older than {OLD_RUN_DAYS} days).",
+            "",
+            *cirows,
+            "",
+            "### Weekly queue",
+            "",
+            "The scheduled runs on `main`, one project at a time (no shared runners), in dependency order: the hooks",
+            "and the template, the tools, csqt6 (Sunday evening), the build train (Monday night), the ecosystem",
+            "update. From the `schedule:` crons on `main` (UTC; shown in local time, so they move by an hour with",
+            "summer time). A new outer project gets its own slot after the projects it depends on. The last scheduled",
+            "run: the last one the cron started on `main` (✅ success, ❌ failed, ⚪ cancelled, ⏳ running), linked;",
+            f"🕰️ older than {OLD_RUN_DAYS} days (the slot did not fire last week).",
+            "",
+            *qrows,
+            "",
+            "## Versions (outer projects)",
+            "",
+            *vrows,
+            "",
+            "## Dependencies (recipes on `main`)",
+            "",
+            *drows,
+            "",
+            *graph,
+            "",
+            "## Project template",
+            "",
+            *trows,
+            "",
+            "## Forks",
+            "",
+            "A fork is an upstream release plus our commits (`cscosine/README.md` in the fork says why each one",
+            "exists);",
+            "syncs: the `cs-fork-sync` skill.",
+            "",
+            *frows,
+            "",
+            "Copies of our own (upstream inactive, no syncs; a csCMake project of ours around the upstream files):",
+            "",
+            *crows,
+            "",
+            "## Repositories",
+            "",
+            *rows,
+            "",
+        ]
+    )
     if "--stdout" in sys.argv:
         print(doc)
     else:
