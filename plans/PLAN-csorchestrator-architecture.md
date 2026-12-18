@@ -943,7 +943,7 @@ The samples are the user's: written by hand, optional for each library; also the
 | System | The clean machine |
 |---|---|
 | Ubuntu | Bare `ubuntu:<release>` containers, `docker run` in the same job, the folder mounted at the same path |
-| Windows | Built on the runner with a minimal `PATH` (Visual Studio, CMake, Ninja, `System32`); run in a `servercore` container of the runner's release (a trial first: the image, its size, a Qt program offscreen). Not caught: C and D when the runner gives what is missing at the build |
+| Windows | Built on the runner with a minimal `PATH` (Visual Studio, CMake, Ninja, `System32`); run in a `servercore` container of the runner's release, with the runner's `opengl32.dll` and `glu32.dll`, which it lacks (tried 2026-12-18: a missing DLL ends the program at once; Qt not yet, with D4 and D5). In a workflow only the variants on `windows-2022`, when there are any: the image of `windows-2025-vs2026` has no container, 5 minutes of download each time. Not caught: C and D when the runner gives what is missing at the build |
 | macOS | The runner with Homebrew, `/usr/local` and `/opt` hidden: the system itself is sealed and the same on every Mac |
 
 The same job for all: another job has the same image, with the same extras. On Windows and macOS the workspace is renamed while a
@@ -962,9 +962,9 @@ README says the Visual C++ Redistributable). The clean run uses the script: ever
 
 | # | Step | Status |
 |---|---|---|
-| D1 | csCMake 2.0.0: `install-system-packages.sh` and `README.md` in the deployment, `system-requirements.txt` gone; the page of a library's sample (its `CMakeLists.txt` above) | todo |
-| D2 | csorchestrator: the second run of a deployment, `clean=False`, the clean machine of each system, locally and in the generated workflow; the run by the script; the Windows container tried on GitHub first | todo |
-| D3 | csorchestrator: `p.consumer`, `folder()`, its workspace prepared, built alone on the clean machine; the names of deployments, the providers of consumers out of the manifest; `v1.1.0` (on csCMake 2.0), the documentation and the usage skill with it | todo |
+| D1 | csCMake 2.0.0: `install-system-packages.sh` and `README.md` in the deployment, `system-requirements.txt` gone; the page of a library's sample (its `CMakeLists.txt` above) | done (2026-12-18): csCMake `1382403`, no tag |
+| D2 | csorchestrator: the second run of a deployment, `clean=False`, the clean machine of each system, locally and in the generated workflow; the run by the script; the Windows container tried on GitHub first | in `main` (2026-12-18): csorchestrator `5d14b6d`, version 1.1.0, no tag; passed on GitHub by its own smoke (a plain OpenGL program, five variants); its CI on Windows to be seen green |
+| D3 (next) | csorchestrator: `p.consumer`, `folder()`, its workspace prepared, built alone on the clean machine; the names of deployments, the providers of consumers out of the manifest; `v1.1.0` (on csCMake 2.0; a candidate first, the final once csqt6's sample and csImgTracker passed with it), the documentation and the usage skill with it | todo |
 | D4 | The samples: csqt6 (a small GUI program: JPEG, TIFF and the modules promised; `check_packages.py` deleted; the OPC UA plugin without the runner's OpenSSL), third_party_base_libs (one for each library), csfoundation and csoptimization (one in each library's repository; csVisOpenGL's, there already, on this form and still published) | todo |
 | D5 | csqt6 `v6.12.0-cs.2-rc1` (about 5 hours on GitHub) | todo |
 | D6 | The train of the candidates again, on csCMake 2.0 and csorchestrator 1.1 (about 8 hours): csImgTracker's smoke test on the clean machines replaces the run in bare containers by hand | todo |
