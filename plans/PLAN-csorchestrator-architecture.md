@@ -824,10 +824,12 @@ already signed in on the developer's machine, no token of ours); whether a candi
 it in a hurry; proposed: a warning to confirm); whether the libraries are tagged at each candidate or only at the final
 (proposed: the final, as today).
 
-### B23. What a build takes from the machine is declared (2026-12-17, with the user)
+### B23. What a build takes from the machine is declared (2026-12-17, with the user; redesigned 2026-12-18)
 
 **The problem**, found by following `GETTING-STARTED.md` in bare containers: csImgTracker did not build on a clean Ubuntu
-(22.04, 24.04, 26.04), since its providers did not declare all they need. GitHub's images have those packages, so CI was green.
+(22.04, 24.04, 26.04), since its providers did not declare all they need. GitHub's images have those packages, and the
+smoke tests run on the runner that built, so CI was green: a missing declaration is found late, by a consumer, and a final
+cannot be changed.
 
 | Where | Not declared | How it showed |
 |---|---|---|
@@ -835,54 +837,75 @@ it in a hurry; proposed: a warning to confirm); whether the libraries are tagged
 | csqt6 | `libpcre2-16-0`, ICU and others: what Qt's own programs and base libraries link. Its check looked at the xcb plugin only | `moc` and `uic` do not start |
 | csqt6, Windows | OpenSSL (`libcrypto-3-x64.dll`), of the runner: the OPC UA plugin (`plugins/opcua/open62541_backend.dll`) links it | Nothing yet: nobody uses that plugin |
 
-The first two are declared on `main` (third_party_base_libs `1ed3a48`; csqt6 `6.12.0-cs.2`, not tagged). The published macOS 15
-packages, looked at one by one, take nothing from outside the system.
+The first two are declared on `main` (third_party_base_libs `1ed3a48`; csqt6 `6.12.0-cs.2`, not tagged).
 
-**Two checks, in csorchestrator, for every library of every project**, at every build: nobody has to notice that a
-dependency changed, and the project at fault fails, not the next one. Nothing to write in a recipe; nothing asked of csCMake.
+**Dropped** (2026-12-18, user): the two checks first agreed (what the build found in `CMakeCache.txt`, what the binaries of
+the package need), tried on this PC on 2026-12-17. Heuristics for every system, false alarms (`tbb.h` read by Clang's
+libstdc++, OpenGL's and GTK's found and not used) and a list of exceptions (Qt's plugins nobody uses): they check the
+declarations, not the result. Dropped with them: the exceptions in the recipe, comparing csCMake's list of what a deployment
+needs with the declarations, hiding the runner's extras from every configure, csqt6's `check_packages.py` (once its sample is
+there).
 
-| | 1. What the build found | 2. What the result needs |
+**Instead: the smoke tests run on a clean machine**, as the user's machine would be: only what the recipes declare, the
+failure's own message says what is missing (`libtiff.so.5: cannot open shared object file`, `Could NOT find ZLIB`). What a
+project wants promised, it tests; what no test uses is not promised (Qt's JPEG plugin: csqt6's sample loads a JPEG).
+
+| | What it covers |
+|---|---|
+| A | A library the package loads is missing (Qt's `libpcre2-16`, OpenSSL on Windows, the C++ runtime of MSVC) |
+| B | A plugin loaded at run time needs a missing library (Qt's image formats): if the test uses it |
+| C | A development package a consumer needs to configure or build (`zlib1g-dev`) |
+| D | A tool of a provider does not start in the consumer's build (`moc`) |
+| E | The install rules of a package are wrong (a header not installed, a wrong `find_dependency`, a target not exported) |
+
+**The recipe API** (additive):
+
+```python
+app.deployment("app").smoke("bin/csImgTracker", "--smoke", where=Where.BOTH)        # as today, plus where
+cslie.consumer("sample").deployment("sample").smoke("bin/csLieSample")              # new
+```
+
+- `where=`: `Where.BUILD_MACHINE` (today's), `Where.CLEAN_MACHINE`, `Where.BOTH`, **the default** (a test that passes on the
+  build machine and fails on the clean one: something is not declared). Every project gets it by regenerating its workflow.
+- `Repo.consumer(folder)`: a folder of a repository that publishes a package (an error without `publish`), a CMake project
+  of its own: `if(NOT TARGET csLie::csLie) find_package(csLie REQUIRED) endif()`, then its own `cs_deployment`. The
+  library's `CMakeLists.txt` may add it as a subfolder, for development; csorchestrator builds it **alone**, against the
+  package just built and its providers (by the manifest), as a consumer would. Several per repository, each its folder;
+  a project can mix them with the deployments of its applications (csImgTracker: its app and, one day, its library).
+- The samples are the user's: written by hand, optional for each library, kept in its repository; also the reference of
+  the library for who learns it (third_party_base_libs: a short function for each library).
+
+**What runs**:
+
+| | Built | Run |
 |---|---|---|
-| When | After the build of a library | When its package is made |
-| Reads | `CMakeCache.txt`, written by every CMake build (csCMake's or not: third_party_base_libs, OpenCV, Qt): the libraries and the package configurations outside the workspace | What every program and shared library of the package names: ELF, Mach-O, PE |
-| Catches | zlib (a static library does not say what it needs) | Qt's packages, the OpenSSL on Windows |
+| An application | On the runner, as today | Its deployment archive as it is, unpacked on a clean machine: `install-system-packages.sh`, then the test |
+| A consumer | On a clean machine with the tools only (the compiler of the variant; CMake and Ninja as Kitware's own binaries, which bring no package) and the declared packages | Its deployment, on **another** clean machine: its `install-system-packages.sh`, then the test (what the tools brought, `libssl3`, `libxml2`, ... cannot hide a need) |
 
-Each thing found must be of the workspace (the library itself, another one, a provider), of the system, or declared (`.system(...)`):
+| System | The clean machine |
+|---|---|
+| Ubuntu | Bare `ubuntu:<release>` containers, `docker run` in the same job, the folder mounted at the same path |
+| Windows | Built on the runner with a minimal `PATH` (Visual Studio, CMake, Ninja, `System32`); run in a `servercore` container of the runner's release (a trial first: the image, its size, a Qt program offscreen). Not caught: C and D when the runner gives what is missing at the build |
+| macOS | The runner with Homebrew, `/usr/local` and `/opt` hidden: the system itself is sealed and the same on every Mac |
 
-| System | Of the system | Else |
-|---|---|---|
-| Ubuntu | The C / C++ runtime and the compiler's packages | The package of the file (`dpkg-query -S`) is declared, or comes with a declared one (its dependencies) |
-| macOS | `/usr/lib`, `/System`, the SDK | An error: Homebrew |
-| Windows | Windows' own, Visual Studio's and its redistributables | An error |
+On a developer's machine, `run -p smoke`: the clean machine on Linux with Docker; else skipped with a warning (csorchestrator
+never installs or hides anything on a developer's machine).
 
-- On a runner an error, which names the library, the file and the line for the recipe; on a developer's machine a warning: it may have more installed.
-- A part known and not used (Qt's ODBC plugin) is said in the recipe, with the reason.
-- With them `check_packages.py` of csqt6 goes.
-
-**Tried** on the builds of the user's PC (2026-12-17), check 1 by a script: cpptrace → `zlib1g-dev`; csCore → OpenMP's, of the compilers;
-csVisOpenGL → OpenGL's and zlib; OpenCV → about 25, GTK, FFmpeg, TIFF, ... Check 2 is what csqt6's `check_packages.py` does: it passes
-on the published Qt on the three Ubuntus with only the declared packages installed, and fails without one.
-
-**Beside them: the extras of the runner hidden** on macOS and Windows (`CMAKE_IGNORE_PREFIX_PATH`: Homebrew, `/usr/local`; what GitHub's Windows
-image adds), so that a library is found by accident less often.
-
-**Not caught**: a header used without CMake looking for it; a plugin loaded at run time only (beside the ones in the package). For
-those, third_party_base_libs and csImgTracker built in bare Ubuntu containers now and then, before the finals; not in CI (user, 2026-12-17: it covers Ubuntu
-only, and finds a problem one project late).
+**The deployment says what to install** (csCMake): on Linux `install-system-packages.sh` (the packages only: none that
+another of the list brings; `apt-get install --no-install-recommends`, `sudo` when not root, a warning on another Ubuntu
+release) and `README.md` (the deployment, its Ubuntu release, the script or its command by hand) **instead of**
+`system-requirements.txt` (user, 2026-12-18: compatibility not kept, nothing really deployed yet): csCMake 2.0.0. Windows and
+macOS: the `README.md` only, nothing to install (the C++ runtime of MSVC is in the deployment; with `MSVC_RUNTIME OFF` the
+README says the Visual C++ Redistributable). The clean run uses the script: every build tests what the user will do.
 
 | # | Step | Status |
 |---|---|---|
-| D1 | Check 2 on Linux, macOS, Windows; the exceptions in the recipe; tests on small libraries made for it | todo |
-| D2 | Check 1, the same rules | todo |
-| D3 | The extras hidden on macOS and Windows | todo |
-| D4 | csorchestrator `v1.1.0`, the documentation and the usage skill with it; tried on the eight projects (the published packages first: no build needed for check 2) | todo |
-| D5 | csqt6: the OPC UA plugin without the runner's OpenSSL (the option of Qt to find); `check_packages.py` deleted; `v6.12.0-cs.2-rc1` (about 5 hours on GitHub) | todo |
-| D6 | The train of the candidates again, on csorchestrator 1.1 (about 8 hours), then csImgTracker in the three bare containers | todo |
-
-**Open**: how the recipe says an exception; whether a need declared `Use.BUILD_ONLY` that the package passes on to its consumers (zlib, through
-`find_dependency`) can be told apart; where D3 goes (csorchestrator at the configure, for every project, or csCMake's presets); the library
-that CMake finds and does not use, or finds without writing it in the cache (`NO_CACHE`); how the packages of a declared one are listed
-(`apt-cache` or dpkg's status).
+| D1 | csCMake 2.0.0: `install-system-packages.sh` and `README.md` in the deployment, `system-requirements.txt` gone | todo |
+| D2 | csorchestrator: `where`, the clean machine of each system, locally and in the generated workflow; the run by the script; the Windows container tried on GitHub first | todo |
+| D3 | csorchestrator: `Repo.consumer(folder)`, built alone on the clean machine; `v1.1.0` (on csCMake 2.0), the documentation and the usage skill with it | todo |
+| D4 | The samples: csqt6 (a small GUI program: JPEG, TIFF and the modules promised; `check_packages.py` deleted; the OPC UA plugin without the runner's OpenSSL), third_party_base_libs (one for each library), csfoundation and csoptimization (one in each library's repository) | todo |
+| D5 | csqt6 `v6.12.0-cs.2-rc1` (about 5 hours on GitHub) | todo |
+| D6 | The train of the candidates again, on csCMake 2.0 and csorchestrator 1.1 (about 8 hours): csImgTracker's smoke test on the clean machines replaces the run in bare containers by hand | todo |
 
 ## 4. Target architecture
 
@@ -1788,7 +1811,7 @@ rule B with S3; the variant in the manifest (S3). JetPack fixes Orin's Ubuntu at
   | When | Do | From |
   |---|---|---|
   | Step 11, done (2026-12-17) | The release train, the candidates: every project on its `main`, all seven released | |
-  | Step 11, next | B23, D1 to D6: packages of the system not declared, found on a clean Ubuntu; the checks, then Qt and the candidates again, **before the finals** (a final cannot be changed) | B23 |
+  | Step 11, next | B23, D1 to D6: packages of the system not declared, found on a clean Ubuntu; the smoke tests on a clean machine (csCMake 2.0, csorchestrator 1.1, the samples), then Qt and the candidates again, **before the finals** (a final cannot be changed) | B23 |
   | Step 11, then | The candidates tried; the finals by a second plan, its dry run shown to the user first; csfoundation's followed closely | |
 
   **The documentation** (user, 2026-12-16): csorchestrator has a site, Sphinx on the Markdown pages of `docs/` as csCMake's,
