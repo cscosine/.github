@@ -1,0 +1,57 @@
+---
+name: cs-fork-sync
+description: Maintain the cscosine forks of third-party libraries (eigen3, fmt, cpptrace, libassert, magic_enum, Catch2, tl-expected, opencv, ...): see where each is against upstream, sync a fork with a new upstream release, add or drop a patch, keep cscosine/README.md and CHANGELOG.md right. Use when the user asks to update a third-party library, sync a fork, check for new upstream versions, or change a patch of a fork.
+---
+
+# Forks of third-party libraries
+
+## The model
+
+- A fork's `main` = an upstream release tag + our commits on top: usually one, "cscosine changes on upstream <tag>",
+  as our changes are small (build setup, small fixes); several when the changes are independent and worth keeping
+  apart (each message says why). `git diff <base> main` shows them all.
+- `cscosine/README.md` (ours, upstream never touches it): upstream URL, base tag, a table of our changes with **why**,
+  the license. `cscosine/CHANGELOG.md`: one entry per release of ours.
+- Our releases: `v<upstream version>-cs.<n>` (the opencv fork: `-cpu.<n>` / `-cuda.<n>`, with `main` = the common
+  changes and `cpu` / `cuda` = one commit each on it, the variant). Tagged once an outer project (third_party_base_libs, csopencvcpu) has
+  built the commit.
+- GitHub Actions is disabled on the forks: upstream's `.github/` stays as it is.
+- `main` of a fork can be force pushed (only for a sync); deleting it is refused.
+- NamedType and fmt-eigen are copies of our own (no syncs; kind `library` on the project template, upstream
+  files excluded from the hooks): their `cscosine/README.md` says where they came from; tagged with their own semver.
+
+## See where the forks are
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/cs-fork-sync/scripts/fork_status.py <workspace>/third_party_base_libs/_csw/*
+```
+
+It prints the base, our commits and the newer upstream releases of each fork, from the clones (a local tool for
+the sync below). The organisation-wide view, from GitHub: the Forks section of `ECOSYSTEM.md` in cscosine/.github
+(nightly; newer upstream releases also in its "Needs attention").
+
+## Sync a fork with a new upstream release
+
+In the fork's clone (`<workspace>/third_party_base_libs/_csw/<fork>`, or `csopencvcpu/_csw/opencv`):
+
+```bash
+git fetch <upstream url>.git refs/tags/<new>:refs/tags/<new>
+git switch -c sync/<new> main
+git rebase --onto <new> <old base> sync/<new>        # our commit onto the new release
+```
+
+- Drop the changes upstream has absorbed; update `cscosine/README.md` (base tag, the table of changes) and
+  `cscosine/CHANGELOG.md` (`v<new>-cs.1`, to tag once built); squash what belongs together
+  (`git rebase -i <new>`), as in the model above.
+- Test through the outer project: on a `feature/<fork>-<new>` branch of third_party_base_libs, the recipe's ref for
+  that fork set to `sync/<new>`; CI on demand (`gh workflow run third_party_base_libs.yml --ref feature/...`).
+- Green: `git push --force-with-lease origin sync/<new>:main` (the fork's `main` moves to the new release), the outer
+  recipe back to `main`, merged; tag the fork `v<new>-cs.1` once the outer release built it (`cs-release-train`,
+  `tag_inner`).
+- opencv: rebase `main` first, then `cpu` and `cuda` on the new `main` (`git rebase --onto main <old main> cpu`).
+
+## Add or drop a patch
+
+A commit on the fork's `main` (or a feature branch, tested as above), a row in `cscosine/README.md`, a line in the
+CHANGELOG under the next `-cs.<n>`; at the next sync it may be squashed with the rest. The fix stays ours: no pull
+request or issue to upstream unless the user asks for it.

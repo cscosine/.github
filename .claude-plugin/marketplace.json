@@ -1,0 +1,57 @@
+{
+  "name": "cscosine",
+  "owner": { "name": "cscosine" },
+  "description": "Claude Code plugins of the cscosine organisation: how to work on its repositories and how to use its tools and libraries.",
+  "plugins": [
+    {
+      "name": "cs-org",
+      "description": "How changes move in the cscosine repositories (branches, CI on demand, releases, the release train across repositories, fork syncs), the state of a local workspace, and the C++ rules of the organisation in levels.",
+      "source": "./plugins/cs-org",
+      "category": "development"
+    },
+    {
+      "name": "cscmake",
+      "description": "How to use csCMake in a C++ project: the cs_* commands, packages with components, build configurations, compile profiles, presets and layouts, deployments, its error messages.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/cscosine/csCMake.git",
+        "path": "agent-plugin",
+        "ref": "main"
+      },
+      "category": "development"
+    },
+    {
+      "name": "csorchestrator",
+      "description": "How a project uses csorchestrator 1.x: its recipe, providers of prebuilt libraries, the generated workflow, running it locally, release candidates and finals.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/cscosine/csorchestrator.git",
+        "path": "agent-plugin",
+        "ref": "main"
+      },
+      "category": "development"
+    },
+    {
+      "name": "csfoundation",
+      "description": "The csfoundation C++ libraries (csCore, csLie, csCamera, csVisOpenGL): which one for what, packages and components, how a project gets them.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/cscosine/csfoundation.git",
+        "path": "agent-plugin",
+        "ref": "main"
+      },
+      "category": "development"
+    },
+    {
+      "name": "csoptimization",
+      "description": "The csoptimization C++ libraries (csNelson nonlinear least squares, csBlockMatrix block matrices): what they are for, packages, how a project gets them.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/cscosine/csoptimization.git",
+        "path": "agent-plugin",
+        "ref": "main"
+      },
+      "category": "development"
+    }
+  ]
+}
