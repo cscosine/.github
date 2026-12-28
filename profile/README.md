@@ -36,23 +36,23 @@ Linux, Windows and macOS.
 
 <!-- ecosystem:start -->
 
-**Status** (updated nightly): 4 item(s) need attention · every repository, versions, dependencies, forks, template: [ECOSYSTEM.md](https://github.com/cscosine/.github/blob/main/ECOSYSTEM.md)
+**Status** (updated nightly): 7 item(s) need attention · every repository, versions, dependencies, forks, template: [ECOSYSTEM.md](https://github.com/cscosine/.github/blob/main/ECOSYSTEM.md)
 
 | Project | What it is | Release | Candidate | Last build |
 |---|---|---|---|---|
 | **Tooling** | | | | |
-| [csCMake](https://github.com/cscosine/csCMake) | CMake for families of C++ projects: targets, packages, presets for every platform | [v1.0.0](https://github.com/cscosine/csCMake/releases/tag/v1.0.0) | – | – |
-| [csorchestrator](https://github.com/cscosine/csorchestrator) | One Python script per project: run locally or as a generated CI, releases as binary packages | – | – | [✅ main](https://github.com/cscosine/csorchestrator/actions/runs/50929317693) |
-| [cs-project-template](https://github.com/cscosine/cs-project-template) | Copier template: the shared files and rules of every repository, created and kept up to date | – | – | [✅ main](https://github.com/cscosine/cs-project-template/actions/runs/51328788759) |
-| [cs-pre-commit-hooks](https://github.com/cscosine/cs-pre-commit-hooks) | pre-commit hooks of every repository: gersemi with the csCMake signatures, cscmake-lint | [v1.0.0](https://github.com/cscosine/cs-pre-commit-hooks/releases/tag/v1.0.0) | – | – |
+| [csCMake](https://github.com/cscosine/csCMake) | CMake for families of C++ projects: targets, packages, presets for every platform | [v1.0.0](https://github.com/cscosine/csCMake/releases/tag/v1.0.0) | – | [✅ main](https://github.com/cscosine/csCMake/actions/runs/52184257885) |
+| [csorchestrator](https://github.com/cscosine/csorchestrator) | One Python script per project: run locally or as a generated CI, releases as binary packages | – | – | [✅ main](https://github.com/cscosine/csorchestrator/actions/runs/52184067375) |
+| [cs-project-template](https://github.com/cscosine/cs-project-template) | Copier template: the shared files and rules of every repository, created and kept up to date | – | – | [❌ main](https://github.com/cscosine/cs-project-template/actions/runs/52183362118) |
+| [cs-pre-commit-hooks](https://github.com/cscosine/cs-pre-commit-hooks) | pre-commit hooks of every repository: gersemi with the csCMake signatures, cscmake-lint | [v1.0.0](https://github.com/cscosine/cs-pre-commit-hooks/releases/tag/v1.0.0) | – | [❌ main](https://github.com/cscosine/cs-pre-commit-hooks/actions/runs/52183399264) |
 | **Foundations** | | | | |
-| [third_party_base_libs](https://github.com/cscosine/third_party_base_libs) | Eigen, fmt, cpptrace, libassert, magic_enum, Catch2, ... built for every platform | [v0.1.0](https://github.com/cscosine/third_party_base_libs/releases/tag/v0.1.0) | – | [✅ v0.1.0](https://github.com/cscosine/third_party_base_libs/actions/runs/50950862971) |
-| [csqt6](https://github.com/cscosine/csqt6) | Qt 6 (LGPL modules) built for every platform | [v6.12.0-cs.1](https://github.com/cscosine/csqt6/releases/tag/v6.12.0-cs.1) | – | [✅ v6.12.0-cs.1](https://github.com/cscosine/csqt6/actions/runs/50977393868) |
-| [csopencvcpu](https://github.com/cscosine/csopencvcpu) | OpenCV 5 (CPU) built for every platform | [v5.1.0-cpu.1](https://github.com/cscosine/csopencvcpu/releases/tag/v5.1.0-cpu.1) | – | [✅ v5.1.0-cpu.1](https://github.com/cscosine/csopencvcpu/actions/runs/51243156030) |
+| [third_party_base_libs](https://github.com/cscosine/third_party_base_libs) | Eigen, fmt, cpptrace, libassert, magic_enum, Catch2, ... built for every platform | [v0.1.0](https://github.com/cscosine/third_party_base_libs/releases/tag/v0.1.0) | – | [✅ main](https://github.com/cscosine/third_party_base_libs/actions/runs/52237611217) |
+| [csqt6](https://github.com/cscosine/csqt6) | Qt 6 (LGPL modules) built for every platform | [v6.12.0-cs.1](https://github.com/cscosine/csqt6/releases/tag/v6.12.0-cs.1) | – | [✅ main](https://github.com/cscosine/csqt6/actions/runs/52187224197) |
+| [csopencvcpu](https://github.com/cscosine/csopencvcpu) | OpenCV 5 (CPU) built for every platform | [v5.1.0-cpu.1](https://github.com/cscosine/csopencvcpu/releases/tag/v5.1.0-cpu.1) | – | [✅ main](https://github.com/cscosine/csopencvcpu/actions/runs/52249412253) |
 | [csfoundation](https://github.com/cscosine/csfoundation) | The base C++ libraries: core, Lie groups, cameras, OpenGL visualisation | [v0.1.0](https://github.com/cscosine/csfoundation/releases/tag/v0.1.0) | – | [✅ v0.1.0](https://github.com/cscosine/csfoundation/actions/runs/51016379926) |
 | [csoptimization](https://github.com/cscosine/csoptimization) | Non-linear optimisation libraries | [v0.1.0](https://github.com/cscosine/csoptimization/releases/tag/v0.1.0) | – | [✅ v0.1.0](https://github.com/cscosine/csoptimization/actions/runs/51105014233) |
 | **Applications** | | | | |
-| [csImgTracker](https://github.com/cscosine/csImgTracker) | Image tracking application | [v0.1.0](https://github.com/cscosine/csImgTracker/releases/tag/v0.1.0) | – | [✅ v0.1.0](https://github.com/cscosine/csImgTracker/actions/runs/51285410414) |
+| [csImgTracker](https://github.com/cscosine/csImgTracker) | Image tracking application | [v0.1.0](https://github.com/cscosine/csImgTracker/releases/tag/v0.1.0) | – | [✅ v0.1.0](https://github.com/cscosine/csImgTracker/actions/runs/52276083280) |
 | [csSkiTracker](https://github.com/cscosine/csSkiTracker) | Ski tracking application | [v0.1.0](https://github.com/cscosine/csSkiTracker/releases/tag/v0.1.0) | – | [✅ v0.1.0](https://github.com/cscosine/csSkiTracker/actions/runs/51126923444) |
 
 The release chain (who builds on whom):
