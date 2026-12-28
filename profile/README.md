@@ -36,7 +36,7 @@ Linux, Windows and macOS.
 
 <!-- ecosystem:start -->
 
-**Status** (updated nightly): 6 item(s) need attention · every repository, versions, dependencies, forks, template: [ECOSYSTEM.md](https://github.com/cscosine/.github/blob/main/ECOSYSTEM.md)
+**Status** (updated nightly): 5 item(s) need attention · every repository, versions, dependencies, forks, template: [ECOSYSTEM.md](https://github.com/cscosine/.github/blob/main/ECOSYSTEM.md)
 
 | Project | What it is | Release | Candidate | Last build |
 |---|---|---|---|---|
@@ -52,7 +52,7 @@ Linux, Windows and macOS.
 | [csfoundation](https://github.com/cscosine/csfoundation) | The base C++ libraries: core, Lie groups, cameras, OpenGL visualisation | [v0.1.0](https://github.com/cscosine/csfoundation/releases/tag/v0.1.0) | – | [✅ main](https://github.com/cscosine/csfoundation/actions/runs/52293797552) |
 | [csoptimization](https://github.com/cscosine/csoptimization) | Non-linear optimisation libraries | [v0.1.0](https://github.com/cscosine/csoptimization/releases/tag/v0.1.0) | – | [✅ main](https://github.com/cscosine/csoptimization/actions/runs/52299775196) |
 | **Applications** | | | | |
-| [csImgTracker](https://github.com/cscosine/csImgTracker) | Image tracking application | [v0.1.0](https://github.com/cscosine/csImgTracker/releases/tag/v0.1.0) | – | [❌ main](https://github.com/cscosine/csImgTracker/actions/runs/52307158759) |
+| [csImgTracker](https://github.com/cscosine/csImgTracker) | Image tracking application | [v0.1.0](https://github.com/cscosine/csImgTracker/releases/tag/v0.1.0) | – | [✅ main](https://github.com/cscosine/csImgTracker/actions/runs/52307158759) |
 | [csSkiTracker](https://github.com/cscosine/csSkiTracker) | Ski tracking application | [v0.1.0](https://github.com/cscosine/csSkiTracker/releases/tag/v0.1.0) | – | [❌ main](https://github.com/cscosine/csSkiTracker/actions/runs/52311745178) |
 
 The release chain (who builds on whom):
