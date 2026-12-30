@@ -5,33 +5,53 @@ Do not edit: change the repositories, or the script.
 
 ## Needs attention
 
+- [cs-project-template](https://github.com/cscosine/cs-project-template)
+  - build of the newest tag v1.0.1 failed (ci), no newer tag
+- [csBlockMatrix](https://github.com/cscosine/csBlockMatrix)
+  - template v1.0.0, latest is v1.0.1 (`copier update`)
+- [csCamera](https://github.com/cscosine/csCamera)
+  - template v1.0.0, latest is v1.0.1 (`copier update`)
+- [csCMake](https://github.com/cscosine/csCMake)
+  - template v1.0.0, latest is v1.0.1 (`copier update`)
 - [csCore](https://github.com/cscosine/csCore)
+  - template v1.0.0, latest is v1.0.1 (`copier update`)
   - 1 commit(s) on `main` since v0.1.0, version still 0.1.0 (bump it: CONTRIBUTING.md, Versions)
 - [csfoundation](https://github.com/cscosine/csfoundation)
-  - csorchestrator v1.0.0, latest is v1.0.1-rc1 (answer `csorchestrator_version`, then `copier update`)
+  - template v1.0.0, latest is v1.0.1 (`copier update`)
 - [csImgTracker](https://github.com/cscosine/csImgTracker)
-  - csorchestrator v1.0.0, latest is v1.0.1-rc1 (answer `csorchestrator_version`, then `copier update`)
+  - template v1.0.0, latest is v1.0.1 (`copier update`)
+- [csLie](https://github.com/cscosine/csLie)
+  - template v1.0.0, latest is v1.0.1 (`copier update`)
 - [csNelson](https://github.com/cscosine/csNelson)
+  - template v1.0.0, latest is v1.0.1 (`copier update`)
   - 1 commit(s) on `main` since v0.1.0, version still 0.1.0 (bump it: CONTRIBUTING.md, Versions)
 - [csopencvcpu](https://github.com/cscosine/csopencvcpu)
-  - csorchestrator v1.0.0, latest is v1.0.1-rc1 (answer `csorchestrator_version`, then `copier update`)
+  - template v1.0.0, latest is v1.0.1 (`copier update`)
 - [csopencvcuda](https://github.com/cscosine/csopencvcuda)
-  - csorchestrator v1.0.0, latest is v1.0.1-rc1 (answer `csorchestrator_version`, then `copier update`)
+  - template v1.0.0, latest is v1.0.1 (`copier update`)
 - [csoptimization](https://github.com/cscosine/csoptimization)
-  - csorchestrator v1.0.0, latest is v1.0.1-rc1 (answer `csorchestrator_version`, then `copier update`)
+  - template v1.0.0, latest is v1.0.1 (`copier update`)
 - [csorchestrator](https://github.com/cscosine/csorchestrator)
-  - `main` ci failure (https://github.com/cscosine/csorchestrator/actions/runs/52336169169)
+  - template v1.0.0, latest is v1.0.1 (`copier update`)
 - [csqt6](https://github.com/cscosine/csqt6)
-  - csorchestrator v1.0.0, latest is v1.0.1-rc1 (answer `csorchestrator_version`, then `copier update`)
+  - template v1.0.0, latest is v1.0.1 (`copier update`)
 - [csSkiTracker](https://github.com/cscosine/csSkiTracker)
-  - csorchestrator v1.0.0, latest is v1.0.1-rc1 (answer `csorchestrator_version`, then `copier update`)
+  - template v1.0.0, latest is v1.0.1 (`copier update`)
   - `main` csSkiTracker failure (https://github.com/cscosine/csSkiTracker/actions/runs/52311745178)
+- [csVisOpenGL](https://github.com/cscosine/csVisOpenGL)
+  - template v1.0.0, latest is v1.0.1 (`copier update`)
+- [csWiki](https://github.com/cscosine/csWiki)
+  - template v1.0.0, latest is v1.0.1 (`copier update`)
+- [fmt-eigen](https://github.com/cscosine/fmt-eigen)
+  - template v1.0.0, latest is v1.0.1 (`copier update`)
+- [NamedType](https://github.com/cscosine/NamedType)
+  - template v1.0.0, latest is v1.0.1 (`copier update`)
 - [nanobench](https://github.com/cscosine/nanobench)
   - upstream has v4.7.0 (we are on v4.6.0)
 - [third_party_base_libs](https://github.com/cscosine/third_party_base_libs)
-  - csorchestrator v1.0.0, latest is v1.0.1-rc1 (answer `csorchestrator_version`, then `copier update`)
+  - template v1.0.0, latest is v1.0.1 (`copier update`)
 - [tomlplusplus](https://github.com/cscosine/tomlplusplus)
-  - upstream has v3.5.2 (we are on v3.5.1)
+  - upstream has v3.5.2, v3.5.3 (we are on v3.5.1)
 - [tracy](https://github.com/cscosine/tracy)
   - upstream has v0.15.1 (we are on v0.15.0)
 - [unordered_dense](https://github.com/cscosine/unordered_dense)
@@ -45,23 +65,23 @@ the time it started (Europe/Rome; 🕰️ older than 8 days).
 
 | Repository | `main` (each workflow) | Last tag build | `stable` |
 |---|---|---|---|
-| [cs-pre-commit-hooks](https://github.com/cscosine/cs-pre-commit-hooks) | ✅ [ci](https://github.com/cscosine/cs-pre-commit-hooks/actions/runs/52183399264) 28 Dec 15:20 | `v1.0.0` ✅ [release](https://github.com/cscosine/cs-pre-commit-hooks/actions/runs/50931421679) 22 Dec 01:04 | – |
-| [cs-project-template](https://github.com/cscosine/cs-project-template) | ✅ [checks](https://github.com/cscosine/cs-project-template/actions/runs/51328793910) 23 Dec 13:10<br>✅ [ci](https://github.com/cscosine/cs-project-template/actions/runs/52183362118) 28 Dec 15:20 | – | – |
+| [cs-pre-commit-hooks](https://github.com/cscosine/cs-pre-commit-hooks) | ✅ [ci](https://github.com/cscosine/cs-pre-commit-hooks/actions/runs/52183399264) 28 Dec 15:20 | `v1.0.0` ✅ [release](https://github.com/cscosine/cs-pre-commit-hooks/actions/runs/50931421679) 22 Dec 01:04 🕰️ | – |
+| [cs-project-template](https://github.com/cscosine/cs-project-template) | ✅ [checks](https://github.com/cscosine/cs-project-template/actions/runs/52633330715) 30 Dec 00:05<br>✅ [ci](https://github.com/cscosine/cs-project-template/actions/runs/52633330781) 30 Dec 00:52 | `v1.0.1` ❌ [ci](https://github.com/cscosine/cs-project-template/actions/runs/52641740274) 30 Dec 01:00 | – |
 | [csBlockMatrix](https://github.com/cscosine/csBlockMatrix) | ✅ [checks](https://github.com/cscosine/csBlockMatrix/actions/runs/51094775091) 22 Dec 16:23 | – | – |
-| [csCMake](https://github.com/cscosine/csCMake) | ✅ [ci](https://github.com/cscosine/csCMake/actions/runs/52184257885) 27 Dec 23:54<br>✅ [retry](https://github.com/cscosine/csCMake/actions/runs/52479099918) 29 Dec 09:10 | `v1.0.0` ✅ [release](https://github.com/cscosine/csCMake/actions/runs/50925333757) 22 Dec 00:28 | ✅ [docs](https://github.com/cscosine/csCMake/actions/runs/50929314415) 22 Dec 00:51 |
-| [csfoundation](https://github.com/cscosine/csfoundation) | ✅ [csfoundation](https://github.com/cscosine/csfoundation/actions/runs/52293797552) 28 Dec 14:30<br>✅ [csfoundation-retry](https://github.com/cscosine/csfoundation/actions/runs/52479004288) 29 Dec 09:09 | `v0.1.0` ✅ [csfoundation](https://github.com/cscosine/csfoundation/actions/runs/51016379926) 22 Dec 09:57 | – |
-| [csImgTracker](https://github.com/cscosine/csImgTracker) | ✅ [checks](https://github.com/cscosine/csImgTracker/actions/runs/52271836288) 28 Dec 11:03<br>✅ [csImgTracker](https://github.com/cscosine/csImgTracker/actions/runs/52307158759) 28 Dec 15:32<br>✅ [csImgTracker-retry](https://github.com/cscosine/csImgTracker/actions/runs/52490894835) 29 Dec 10:26 | `v0.1.0` ✅ [csImgTracker](https://github.com/cscosine/csImgTracker/actions/runs/52276083280) 28 Dec 11:29 | – |
-| [csNelson](https://github.com/cscosine/csNelson) | ✅ [checks](https://github.com/cscosine/csNelson/actions/runs/50923269285) 22 Dec 00:16 | – | – |
-| [csopencvcpu](https://github.com/cscosine/csopencvcpu) | ✅ [checks](https://github.com/cscosine/csopencvcpu/actions/runs/51222091304) 23 Dec 02:49<br>✅ [csopencvcpu](https://github.com/cscosine/csopencvcpu/actions/runs/52249412253) 28 Dec 11:29<br>✅ [csopencvcpu-retry](https://github.com/cscosine/csopencvcpu/actions/runs/52479046644) 29 Dec 09:10 | `v5.1.0-cpu.1` ✅ [csopencvcpu](https://github.com/cscosine/csopencvcpu/actions/runs/51243156030) 23 Dec 05:02 | – |
-| [csopencvcuda](https://github.com/cscosine/csopencvcuda) | ✅ [checks](https://github.com/cscosine/csopencvcuda/actions/runs/51286402409) 23 Dec 09:26<br>✅ [csopencvcuda](https://github.com/cscosine/csopencvcuda/actions/runs/52152845975) 27 Dec 19:31<br>✅ [csopencvcuda-retry](https://github.com/cscosine/csopencvcuda/actions/runs/52503055181) 29 Dec 11:40 | `v5.1.0-cuda.1` ✅ [csopencvcuda](https://github.com/cscosine/csopencvcuda/actions/runs/51327248330) 23 Dec 13:02 | – |
-| [csoptimization](https://github.com/cscosine/csoptimization) | ✅ [csoptimization](https://github.com/cscosine/csoptimization/actions/runs/52299775196) 28 Dec 14:47<br>✅ [csoptimization-retry](https://github.com/cscosine/csoptimization/actions/runs/52478082087) 29 Dec 09:03 | `v0.1.0` ✅ [csoptimization](https://github.com/cscosine/csoptimization/actions/runs/51105014233) 22 Dec 17:07 | – |
-| [csorchestrator](https://github.com/cscosine/csorchestrator) | ✅ [checks](https://github.com/cscosine/csorchestrator/actions/runs/52336169126) 28 Dec 17:24<br>❌ [ci](https://github.com/cscosine/csorchestrator/actions/runs/52336169169) 28 Dec 18:10<br>✅ [docs](https://github.com/cscosine/csorchestrator/actions/runs/52336169024) 28 Dec 17:24<br>✅ [smoke-github](https://github.com/cscosine/csorchestrator/actions/runs/52336169121) 28 Dec 17:24<br>✅ [smoke-github-retry](https://github.com/cscosine/csorchestrator/actions/runs/52479543965) 29 Dec 09:13 | – | ✅ [docs](https://github.com/cscosine/csorchestrator/actions/runs/50931388032) 22 Dec 01:04 |
-| [csqt6](https://github.com/cscosine/csqt6) | ✅ [csqt6](https://github.com/cscosine/csqt6/actions/runs/52187224197) 28 Dec 00:19<br>✅ [csqt6-retry](https://github.com/cscosine/csqt6/actions/runs/52478555205) 29 Dec 09:06 | `v6.12.0-cs.1` ✅ [csqt6](https://github.com/cscosine/csqt6/actions/runs/50977393868) 22 Dec 06:03 | – |
-| [csSkiTracker](https://github.com/cscosine/csSkiTracker) | ❌ [csSkiTracker](https://github.com/cscosine/csSkiTracker/actions/runs/52311745178) 28 Dec 16:04<br>✅ [csSkiTracker-retry](https://github.com/cscosine/csSkiTracker/actions/runs/52478614821) 29 Dec 09:07 | `v0.1.0` ✅ [csSkiTracker](https://github.com/cscosine/csSkiTracker/actions/runs/51126923444) 22 Dec 18:45 | – |
-| [csWiki](https://github.com/cscosine/csWiki) | ✅ [checks](https://github.com/cscosine/csWiki/actions/runs/50931855225) 22 Dec 01:07<br>✅ [ci](https://github.com/cscosine/csWiki/actions/runs/52183984445) 28 Dec 12:20<br>✅ [pages-build-deployment](https://github.com/cscosine/csWiki/actions/runs/52330198719) 28 Dec 16:51 | – | – |
-| [fmt-eigen](https://github.com/cscosine/fmt-eigen) | ✅ [checks](https://github.com/cscosine/fmt-eigen/actions/runs/50925752431) 22 Dec 00:30 | – | – |
-| [NamedType](https://github.com/cscosine/NamedType) | ✅ [checks](https://github.com/cscosine/NamedType/actions/runs/50925754535) 22 Dec 00:30 | – | – |
-| [third_party_base_libs](https://github.com/cscosine/third_party_base_libs) | ✅ [third_party_base_libs](https://github.com/cscosine/third_party_base_libs/actions/runs/52237611217) 28 Dec 07:56<br>✅ [third_party_base_libs-retry](https://github.com/cscosine/third_party_base_libs/actions/runs/52478255137) 29 Dec 09:05 | `v0.1.0` ✅ [third_party_base_libs](https://github.com/cscosine/third_party_base_libs/actions/runs/50950862971) 22 Dec 03:06 | – |
+| [csCMake](https://github.com/cscosine/csCMake) | ✅ [ci](https://github.com/cscosine/csCMake/actions/runs/52184257885) 27 Dec 23:54<br>✅ [retry](https://github.com/cscosine/csCMake/actions/runs/52691291208) 30 Dec 07:01 | `v1.0.0` ✅ [release](https://github.com/cscosine/csCMake/actions/runs/50925333757) 22 Dec 00:28 🕰️ | ✅ [docs](https://github.com/cscosine/csCMake/actions/runs/50929314415) 22 Dec 00:51 🕰️ |
+| [csfoundation](https://github.com/cscosine/csfoundation) | ✅ [csfoundation](https://github.com/cscosine/csfoundation/actions/runs/52293797552) 28 Dec 14:30<br>✅ [csfoundation-retry](https://github.com/cscosine/csfoundation/actions/runs/52691074414) 30 Dec 07:00 | `v0.1.0` ✅ [csfoundation](https://github.com/cscosine/csfoundation/actions/runs/51016379926) 22 Dec 09:57 🕰️ | – |
+| [csImgTracker](https://github.com/cscosine/csImgTracker) | ✅ [checks](https://github.com/cscosine/csImgTracker/actions/runs/52602469830) 29 Dec 21:01<br>✅ [csImgTracker](https://github.com/cscosine/csImgTracker/actions/runs/52307158759) 28 Dec 15:32<br>✅ [csImgTracker-retry](https://github.com/cscosine/csImgTracker/actions/runs/52691949632) 30 Dec 07:06 | `v0.1.1` ✅ [csImgTracker](https://github.com/cscosine/csImgTracker/actions/runs/52630126425) 29 Dec 23:44 | – |
+| [csNelson](https://github.com/cscosine/csNelson) | ✅ [checks](https://github.com/cscosine/csNelson/actions/runs/50923269285) 22 Dec 00:16 🕰️ | – | – |
+| [csopencvcpu](https://github.com/cscosine/csopencvcpu) | ✅ [checks](https://github.com/cscosine/csopencvcpu/actions/runs/51222091304) 23 Dec 02:49<br>✅ [csopencvcpu](https://github.com/cscosine/csopencvcpu/actions/runs/52249412253) 28 Dec 11:29<br>✅ [csopencvcpu-retry](https://github.com/cscosine/csopencvcpu/actions/runs/52691088664) 30 Dec 07:00 | `v5.1.0-cpu.1` ✅ [csopencvcpu](https://github.com/cscosine/csopencvcpu/actions/runs/51243156030) 23 Dec 05:02 | – |
+| [csopencvcuda](https://github.com/cscosine/csopencvcuda) | ✅ [checks](https://github.com/cscosine/csopencvcuda/actions/runs/51286402409) 23 Dec 09:26<br>✅ [csopencvcuda](https://github.com/cscosine/csopencvcuda/actions/runs/52152845975) 27 Dec 19:31<br>✅ [csopencvcuda-retry](https://github.com/cscosine/csopencvcuda/actions/runs/52705660374) 30 Dec 08:45 | `v5.1.0-cuda.1` ✅ [csopencvcuda](https://github.com/cscosine/csopencvcuda/actions/runs/51327248330) 23 Dec 13:02 | – |
+| [csoptimization](https://github.com/cscosine/csoptimization) | ✅ [csoptimization](https://github.com/cscosine/csoptimization/actions/runs/52299775196) 28 Dec 14:47<br>✅ [csoptimization-retry](https://github.com/cscosine/csoptimization/actions/runs/52742902146) 30 Dec 12:43 | `v0.1.0` ✅ [csoptimization](https://github.com/cscosine/csoptimization/actions/runs/51105014233) 22 Dec 17:07 | – |
+| [csorchestrator](https://github.com/cscosine/csorchestrator) | ✅ [checks](https://github.com/cscosine/csorchestrator/actions/runs/52631378470) 29 Dec 23:52<br>✅ [ci](https://github.com/cscosine/csorchestrator/actions/runs/52631378480) 29 Dec 23:52<br>✅ [docs](https://github.com/cscosine/csorchestrator/actions/runs/52631378425) 29 Dec 23:52<br>✅ [smoke-github](https://github.com/cscosine/csorchestrator/actions/runs/52631378533) 29 Dec 23:52<br>✅ [smoke-github-retry](https://github.com/cscosine/csorchestrator/actions/runs/52691715578) 30 Dec 07:05 | – | ✅ [docs](https://github.com/cscosine/csorchestrator/actions/runs/52593329450) 29 Dec 20:09 |
+| [csqt6](https://github.com/cscosine/csqt6) | ✅ [csqt6](https://github.com/cscosine/csqt6/actions/runs/52187224197) 28 Dec 00:19<br>✅ [csqt6-retry](https://github.com/cscosine/csqt6/actions/runs/52743110624) 30 Dec 12:45 | `v6.12.0-cs.1` ✅ [csqt6](https://github.com/cscosine/csqt6/actions/runs/50977393868) 22 Dec 06:03 🕰️ | – |
+| [csSkiTracker](https://github.com/cscosine/csSkiTracker) | ✅ [checks](https://github.com/cscosine/csSkiTracker/actions/runs/52593616654) 29 Dec 20:11<br>❌ [csSkiTracker](https://github.com/cscosine/csSkiTracker/actions/runs/52311745178) 28 Dec 16:04<br>✅ [csSkiTracker-retry](https://github.com/cscosine/csSkiTracker/actions/runs/52743098962) 30 Dec 12:44 | `v0.1.1` ✅ [csSkiTracker](https://github.com/cscosine/csSkiTracker/actions/runs/52619037734) 29 Dec 22:36 | – |
+| [csWiki](https://github.com/cscosine/csWiki) | ✅ [checks](https://github.com/cscosine/csWiki/actions/runs/50931855225) 22 Dec 01:07 🕰️<br>✅ [ci](https://github.com/cscosine/csWiki/actions/runs/52183984445) 28 Dec 12:20<br>✅ [pages-build-deployment](https://github.com/cscosine/csWiki/actions/runs/52330198719) 28 Dec 16:51 | – | – |
+| [fmt-eigen](https://github.com/cscosine/fmt-eigen) | ✅ [checks](https://github.com/cscosine/fmt-eigen/actions/runs/50925752431) 22 Dec 00:30 🕰️ | – | – |
+| [NamedType](https://github.com/cscosine/NamedType) | ✅ [checks](https://github.com/cscosine/NamedType/actions/runs/50925754535) 22 Dec 00:30 🕰️ | – | – |
+| [third_party_base_libs](https://github.com/cscosine/third_party_base_libs) | ✅ [third_party_base_libs](https://github.com/cscosine/third_party_base_libs/actions/runs/52237611217) 28 Dec 07:56<br>✅ [third_party_base_libs-retry](https://github.com/cscosine/third_party_base_libs/actions/runs/52743035998) 30 Dec 12:44 | `v0.1.0` ✅ [third_party_base_libs](https://github.com/cscosine/third_party_base_libs/actions/runs/50950862971) 22 Dec 03:06 🕰️ | – |
 
 ### Weekly queue
 
@@ -76,9 +96,9 @@ run: the last one the cron started on `main` (✅ success, ❌ failed, ⚪ cance
 |---|---|---|---|---|
 | Sun 14:30 | [csopencvcuda](https://github.com/cscosine/csopencvcuda) | csopencvcuda | 1 m – 3 h 57 m | ✅ [27 Dec 19:31](https://github.com/cscosine/csopencvcuda/actions/runs/52152845975) |
 | Sun 20:00 | [cs-pre-commit-hooks](https://github.com/cscosine/cs-pre-commit-hooks) | ci | 6 m | ✅ [28 Dec 15:20](https://github.com/cscosine/cs-pre-commit-hooks/actions/runs/52183399264) |
-| Sun 20:00 | [cs-project-template](https://github.com/cscosine/cs-project-template) | ci | 2 m – 4 m | ✅ [28 Dec 15:20](https://github.com/cscosine/cs-project-template/actions/runs/52183362118) |
+| Sun 20:00 | [cs-project-template](https://github.com/cscosine/cs-project-template) | ci | 2 m – 6 m | ✅ [28 Dec 15:20](https://github.com/cscosine/cs-project-template/actions/runs/52183362118) |
 | Sun 20:15 | [csCMake](https://github.com/cscosine/csCMake) | ci | 23 m | ✅ [27 Dec 23:54](https://github.com/cscosine/csCMake/actions/runs/52184257885) |
-| Sun 20:15 | [csorchestrator](https://github.com/cscosine/csorchestrator) | ci | 11 m | ✅ [28 Dec 00:17](https://github.com/cscosine/csorchestrator/actions/runs/52184067375) |
+| Sun 20:15 | [csorchestrator](https://github.com/cscosine/csorchestrator) | ci | 6 m – 16 m | ✅ [28 Dec 00:17](https://github.com/cscosine/csorchestrator/actions/runs/52184067375) |
 | Sun 20:15 | [csWiki](https://github.com/cscosine/csWiki) | ci | 1 m | ✅ [28 Dec 12:20](https://github.com/cscosine/csWiki/actions/runs/52183984445) |
 | Sun 20:35 | [csorchestrator](https://github.com/cscosine/csorchestrator) | smoke-github | 7 m – 13 m | ✅ [28 Dec 00:08](https://github.com/cscosine/csorchestrator/actions/runs/52185872260) |
 | Sun 20:50 | [csqt6](https://github.com/cscosine/csqt6) | csqt6 | 1 m – 2 h 50 m | ✅ [28 Dec 00:19](https://github.com/cscosine/csqt6/actions/runs/52187224197) |
@@ -86,9 +106,9 @@ run: the last one the cron started on `main` (✅ success, ❌ failed, ⚪ cance
 | Mon 02:00 | [csopencvcpu](https://github.com/cscosine/csopencvcpu) | csopencvcpu | 1 m – 2 h 10 m | ✅ [28 Dec 11:29](https://github.com/cscosine/csopencvcpu/actions/runs/52249412253) |
 | Mon 04:35 | [csfoundation](https://github.com/cscosine/csfoundation) | csfoundation | 1 m – 35 m | ✅ [28 Dec 14:30](https://github.com/cscosine/csfoundation/actions/runs/52293797552) |
 | Mon 05:10 | [csoptimization](https://github.com/cscosine/csoptimization) | csoptimization | 2 m – 21 m | ✅ [28 Dec 14:47](https://github.com/cscosine/csoptimization/actions/runs/52299775196) |
-| Mon 05:40 | [csImgTracker](https://github.com/cscosine/csImgTracker) | csImgTracker | 1 m – 6 m | ✅ [28 Dec 15:32](https://github.com/cscosine/csImgTracker/actions/runs/52307158759) |
-| Mon 06:10 | [csSkiTracker](https://github.com/cscosine/csSkiTracker) | csSkiTracker | 1 m – 9 m | ❌ [28 Dec 16:04](https://github.com/cscosine/csSkiTracker/actions/runs/52311745178) |
-| Daily 07:00 | [.github](https://github.com/cscosine/.github) | ecosystem | 3 m – 4 m | ⏳ [29 Dec 15:32](https://github.com/cscosine/.github/actions/runs/52542257022) |
+| Mon 05:40 | [csImgTracker](https://github.com/cscosine/csImgTracker) | csImgTracker | 1 m – 9 m | ✅ [28 Dec 15:32](https://github.com/cscosine/csImgTracker/actions/runs/52307158759) |
+| Mon 06:10 | [csSkiTracker](https://github.com/cscosine/csSkiTracker) | csSkiTracker | 1 m – 11 m | ❌ [28 Dec 16:04](https://github.com/cscosine/csSkiTracker/actions/runs/52311745178) |
+| Daily 07:00 | [.github](https://github.com/cscosine/.github) | ecosystem | 3 m – 4 m | ⏳ [30 Dec 14:40](https://github.com/cscosine/.github/actions/runs/52761821542) |
 
 ## Versions (outer projects)
 
@@ -97,16 +117,16 @@ run: the last one the cron started on `main` (✅ success, ❌ failed, ⚪ cance
 | [cs-pre-commit-hooks](https://github.com/cscosine/cs-pre-commit-hooks) | v1.0.0 | – | 0 | – |
 | [cs-project-template](https://github.com/cscosine/cs-project-template) | – | – | – | – |
 | [csCMake](https://github.com/cscosine/csCMake) | v1.0.0 | – | 0 | at the last final |
-| [csfoundation](https://github.com/cscosine/csfoundation) | v0.1.0 | – | 0 | at the last final |
-| [csImgTracker](https://github.com/cscosine/csImgTracker) | v0.1.0 | – | 0 | at the last final |
-| [csopencvcpu](https://github.com/cscosine/csopencvcpu) | v5.1.0-cpu.1 | – | 0 | at the last final |
-| [csopencvcuda](https://github.com/cscosine/csopencvcuda) | v5.1.0-cuda.1 | – | 0 | at the last final |
-| [csoptimization](https://github.com/cscosine/csoptimization) | v0.1.0 | – | 0 | at the last final |
+| [csfoundation](https://github.com/cscosine/csfoundation) | v0.1.0 | – | 1 | at the last final |
+| [csImgTracker](https://github.com/cscosine/csImgTracker) | v0.1.1 | – | 1 | at the last final |
+| [csopencvcpu](https://github.com/cscosine/csopencvcpu) | v5.1.0-cpu.1 | – | 2 | at the last final |
+| [csopencvcuda](https://github.com/cscosine/csopencvcuda) | v5.1.0-cuda.1 | – | 2 | at the last final |
+| [csoptimization](https://github.com/cscosine/csoptimization) | v0.1.0 | – | 1 | at the last final |
 | [csorchestrator](https://github.com/cscosine/csorchestrator) | – | – | – | – |
-| [csqt6](https://github.com/cscosine/csqt6) | v6.12.0-cs.1 | – | 0 | at the last final |
-| [csSkiTracker](https://github.com/cscosine/csSkiTracker) | v0.1.0 | – | 0 | at the last final |
+| [csqt6](https://github.com/cscosine/csqt6) | v6.12.0-cs.1 | – | 1 | at the last final |
+| [csSkiTracker](https://github.com/cscosine/csSkiTracker) | v0.1.1 | – | 1 | at the last final |
 | [csWiki](https://github.com/cscosine/csWiki) | – | – | – | – |
-| [third_party_base_libs](https://github.com/cscosine/third_party_base_libs) | v0.1.0 | – | 0 | at the last final |
+| [third_party_base_libs](https://github.com/cscosine/third_party_base_libs) | v0.1.0 | – | 1 | at the last final |
 
 ## Dependencies (recipes on `main`)
 
@@ -172,7 +192,7 @@ flowchart LR
 
 ## Project template
 
-Latest template: v1.0.0
+Latest template: v1.0.1
 
 | Repository | Kind | Template | Answers |
 |---|---|---|---|
@@ -180,21 +200,21 @@ Latest template: v1.0.0
 | [csCamera](https://github.com/cscosine/csCamera) | library | v1.0.0 | kind=library |
 | [csCMake](https://github.com/cscosine/csCMake) | tool | v1.0.0 | kind=tool |
 | [csCore](https://github.com/cscosine/csCore) | library | v1.0.0 | kind=library |
-| [csfoundation](https://github.com/cscosine/csfoundation) | distribution | v1.0.0 | csorchestrator_version=v1.0.0, kind=project |
-| [csImgTracker](https://github.com/cscosine/csImgTracker) | application | v1.0.0 | csorchestrator_version=v1.0.0, kind=project |
+| [csfoundation](https://github.com/cscosine/csfoundation) | distribution | v1.0.0 | csorchestrator_version=v1.0.1, kind=project |
+| [csImgTracker](https://github.com/cscosine/csImgTracker) | application | v1.0.0 | csorchestrator_version=v1.0.1, kind=project |
 | [csLie](https://github.com/cscosine/csLie) | library | v1.0.0 | kind=library |
 | [csNelson](https://github.com/cscosine/csNelson) | library | v1.0.0 | kind=library |
-| [csopencvcpu](https://github.com/cscosine/csopencvcpu) | distribution | v1.0.0 | csorchestrator_version=v1.0.0, kind=project |
-| [csopencvcuda](https://github.com/cscosine/csopencvcuda) | distribution | v1.0.0 | csorchestrator_version=v1.0.0, kind=project |
-| [csoptimization](https://github.com/cscosine/csoptimization) | distribution | v1.0.0 | csorchestrator_version=v1.0.0, kind=project |
+| [csopencvcpu](https://github.com/cscosine/csopencvcpu) | distribution | v1.0.0 | csorchestrator_version=v1.0.1, kind=project |
+| [csopencvcuda](https://github.com/cscosine/csopencvcuda) | distribution | v1.0.0 | csorchestrator_version=v1.0.1, kind=project |
+| [csoptimization](https://github.com/cscosine/csoptimization) | distribution | v1.0.0 | csorchestrator_version=v1.0.1, kind=project |
 | [csorchestrator](https://github.com/cscosine/csorchestrator) | tool | v1.0.0 | kind=tool |
-| [csqt6](https://github.com/cscosine/csqt6) | distribution | v1.0.0 | csorchestrator_version=v1.0.0, kind=project |
-| [csSkiTracker](https://github.com/cscosine/csSkiTracker) | application | v1.0.0 | csorchestrator_version=v1.0.0, kind=project |
+| [csqt6](https://github.com/cscosine/csqt6) | distribution | v1.0.0 | csorchestrator_version=v1.0.1, kind=project |
+| [csSkiTracker](https://github.com/cscosine/csSkiTracker) | application | v1.0.0 | csorchestrator_version=v1.0.1, kind=project |
 | [csVisOpenGL](https://github.com/cscosine/csVisOpenGL) | library | v1.0.0 | kind=library |
 | [csWiki](https://github.com/cscosine/csWiki) | tool | v1.0.0 | kind=tool |
 | [fmt-eigen](https://github.com/cscosine/fmt-eigen) | library | v1.0.0 | kind=library |
 | [NamedType](https://github.com/cscosine/NamedType) | library | v1.0.0 | kind=library |
-| [third_party_base_libs](https://github.com/cscosine/third_party_base_libs) | distribution | v1.0.0 | csorchestrator_version=v1.0.0, kind=project |
+| [third_party_base_libs](https://github.com/cscosine/third_party_base_libs) | distribution | v1.0.0 | csorchestrator_version=v1.0.1, kind=project |
 
 ## Forks
 
@@ -221,7 +241,7 @@ syncs: the `cs-fork-sync` skill.
 | [spdlog](https://github.com/cscosine/spdlog) | https://github.com/gabime/spdlog | `v1.17.0` | ? | v1.17.0-cs.1 | – |
 | [stb](https://github.com/cscosine/stb) | https://github.com/nothings/stb | `master` | ? | – | – |
 | [tl-expected](https://github.com/cscosine/tl-expected) | https://github.com/TartanLlama/expected | `v1.3.1` | ? | v1.3.1-cs.1 | – |
-| [tomlplusplus](https://github.com/cscosine/tomlplusplus) | https://github.com/marzer/tomlplusplus | `v3.5.1` | ? | v3.5.1-cs.1 | v3.5.2 |
+| [tomlplusplus](https://github.com/cscosine/tomlplusplus) | https://github.com/marzer/tomlplusplus | `v3.5.1` | ? | v3.5.1-cs.1 | v3.5.2, v3.5.3 |
 | [tracy](https://github.com/cscosine/tracy) | https://github.com/wolfpld/tracy | `v0.15.0` | ? | v0.15.0-cs.1 | v0.15.1 |
 | [unordered_dense](https://github.com/cscosine/unordered_dense) | https://github.com/martinus/unordered_dense | `v5.3.3` | ? | v5.3.3-cs.1 | v5.4.0, v5.5.0 |
 | [zstd](https://github.com/cscosine/zstd) | https://github.com/facebook/zstd | `v1.6.0` | ? | v1.6.0-cs.1 | – |
@@ -250,7 +270,7 @@ Copies of our own (upstream inactive, no syncs; a csCMake project of ours around
 | [csCMake](https://github.com/cscosine/csCMake) | tool | public | main | main, stable | outer-main, tags-prerelease, tags-stable |
 | [csCore](https://github.com/cscosine/csCore) | library | public | main | main | inner-branches, tags-prerelease, tags-stable |
 | [csfoundation](https://github.com/cscosine/csfoundation) | distribution | public | main | main, stable | outer-main, tags-prerelease, tags-stable |
-| [csImgTracker](https://github.com/cscosine/csImgTracker) | application | public | main | feature/csorchestrator-1.0.1, main, stable | outer-main, tags-prerelease, tags-stable |
+| [csImgTracker](https://github.com/cscosine/csImgTracker) | application | public | main | main, stable | outer-main, tags-prerelease, tags-stable |
 | [csLie](https://github.com/cscosine/csLie) | library | public | main | main | inner-branches, tags-prerelease, tags-stable |
 | [csNelson](https://github.com/cscosine/csNelson) | library | public | main | main | inner-branches, tags-prerelease, tags-stable |
 | [csopencvcpu](https://github.com/cscosine/csopencvcpu) | distribution | public | main | main, stable | outer-main, tags-prerelease, tags-stable |
@@ -258,7 +278,7 @@ Copies of our own (upstream inactive, no syncs; a csCMake project of ours around
 | [csoptimization](https://github.com/cscosine/csoptimization) | distribution | public | main | main, stable | outer-main, tags-prerelease, tags-stable |
 | [csorchestrator](https://github.com/cscosine/csorchestrator) | tool | public | main | main, stable | outer-main, tags-prerelease, tags-stable |
 | [csqt6](https://github.com/cscosine/csqt6) | distribution | public | main | main, stable | outer-main, tags-prerelease, tags-stable |
-| [csSkiTracker](https://github.com/cscosine/csSkiTracker) | application | public | main | feature/csorchestrator-1.0.1, main, stable | outer-main, tags-prerelease, tags-stable |
+| [csSkiTracker](https://github.com/cscosine/csSkiTracker) | application | public | main | main, stable | outer-main, tags-prerelease, tags-stable |
 | [csVisOpenGL](https://github.com/cscosine/csVisOpenGL) | library | public | main | main | inner-branches, tags-prerelease, tags-stable |
 | [csWiki](https://github.com/cscosine/csWiki) | tool | public | main | main | outer-main, tags-prerelease, tags-stable |
 | [eigen3](https://github.com/cscosine/eigen3) | fork | public | main | main | fork-branches, tags-prerelease, tags-stable |
